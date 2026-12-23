@@ -955,37 +955,121 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     core: true,
                                     name: "input",
                                     <div class="grid w-full gap-3">
-                                        input(
-                                            attrs: attributes! {
-                                                aria-label="Full name" autocomplete="name" placeholder="Full name"
-                                            }
-                                        )
-                                        input(
-                                            attrs: attributes! {
-                                                type="email" aria-label="Email address" autocomplete="email"
-                                                placeholder="Email address"
-                                            }
-                                        )
-                                        input(
-                                            attrs: attributes! {
-                                                type="tel" aria-label="Phone number" autocomplete="tel"
-                                                placeholder="Phone number"
-                                            }
-                                        )
-                                        input(
-                                            password_toggle: true,
-                                            attrs: attributes! {
-                                                id="input-password" autocomplete="current-password"
-                                                aria-label="Password" placeholder="Password"
-                                            }
-                                        )
-                                        input(
-                                            copy_button: true,
-                                            attrs: attributes! {
-                                                id="input-share" aria-label="Share link"
-                                                value="https://example.com/share/7Q2-KD9"
-                                            }
-                                        )
+                                        <div id="example-input-text" data-example="Text" class="min-w-0">
+                                            input(
+                                                attrs: attributes! {
+                                                    aria-label="Full name" autocomplete="name" placeholder="Full name"
+                                                }
+                                            )
+                                        </div>
+                                        <div id="example-input-email" data-example="Email" class="min-w-0">
+                                            input(
+                                                attrs: attributes! {
+                                                    type="email" aria-label="Email address" autocomplete="email"
+                                                    placeholder="Email address"
+                                                }
+                                            )
+                                        </div>
+                                        <div id="example-input-tel" data-example="Phone number" class="min-w-0">
+                                            input(
+                                                attrs: attributes! {
+                                                    type="tel" aria-label="Phone number" autocomplete="tel"
+                                                    placeholder="Phone number"
+                                                }
+                                            )
+                                        </div>
+                                        <div id="example-input-toggle" data-example="Password with visibility toggle" class="min-w-0">
+                                            input(
+                                                password_toggle: true,
+                                                attrs: attributes! {
+                                                    id="input-password" autocomplete="current-password"
+                                                    aria-label="Password" placeholder="Password"
+                                                }
+                                            )
+                                        </div>
+                                        <div id="example-input-copy" data-example="Copy button" class="min-w-0">
+                                            input(
+                                                copy_button: true,
+                                                attrs: attributes! {
+                                                    id="input-share" aria-label="Share link"
+                                                    value="https://example.com/share/7Q2-KD9"
+                                                }
+                                            )
+                                        </div>
+                                        <div id="example-input-password" data-example="Password" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { type="password" aria-label="New password" autocomplete="new-password" placeholder="New password" }
+                                            )
+                                        </div>
+                                        <div id="example-input-search" data-example="Search" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { type="search" aria-label="Search projects" placeholder="Search projects" }
+                                            )
+                                        </div>
+                                        <div id="example-input-url" data-example="URL" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { type="url" aria-label="Website" autocomplete="url" placeholder="https://example.com" }
+                                            )
+                                        </div>
+                                        <div id="example-input-number" data-example="Number" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { type="number" aria-label="Quantity" min="1" max="99" value="3" }
+                                            )
+                                        </div>
+                                        <div id="example-input-date" data-example="Date" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { type="date" aria-label="Start date" }
+                                            )
+                                        </div>
+                                        <div id="example-input-file" data-example="File" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { type="file" aria-label="Choose a file" }
+                                            )
+                                        </div>
+                                        <div id="example-input-required" data-example="Required" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { aria-label="Project name" placeholder="Project name (required)" required=(true) }
+                                            )
+                                        </div>
+                                        <div id="example-input-readonly" data-example="Read-only" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { aria-label="Order number" value="Order #1024" readonly=(true) }
+                                            )
+                                        </div>
+                                        <div id="example-input-disabled" data-example="Disabled" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! { aria-label="Account status" value="Account inactive" disabled=(true) }
+                                            )
+                                        </div>
+                                        <div id="example-input-invalid" data-example="Invalid email" class="min-w-0" hidden=(true)>
+                                            input(
+                                                attrs: attributes! {
+                                                    type="email" aria-label="Contact email" value="alex.example.com" required=(true)
+                                                    aria-invalid="true" aria-describedby="input-email-error"
+                                                    oninput="this.setAttribute('aria-invalid', String(!this.validity.valid)); this.nextElementSibling.hidden = this.validity.valid"
+                                                }
+                                            )
+                                            <p id="input-email-error" class="mt-2 text-sm text-destructive" role="alert">
+                                                "Enter an email address like alex@example.com."
+                                            </p>
+                                        </div>
+                                        <div id="example-input-combined" data-example="Password with copy and reveal" class="min-w-0" hidden=(true)>
+                                            input(
+                                                password_toggle: true,
+                                                copy_button: true,
+                                                attrs: attributes! {
+                                                    aria-label="Temporary password" autocomplete="new-password" value="demo-only"
+                                                }
+                                            )
+                                        </div>
+                                        <div id="example-input-rtl" data-example="Right to left" class="min-w-0" hidden=(true)>
+                                            <div dir="rtl" lang="ar">
+                                                input(
+                                                    copy_button: true,
+                                                    attrs: attributes! { aria-label="اسم المشروع" value="مشروع جديد" }
+                                                )
+                                            </div>
+                                        </div>
                                     </div>
                                 )
                                 sample(core: true, name: "kbd", kbd(kbd_group("Ctrl + K")))

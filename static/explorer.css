@@ -202,6 +202,25 @@ header nav [aria-current="page"] {
   color: var(--sub);
   margin: 10px 0 22px;
 }
+.see-also {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: -10px 0 16px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.see-also a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.see-also a:hover, .see-also a:focus-visible {
+  color: var(--hot);
+  text-decoration-color: currentColor;
+}
 .view-tabs {
   border-bottom: 1px solid var(--line);
   gap: 24px;

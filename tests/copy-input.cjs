@@ -19,6 +19,7 @@ async function waitForPreview(control) {
     for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 820 });
       await page.goto(base + "/components/foundations/input/preview");
+      await page.locator('#reader select[aria-label="Example"]').selectOption("example-input-copy");
       const field = page.frameLocator("#reader iframe");
       const editable = field.getByRole("textbox", { name: "Share link" });
       const copy = field.getByRole("button", { name: "Copy value" });

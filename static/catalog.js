@@ -1347,6 +1347,15 @@
         <a class="open-original" href="${row.demo}" target="_blank" rel="noopener">Open demo ${arrow}</a></div>
         <div class="panels"></div>`;
       reader.querySelector(".byline").append(star(row));
+      if (row.lib === "foundations" && row.id === "input") {
+        reader.querySelector(".description").insertAdjacentHTML("afterend",
+          `<nav class="see-also" aria-label="See also">
+            <span>See also</span>
+            <a href="/components/foundations/input_group/preview">Input Group</a>
+            <a href="/components/foundations/input_otp/preview">Input OTP</a>
+            <a href="/components/foundations/field/preview">Field</a>
+          </nav>`);
+      }
       if (row.image)
         reader.querySelector(".description").innerHTML =
           `<a download href="/${row.id}.zip">Download ZIP</a> · <a href="/docs/templates">Run locally</a>`;
