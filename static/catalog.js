@@ -1171,7 +1171,7 @@
     if (row.lib === "foundations" && row.id === "input_group") {
       panel.insertAdjacentHTML("beforeend",
         "<p>Place the input or textarea first so keyboard users reach it before any actions. Use <code>InlineStart</code> and <code>InlineEnd</code> for the sides, or <code>BlockStart</code> and <code>BlockEnd</code> for rows above and below. Set <code>disabled</code> on the group to disable every control.</p>");
-      panel.append(copyable("use crate::components::input_group::{input_group, input_group_addon, InputGroupAlign};", "rust"));
+      panel.append(copyable("use crate::components::input_group::*;\nuse topcoat::view::{attributes, view};", "rust"));
     }
     if (row.lib === "foundations" && row.id === "input_otp") {
       panel.insertAdjacentHTML("beforeend",
@@ -1209,13 +1209,22 @@
       return;
     }
     if (ref.usage) panel.append(copyable(ref.usage, "rust"));
+    if (row.lib === "foundations" && row.id === "input_group" && ref.assets?.javascript) {
+      panel.insertAdjacentHTML("beforeend",
+        "<h2>Example interactions</h2><p>These handlers format US phone numbers as you type and USD amounts on blur. The username check simulates a response. Try <code>admin</code> to see a taken name.</p>");
+      panel.append(copyable(ref.assets.javascript, "js"));
+    }
     if (row.lib === "foundations" && row.id === "field" && ref.assets?.javascript) {
       panel.insertAdjacentHTML("beforeend", "<h2>Website validation</h2>");
       panel.append(copyable(ref.assets.javascript, "js"));
     }
     if (row.lib === "foundations" && !row.builtin && !row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
-      if (row.id === "carousel") {
+      if (row.id === "input_group") {
+        panel.insertAdjacentHTML("beforeend",
+          "<p>The examples also use Input, Textarea, Kbd and Spinner. Install the controls you need.</p>");
+        panel.append(copyable(row.command + " input\ntopcoat ui add textarea kbd spinner", "sh"));
+      } else if (row.id === "carousel") {
         panel.insertAdjacentHTML("beforeend", "<p>Each direct child is one slide. This example uses Badge and Progress from Topcoat UI.</p>");
         panel.append(copyable(row.command + "\ntopcoat ui add badge progress", "sh"));
         panel.append(copyable("use crate::components::{badge::badge, carousel::carousel, progress::progress};\nuse topcoat::view::{attributes, view};", "rust"));
@@ -1376,6 +1385,11 @@
       if (tab === "api") {
         panel.innerHTML =
           "<h2>Public Rust functions</h2><p>Arguments marked <code>#[default]</code> are optional.</p>";
+        if (row.lib === "foundations" && row.id === "input_group")
+          panel.insertAdjacentHTML("beforeend",
+            "<p><code>InputGroupAlign</code> supports <code>InlineStart</code> (default), <code>InlineEnd</code>, <code>BlockStart</code> and <code>BlockEnd</code>.</p>" +
+            "<p><code>InputGroupButtonSize</code> supports <code>Xs</code>, <code>Sm</code> (default), <code>IconXs</code> and <code>IconSm</code>. Buttons default to <code>type=button</code>. Give icon buttons an accessible name with <code>aria-label</code>.</p>" +
+            "<p>Use <code>input_group_text</code> inside an addon for prefixes and suffixes. Wrap a custom editor in <code>input_group_control</code> to receive focus when a passive addon is clicked.</p>");
         if (row.lib === "foundations" && row.id === "input_otp")
           panel.insertAdjacentHTML("beforeend",
             "<p><code>digits</code> sets the length from 1 to 12 characters and defaults to 6. Set <code>group_size</code> to 0 for no grouping or 3 for groups of three. The default separator is an en dash (–).</p><p><code>OtpPattern::Digits</code> accepts 0–9 and uses a numeric keyboard. <code>OtpPattern::Letters</code> accepts A–Z and a–z. <code>OtpPattern::Alphanumeric</code> accepts both letters and digits. Letter case is preserved.</p>");

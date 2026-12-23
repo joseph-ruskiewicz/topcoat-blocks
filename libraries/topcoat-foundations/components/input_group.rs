@@ -53,10 +53,68 @@ pub async fn input_group_addon(
     Ok(view! {
         <div
             data-align=(position)
-            onclick="if (!event.defaultPrevented && !event.target.closest('button,a,input,select,textarea,label,summary,[role=button],[tabindex],[contenteditable]')) this.parentElement.querySelector(':scope > input,:scope > textarea,:scope > [data-input-actions] > input')?.focus()"
+            onclick="if (!event.defaultPrevented && !event.target.closest('button,a,input,select,textarea,label,summary,[role=button],[tabindex],[contenteditable]')) this.parentElement.querySelector(':scope > input,:scope > textarea,:scope > [data-input-actions] > input,:scope > [data-group-control] :is(input:not([type=hidden]),textarea,select,[contenteditable=true],[tabindex])')?.focus()"
             (attrs)
         >
             (child)
         </div>
+    })
+}
+
+/// Wrap a custom control so it fills the remaining space and receives addon clicks.
+/// Place the editable element before any secondary controls.
+#[component]
+pub async fn input_group_control(
+    cx: &Cx,
+    #[default] child: Child<'_>,
+    #[default] attrs: Attributes,
+) -> Result<impl View> {
+    Ok(view! {
+        <div data-group-control="" (attrs)>(child)</div>
+    })
+}
+
+/// A non-editable prefix or suffix inside an addon.
+#[component]
+pub async fn input_group_text(
+    cx: &Cx,
+    #[default] child: Child<'_>,
+    #[default] attrs: Attributes,
+) -> Result<impl View> {
+    Ok(view! {
+        <span data-group-text="" (attrs)>(child)</span>
+    })
+}
+
+/// Choose a compact text or square icon button.
+#[derive(Clone, Copy, Default)]
+pub enum InputGroupButtonSize {
+    Xs,
+    #[default]
+    Sm,
+    IconXs,
+    IconSm,
+}
+
+/// An addon action. Defaults to type="button" so it won't submit a surrounding form.
+/// Give icon-only actions an accessible name with aria-label.
+#[component]
+pub async fn input_group_button(
+    cx: &Cx,
+    #[default] size: InputGroupButtonSize,
+    #[default] child: Child<'_>,
+    #[default] mut attrs: Attributes,
+) -> Result<impl View> {
+    if attrs.get("type").is_none() {
+        attrs.insert(cx, "type", "button");
+    }
+    let size = match size {
+        InputGroupButtonSize::Xs => "xs",
+        InputGroupButtonSize::Sm => "sm",
+        InputGroupButtonSize::IconXs => "icon-xs",
+        InputGroupButtonSize::IconSm => "icon-sm",
+    };
+    Ok(view! {
+        <button data-group-button=(size) (attrs)>(child)</button>
     })
 }

@@ -198,11 +198,11 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         input(attrs: attributes! { aria-label="Workspace" placeholder="studio" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineStart,
-                                            "https://"
+                                            input_group_text("https://")
                                         )
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
-                                            ".dev"
+                                            input_group_text(".dev")
                                         )
                                     )
                                 </div>
@@ -240,7 +240,84 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         )
                                         input_group_addon(
                                             align: InputGroupAlign::BlockEnd,
-                                            <button type="button" class="ms-auto rounded-md border px-2 py-1 text-xs" onclick="const t=this.closest('fieldset').querySelector('textarea'); t.value=''; t.dispatchEvent(new Event('input',{bubbles:true})); t.focus()">"Clear"</button>
+                                            input_group_button(
+                                                size: InputGroupButtonSize::Xs,
+                                                attrs: attributes! { class="ms-auto" data-clear-notes="" },
+                                                "Clear"
+                                            )
+                                        )
+                                    )
+                                </div>
+                                <div id="group-loading" data-example="Loading and spinner" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Check username",
+                                        input(attrs: attributes! { aria-label="Username" value="studio" autocomplete="off" })
+                                        input_group_addon(
+                                            input_group_text("@")
+                                        )
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            <span role="status" class="text-xs" data-result=""></span>
+                                            <span data-spinner="" hidden=(true)>
+                                                spinner(label: "Checking username")
+                                            </span>
+                                            input_group_button(attrs: attributes! { data-check-user="" }, "Check")
+                                        )
+                                    )
+                                </div>
+                                <div id="group-phone" data-example="Masked phone number" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "US phone number",
+                                        input_group_control(
+                                            <input type="tel" data-phone="" aria-label="Phone number" autocomplete="tel-national" placeholder="(415) 555-0123">
+                                        )
+                                        input_group_addon(input_group_text("+1"))
+                                    )
+                                </div>
+                                <div id="group-money" data-example="Formatted currency" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Amount in dollars",
+                                        input_group_control(
+                                            <input inputmode="decimal" data-money="" aria-label="Amount in USD" placeholder="0.00" value="1,250.00">
+                                        )
+                                        input_group_addon(input_group_text("$"))
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            input_group_text("USD")
+                                        )
+                                    )
+                                </div>
+                                <div id="group-actions" data-example="Multiple actions" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Quantity",
+                                        input(attrs: attributes! { type="number" aria-label="Seats" min="1" max="99" value="3" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            input_group_text("Seats")
+                                            for (step, label, glyph) in [
+                                                (-1, "Remove seat", iconify_icon!("lucide:minus")),
+                                                (1, "Add seat", iconify_icon!("lucide:plus")),
+                                            ] {
+                                                input_group_button(
+                                                    size: InputGroupButtonSize::IconSm,
+                                                    attrs: attributes! { aria-label=(label) data-step=(step) },
+                                                    icon(data: glyph)
+                                                )
+                                            }
+                                        )
+                                    )
+                                </div>
+                                <div id="group-clear" data-example="Compact icon button" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Project filter",
+                                        input(attrs: attributes! { aria-label="Filter projects" placeholder="Filter projects" value="Dashboard" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            input_group_button(
+                                                size: InputGroupButtonSize::IconXs,
+                                                attrs: attributes! { aria-label="Clear filter" data-clear-filter="" },
+                                                icon(data: iconify_icon!("lucide:x"))
+                                            )
                                         )
                                     )
                                 </div>

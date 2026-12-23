@@ -148,3 +148,94 @@ if (website && websiteError) {
   website.addEventListener("input", validateWebsite);
   validateWebsite();
 }
+
+// Source: input_group
+for (const group of document.querySelectorAll(".tf-input_group")) {
+  const control = group.querySelector("input, textarea");
+  const clear = group.querySelector("[data-clear-filter], [data-clear-notes]");
+  if (clear) clear.onclick = () => {
+    control.value = "";
+    control.dispatchEvent(new Event("input", { bubbles: true }));
+    control.focus();
+  };
+
+  const check = group.querySelector("[data-check-user]");
+  if (check) {
+    const spinner = group.querySelector("[data-spinner]");
+    const result = group.querySelector("[data-result]");
+    let pending;
+    function finish(message) {
+      clearTimeout(pending);
+      spinner.hidden = true;
+      check.disabled = !control.value.trim();
+      group.removeAttribute("aria-busy");
+      result.textContent = message;
+    }
+    control.addEventListener("input", () => finish(""));
+    check.onclick = () => {
+      result.textContent = "";
+      check.disabled = true;
+      spinner.hidden = false;
+      group.setAttribute("aria-busy", "true");
+      // Simulated availability check. Editing cancels the previous result.
+      const name = control.value.trim().toLowerCase();
+      pending = setTimeout(() => finish(name === "admin" ? "Taken" : "Available"), 1200);
+    };
+  }
+
+  const phone = group.querySelector("[data-phone]");
+  if (phone) {
+    phone.addEventListener("input", () => {
+      const digits = text => text.replace(/\D/g, "");
+      let raw = digits(phone.value);
+      let position = digits(phone.value.slice(0, phone.selectionStart)).length;
+      if (raw.length === 11 && raw.startsWith("1")) {
+        raw = raw.slice(1);
+        position--;
+      }
+      raw = raw.slice(0, 10);
+      const formatted = raw.length <= 3 ? raw :
+        "(" + raw.slice(0, 3) + ") " + raw.slice(3, 6) + (raw.length > 6 ? "-" + raw.slice(6) : "");
+      phone.value = formatted;
+      let caret = 0;
+      while (caret < formatted.length && position > 0) {
+        if (/\d/.test(formatted[caret++])) position--;
+      }
+      phone.setSelectionRange(caret, caret);
+    });
+  }
+
+  const money = group.querySelector("[data-money]");
+  if (money) {
+    money.onfocus = () => {
+      money.value = money.value.replaceAll(",", "");
+      money.select();
+    };
+    money.oninput = () => money.removeAttribute("aria-invalid");
+    money.onblur = () => {
+      const value = money.value.trim().replace(/^\$/, "").replace(/^\.(?=\d)/, "0.");
+      if (!value) return;
+      if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?$/.test(value)) {
+        money.setAttribute("aria-invalid", "true");
+        return;
+      }
+      const [whole, cents = ""] = value.split(".");
+      money.value = BigInt(whole.replaceAll(",", "")).toLocaleString("en-US") + "." + cents.padEnd(2, "0");
+    };
+  }
+
+  for (const button of group.querySelectorAll("[data-step]")) {
+    const step = Number(button.dataset.step);
+    button.onclick = () => {
+      control.stepUp(step);
+      control.dispatchEvent(new Event("input", { bubbles: true }));
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    const sync = () => {
+      button.disabled = step < 0 ? control.valueAsNumber <= Number(control.min)
+        : control.valueAsNumber >= Number(control.max);
+    };
+    control.addEventListener("input", sync);
+    sync();
+  }
+}
