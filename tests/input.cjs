@@ -54,16 +54,30 @@ const variants = {
         assert(await related.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       }
     }
-    for (const [label, id] of [["Input Group","input_group"],["Input OTP","input_otp"],["Field","field"]]) {
-      await related.getByRole("link", {name:label}).click();
-      await page.waitForURL(base + "/components/foundations/" + id + "/preview");
-      await frame.locator("#" + id).waitFor();
-      await page.goBack();
-      await related.waitFor();
-      await page.locator('#reader [data-view="api"] code').first().waitFor();
+    const family = {input:"Input", input_group:"Input Group", input_otp:"Input OTP", field:"Field"};
+    const preview = id => "/components/foundations/" + id + "/preview";
+    for (const id of Object.keys(family)) {
+      await page.goto(base + preview(id));
+      const siblings = Object.keys(family).filter(other => other !== id);
+      for (const tab of ["preview","source","usage","api"]) {
+        await page.locator('#reader .view-tabs a[href$="/' + tab + '"]').click();
+        await related.waitFor();
+        const links = related.getByRole("link");
+        assert.deepEqual(await links.allTextContents(), siblings.map(other => family[other]));
+        assert.deepEqual(await links.evaluateAll(nodes => nodes.map(a => a.pathname)), siblings.map(preview));
+        assert(await related.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
+      for (const other of siblings) {
+        await related.getByRole("link", {name:family[other], exact:true}).click();
+        await page.waitForURL(base + preview(other));
+        await frame.locator("#" + other).waitFor();
+        await page.goBack();
+        await page.waitForURL(base + "/components/foundations/" + id + "/api");
+        await page.locator('#reader [data-view="api"] code').first().waitFor();
+      }
     }
     assert.deepEqual(errors, []);
-    console.log("14 Input variations, all four tabs and three related links passed");
+    console.log("14 Input variations and all 12 related links across four components passed");
   } finally {
     await browser.close();
   }

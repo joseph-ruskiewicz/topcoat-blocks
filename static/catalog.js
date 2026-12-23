@@ -1334,6 +1334,12 @@
     languages.firstElementChild.click();
   }
 
+  const inputFamily = new Map([
+    ["input", "Input"],
+    ["input_group", "Input Group"],
+    ["input_otp", "Input OTP"],
+    ["field", "Field"],
+  ]);
   let currentRow;
   let reference;
 
@@ -1354,14 +1360,12 @@
         <a class="open-original" href="${row.demo}" target="_blank" rel="noopener">Open demo ${arrow}</a></div>
         <div class="panels"></div>`;
       reader.querySelector(".byline").append(star(row));
-      if (row.lib === "foundations" && row.id === "input") {
+      if (row.lib === "foundations" && inputFamily.has(row.id)) {
+        const links = [...inputFamily]
+          .filter(([id]) => id !== row.id)
+          .map(([id, label]) => `<a href="/components/foundations/${id}/preview">${label}</a>`);
         reader.querySelector(".description").insertAdjacentHTML("afterend",
-          `<nav class="see-also" aria-label="See also">
-            <span>See also</span>
-            <a href="/components/foundations/input_group/preview">Input Group</a>
-            <a href="/components/foundations/input_otp/preview">Input OTP</a>
-            <a href="/components/foundations/field/preview">Field</a>
-          </nav>`);
+          `<nav class="see-also" aria-label="See also"><span>See also</span>${links.join("")}</nav>`);
       }
       if (row.image)
         reader.querySelector(".description").innerHTML =
