@@ -72,6 +72,7 @@ const variants = {
       await frame.locator("#" + id).waitFor();
       await page.goBack();
       await related.waitFor();
+      await page.locator('#reader [data-view="api"] code').first().waitFor();
     }
     assert.deepEqual(errors, []);
     console.log("17 Input variations, all four tabs and three related links passed");

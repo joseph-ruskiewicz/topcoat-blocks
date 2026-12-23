@@ -173,6 +173,14 @@ def export_modules(dist, registry, index):
                     if not variants:
                         raise ValueError(f"Missing {key} examples")
                     reference["examples"] = [(id, title) for _, id, title, _ in variants]
+                    # The standalone gallery shows several examples together. Render only
+                    # the default one in the iframe, even before its load event fires.
+                    for example_id, _ in reference["examples"][1:]:
+                        controls[key] = re.sub(
+                            rf'<div id="{re.escape(example_id)}"(?= data-example=)(?![^>]* hidden)',
+                            f'<div hidden id="{example_id}"',
+                            controls[key],
+                        )
                     reference["usage"] = "\n\n".join(
                         f"// {title}\n{dedent(code)}" for _, _, title, code in variants
                     )
