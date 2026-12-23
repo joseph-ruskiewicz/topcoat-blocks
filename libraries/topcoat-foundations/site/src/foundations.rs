@@ -67,7 +67,7 @@ use crate::components::table::*;
 use crate::components::tabs::*;
 use crate::components::textarea::*;
 use crate::components::toast::*;
-use crate::components::toggle::{toggle, ToggleSize};
+use crate::components::toggle::{toggle, ToggleSize, ToggleVariant};
 use crate::components::toggle_group::*;
 use crate::components::tooltip::*;
 use crate::components::typography::*;
@@ -604,10 +604,10 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="toggle_group-alignment" data-example="Text alignment" class="min-w-0 max-w-full">
                                     toggle_group(
                                         label: "Text alignment",
-                                        required: true,
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="alignment" value="left" checked=(true) }, "Left")
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="alignment" value="center" }, "Center")
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="alignment" value="right" }, "Right")
+                                        required: true, size: ToggleSize::Sm, variant: ToggleVariant::Outline, spacing: 0,
+                                        toggle(attrs: attributes! { name="alignment" value="left" checked=(true) }, "Left")
+                                        toggle(attrs: attributes! { name="alignment" value="center" }, "Center")
+                                        toggle(attrs: attributes! { name="alignment" value="right" }, "Right")
                                     )
                                 </div>
                                 <div id="toggle_group-optional" data-example="Single · optional" class="min-w-0 max-w-full" hidden=(true)>
@@ -622,41 +622,121 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     toggle_group(
                                         label: "Formatting",
                                         mode: ToggleGroupMode::Multiple,
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="multiple" value="bold" checked=(true) aria-label="Bold" }, icon(data: iconify_icon!("lucide:bold")))
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="multiple" value="italic" aria-label="Italic" }, icon(data: iconify_icon!("lucide:italic")))
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="multiple" value="underline" aria-label="Underline" }, icon(data: iconify_icon!("lucide:underline")))
+                                        toggle(attrs: attributes! { name="multiple" value="bold" checked=(true) aria-label="Bold" }, icon(data: iconify_icon!("lucide:bold")))
+                                        toggle(attrs: attributes! { name="multiple" value="italic" aria-label="Italic" }, icon(data: iconify_icon!("lucide:italic")))
+                                        toggle(attrs: attributes! { name="multiple" value="underline" aria-label="Underline" }, icon(data: iconify_icon!("lucide:underline")))
                                     )
                                 </div>
                                 <div id="toggle_group-required-many" data-example="Multiple · required" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
                                         label: "Channels",
-                                        mode: ToggleGroupMode::Multiple, required: true,
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="required-many" value="email" checked=(true) }, "Email")
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="required-many" value="sms" }, "SMS")
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="required-many" value="push" }, "Push")
+                                        mode: ToggleGroupMode::Multiple, required: true, size: ToggleSize::Sm,
+                                        toggle(attrs: attributes! { name="required-many" value="email" checked=(true) }, "Email")
+                                        toggle(attrs: attributes! { name="required-many" value="sms" }, "SMS")
+                                        toggle(attrs: attributes! { name="required-many" value="push" }, "Push")
+                                    )
+                                </div>
+                                <div id="toggle_group-outline" data-example="Outline" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Calls",
+                                        variant: ToggleVariant::Outline,
+                                        toggle(attrs: attributes! { name="outline" value="all" checked=(true) }, "All")
+                                        toggle(attrs: attributes! { name="outline" value="missed" }, "Missed")
+                                    )
+                                </div>
+                                <div id="toggle_group-sizes" data-example="Sizes" class="min-w-0 max-w-full" hidden=(true)>
+                                    <div class="grid justify-items-center gap-3">
+                                        toggle_group(
+                                            label: "Small",
+                                            variant: ToggleVariant::Outline, size: ToggleSize::Sm,
+                                            toggle(attrs: attributes! { name="sizes-Sm" value="day" checked=(true) }, "Day")
+                                            toggle(attrs: attributes! { name="sizes-Sm" value="week" }, "Week")
+                                        )
+                                        toggle_group(
+                                            label: "Medium",
+                                            variant: ToggleVariant::Outline, size: ToggleSize::Md,
+                                            toggle(attrs: attributes! { name="sizes-Md" value="day" checked=(true) }, "Day")
+                                            toggle(attrs: attributes! { name="sizes-Md" value="week" }, "Week")
+                                        )
+                                        toggle_group(
+                                            label: "Large",
+                                            variant: ToggleVariant::Outline, size: ToggleSize::Lg,
+                                            toggle(attrs: attributes! { name="sizes-Lg" value="day" checked=(true) }, "Day")
+                                            toggle(attrs: attributes! { name="sizes-Lg" value="week" }, "Week")
+                                        )
+                                    </div>
+                                </div>
+                                <div id="toggle_group-connected" data-example="Connected" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Layout",
+                                        variant: ToggleVariant::Outline, spacing: 0,
+                                        toggle(attrs: attributes! { name="connected" value="list" checked=(true) }, "List")
+                                        toggle(attrs: attributes! { name="connected" value="grid" }, "Grid")
+                                        toggle(attrs: attributes! { name="connected" value="map" }, "Map")
+                                    )
+                                </div>
+                                <div id="toggle_group-spacing" data-example="Spacing" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Shirt size",
+                                        variant: ToggleVariant::Outline, spacing: 3, size: ToggleSize::Sm,
+                                        toggle(attrs: attributes! { name="spacing" value="xs" }, "XS")
+                                        toggle(attrs: attributes! { name="spacing" value="s" checked=(true) }, "S")
+                                        toggle(attrs: attributes! { name="spacing" value="m" }, "M")
+                                        toggle(attrs: attributes! { name="spacing" value="l" }, "L")
                                     )
                                 </div>
                                 <div id="toggle_group-vertical" data-example="Vertical" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
                                         label: "View",
-                                        vertical: true,
+                                        variant: ToggleVariant::Outline, orientation: ToggleGroupOrientation::Vertical, spacing: 0,
                                         toggle(attrs: attributes! { name="vertical" value="list" checked=(true) }, "List")
                                         toggle(attrs: attributes! { name="vertical" value="grid" }, "Grid")
                                         toggle(attrs: attributes! { name="vertical" value="board" }, "Board")
                                     )
                                 </div>
+                                <div id="toggle_group-icons" data-example="Icon with text" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Display",
+                                        variant: ToggleVariant::Outline,
+                                        toggle(attrs: attributes! { name="icons" value="list" checked=(true) }, icon(data: iconify_icon!("lucide:list")) "List")
+                                        toggle(attrs: attributes! { name="icons" value="grid" }, icon(data: iconify_icon!("lucide:grid-2x2")) "Grid")
+                                    )
+                                </div>
                                 <div id="toggle_group-disabled" data-example="Disabled option" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
                                         label: "Theme",
-                                        required: true,
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="disabled" value="light" checked=(true) }, "Light")
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="disabled" value="dark" disabled=(true) }, "Dark")
-                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="disabled" value="auto" }, "Auto")
+                                        required: true, size: ToggleSize::Sm,
+                                        toggle(attrs: attributes! { name="disabled" value="light" checked=(true) }, "Light")
+                                        toggle(attrs: attributes! { name="disabled" value="dark" disabled=(true) }, "Dark")
+                                        toggle(attrs: attributes! { name="disabled" value="auto" }, "Auto")
                                     )
+                                </div>
+                                <div id="toggle_group-disabled-group" data-example="Disabled group" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Billing period",
+                                        variant: ToggleVariant::Outline, disabled: true,
+                                        toggle(attrs: attributes! { name="disabled-group" value="day" checked=(true) }, "Day")
+                                        toggle(attrs: attributes! { name="disabled-group" value="week" }, "Week")
+                                    )
+                                </div>
+                                <div id="toggle_group-weight" data-example="Live font weight" class="min-w-0 max-w-full" hidden=(true)>
+                                    <div class="grid justify-items-center gap-4">
+                                        toggle_group(
+                                            label: "Font weight", required: true,
+                                            variant: ToggleVariant::Outline, size: ToggleSize::Sm, spacing: 0,
+                                            attrs: attributes! { onchange="this.nextElementSibling.style.fontWeight = this.querySelector(':checked').value" },
+                                            toggle(attrs: attributes! { name="weight" value="300" }, "Light")
+                                            toggle(attrs: attributes! { name="weight" value="400" checked=(true) }, "Normal")
+                                            toggle(attrs: attributes! { name="weight" value="500" }, "Medium")
+                                            toggle(attrs: attributes! { name="weight" value="700" }, "Bold")
+                                        )
+                                        <p class="text-xl font-normal">"The quick brown fox"</p>
+                                    </div>
                                 </div>
                                 <div id="toggle_group-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
                                         label: "الفترة",
+                                        variant: ToggleVariant::Outline, spacing: 0,
                                         attrs: attributes! { dir="rtl" lang="ar" },
                                         toggle(attrs: attributes! { name="rtl" value="يوم" checked=(true) }, "يوم")
                                         toggle(attrs: attributes! { name="rtl" value="أسبوع" }, "أسبوع")
@@ -1713,7 +1793,63 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         attrs: attributes! { aria-label="Notes" placeholder="Write a note" }
                                     )
                                 )
-                                sample(core: true, name: "toggle", toggle("Bold"))
+                                sample(
+                                    core: true,
+                                    name: "toggle",
+                                    <div id="toggle-default" data-example="Default" class="min-w-0 max-w-full">
+                                        toggle("Bold")
+                                    </div>
+                                    <div id="toggle-outline" data-example="Outline" class="min-w-0 max-w-full" hidden=(true)>
+                                        toggle(variant: ToggleVariant::Outline, "Italic")
+                                    </div>
+                                    <div id="toggle-icon" data-example="Icon only" class="min-w-0 max-w-full" hidden=(true)>
+                                        toggle(attrs: attributes! { aria-label="Bold" }, icon(data: iconify_icon!("lucide:bold")))
+                                    </div>
+                                    <div id="toggle-text" data-example="Icon with text" class="min-w-0 max-w-full" hidden=(true)>
+                                        toggle(
+                                            icon(data: iconify_icon!("lucide:italic"))
+                                            "Italic"
+                                        )
+                                    </div>
+                                    <div id="toggle-bookmark" data-example="Bookmark" class="min-w-0 max-w-full" hidden=(true)>
+                                        toggle(
+                                            variant: ToggleVariant::Outline,
+                                            icon(data: iconify_icon!("lucide:bookmark"), attrs: attributes! { class="peer-checked:fill-current" })
+                                            "Bookmark"
+                                        )
+                                    </div>
+                                    <div id="toggle-sizes" data-example="Sizes" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="flex flex-wrap items-center justify-center gap-1">
+                                            toggle(size: ToggleSize::Sm, "Small")
+                                            toggle(size: ToggleSize::Md, "Medium")
+                                            toggle(size: ToggleSize::Lg, "Large")
+                                        </div>
+                                    </div>
+                                    <div id="toggle-selected" data-example="Initially selected" class="min-w-0 max-w-full" hidden=(true)>
+                                        toggle(attrs: attributes! { name="pinned" checked=(true) }, "Pin")
+                                    </div>
+                                    <div id="toggle-disabled" data-example="Disabled" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="flex gap-2">
+                                            toggle(attrs: attributes! { disabled=(true) }, "Off")
+                                            toggle(attrs: attributes! { checked=(true) disabled=(true) }, "On")
+                                        </div>
+                                    </div>
+                                    <div id="toggle-colors" data-example="Custom colors" class="min-w-0 max-w-full" hidden=(true)>
+                                        toggle(
+                                            attrs: attributes! { class="[--primary:#047857] [--primary-foreground:white]" checked=(true) },
+                                            icon(data: iconify_icon!("lucide:check"))
+                                            "Approved"
+                                        )
+                                    </div>
+                                    <div id="toggle-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div dir="rtl" lang="ar">
+                                            toggle(
+                                                icon(data: iconify_icon!("lucide:bookmark"), attrs: attributes! { class="peer-checked:fill-current" })
+                                                "إشارة مرجعية"
+                                            )
+                                        </div>
+                                    </div>
+                                )
                                 sample(
                                     core: true,
                                     name: "tooltip",

@@ -1176,8 +1176,8 @@
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
     panel.append(heading);
-    const buttonExamples = row.lib === "foundations" && ["button", "button_group", "toggle_group"].includes(row.id);
-    if (buttonExamples) {
+    const actionExamples = row.lib === "foundations" && ["button", "button_group", "toggle", "toggle_group"].includes(row.id);
+    if (actionExamples) {
       const [guide, imports] = {
         button: [
           'Choose a variant and size, then pass text or an icon as children. Give icon-only buttons an <code>aria-label</code>. Use <code>type="button"</code> for actions inside forms and <code>type="submit"</code> to submit. Use an anchor with <code>button_variants</code> for navigation.',
@@ -1187,9 +1187,13 @@
           'Give related actions a shared label. Set the size on each button. Place menu and popover triggers inside the group and their panels outside it. Nest groups to separate sets of actions. For persistent selections, use Toggle Group.',
           "button::*, button_group::*, checkbox::checkbox, dropdown_menu::*, floating::FloatingAlign, foundation_popover::*, foundation_select::select, input::input, input_group::*",
         ],
+        toggle: [
+          'Use a toggle for an action that stays on until you switch it off. Add <code>checked</code> to start selected and listen for the native <code>change</code> event. Give an icon-only toggle an <code>aria-label</code>. The bookmark example uses <code>peer-checked:fill-current</code> to fill the icon when selected.',
+          "toggle::{toggle, ToggleSize, ToggleVariant}",
+        ],
         toggle_group: [
-          'Give each toggle the same name and a distinct value. Use <code>checked</code> for the initial selection. Read the checked inputs on <code>change</code> or use <code>FormData.getAll(name)</code> when submitting. Import the group explicitly to avoid the older layout helper in <code>toggle</code>.',
-          "toggle::{toggle, ToggleSize}, toggle_group::{toggle_group, ToggleGroupMode}",
+          'Installing Toggle Group includes Toggle. Use the group module explicitly because the layout helper in <code>toggle</code> is deprecated. Give each checkbox toggle the same name and a distinct value. Mark initial selections with <code>checked</code>. Read <code>FormData.getAll(name)</code> on submit or listen for <code>change</code> as in the font weight example.</p><p>Tab into the group, use the arrow keys to move focus, and press Space to change a selection. Home and End move to the first and last enabled items.',
+          "toggle::{toggle, ToggleSize, ToggleVariant}, toggle_group::{toggle_group, ToggleGroupMode, ToggleGroupOrientation}",
         ],
       }[row.id];
       panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Keep the imports your example uses. Place the example inside <code>view!</code>.</p>");
@@ -1245,14 +1249,14 @@
       panel.append(copyable(ref.usage, "rust"));
       return;
     }
-    if (buttonExamples) {
+    if (actionExamples) {
       for (const example of ref.usage.split(/^\/\/ /m).filter(Boolean)) {
         const title = document.createElement("h3");
         const [name, ...code] = example.split("\n");
         title.textContent = name;
         panel.append(title, copyable(code.join("\n").trim(), "rust"));
       }
-      if (row.id !== "toggle_group" && ref.assets?.javascript) {
+      if (["button", "button_group"].includes(row.id) && ref.assets?.javascript) {
         panel.insertAdjacentHTML("beforeend", "<h2>Example interactions</h2><p>" +
           (row.id === "button" ? "The loading example disables the button while saving. Replace the timer with your save operation." :
           "The clipboard example uses local sample text. Export downloads a sample project. Connect the menu actions to your app.") + "</p>");
@@ -1398,7 +1402,10 @@
     "input_otp auth_panel",
     "textarea mention_input",
     "checkbox radio_group switch",
+    "toggle toggle_group",
     "switch toggle",
+    "toggle checkbox",
+    "toggle_group foundation_tabs",
     "button button_group toggle toggle_group",
     "button spinner",
     "button_group dropdown_menu",
@@ -1517,6 +1524,8 @@
     }
   }
   const relatedLabels = {
+    toggle_group: "Toggle Group",
+    button_group: "Button Group",
     input_group: "Input Group",
     input_otp: "Input OTP",
   };
@@ -1595,10 +1604,18 @@
           panel.insertAdjacentHTML("beforeend",
             '<p><code>label</code> names the group. <code>orientation</code> accepts <code>ButtonGroupOrientation::Horizontal</code> (default) or <code>Vertical</code>. Pass <code>dir="rtl"</code> through <code>attrs</code> or inherit direction.</p>' +
             '<p>Direct children share edges. Each control owns its size, disabled state and events. <code>button_group_text</code> wraps a label or value. <code>button_group_separator</code> draws a decorative divider across the group. Nested groups keep their own corners.</p>');
+        if (row.lib === "foundations" && row.id === "toggle")
+          panel.insertAdjacentHTML("beforeend",
+            '<p><code>ToggleVariant</code> supports <code>Default</code> and <code>Outline</code>. <code>ToggleSize</code> supports Sm, Md (default) and Lg. Pass text, icons or both as children.</p>' +
+            '<p><code>ToggleKind::Independent</code> (default) uses a checkbox. <code>Exclusive</code> uses a radio input with a shared name. Use independent children inside Toggle Group.</p>' +
+            '<p>Pass name, value, checked, disabled and aria-label through <code>attrs</code>. The class attribute styles the label. Set <code>--primary</code> and <code>--primary-foreground</code> there to customize the selected colors. Direct children can use <code>peer-checked:</code> styles.</p>' +
+            '<p><code>toggle::toggle_group</code> is deprecated. Use <a href="/components/foundations/toggle_group/api">Toggle Group</a> for managed selection.</p>');
         if (row.lib === "foundations" && row.id === "toggle_group")
           panel.insertAdjacentHTML("beforeend",
-            '<p><code>label</code> names the group. <code>ToggleGroupMode::Single</code> (default) permits one checked option. <code>Multiple</code> permits any number. Set <code>required: true</code> to prevent clearing the last option and reject an empty selection on submit. <code>vertical</code> and <code>required</code> default to false.</p>' +
-            '<p>Use checkbox-based <code>toggle</code> children. Pass name, value, checked and disabled to each toggle through <code>attrs</code>. The group forwards its own attributes to the wrapper. Selection rules require the shared Foundations script.</p>');
+            '<p><code>label</code> names the fieldset. <code>ToggleGroupMode::Single</code> (default) permits one checked option. <code>Multiple</code> allows several. Set <code>required: true</code> to prevent clearing the last selection and reject empty submissions.</p>' +
+            '<p><code>variant: ToggleVariant::Outline</code> outlines all items. Default preserves individual borders. Set <code>size</code> to ToggleSize::Sm, Md or Lg to override the child sizes. <code>spacing</code> defaults to 2 in quarter-rem units. Zero joins adjacent borders.</p>' +
+            '<p><code>ToggleGroupOrientation</code> supports Horizontal (default) and Vertical. The older <code>vertical: true</code> still forces vertical layout. Arrow keys follow the axis and text direction, skip disabled items and wrap unless <code>loop_focus: false</code>.</p>' +
+            '<p>Pass fieldset attributes through <code>attrs</code>. Set <code>disabled: true</code> on the group to disable every input or pass disabled to a single toggle. Both disabled and required default to false. The shared script manages selection and keyboard focus.</p>');
         if (row.lib === "foundations" && row.id === "input_group")
           panel.insertAdjacentHTML("beforeend",
             "<p><code>InputGroupAlign</code> supports <code>InlineStart</code> (default), <code>InlineEnd</code>, <code>BlockStart</code> and <code>BlockEnd</code>.</p>" +

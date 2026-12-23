@@ -181,6 +181,8 @@ curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global
 
 [Review the script](https://topcoat-blocks.dev/install.sh) before running it. The script uses `unzip` and checks the ZIP against its SHA-256 digest. For a project install, replace `--global` with `codex`, `agy` or `claude`. The installer stops if an existing file differs. Back up customizations before using `--force`. [ZIP fallback](https://topcoat-blocks.dev/skills/topcoat-blocks.zip).
 
+CLI 0.3.1 adds outlined toggles, group sizing and spacing, and arrow-key navigation. Use `spacing: 0` for connected items. The older `toggle::toggle_group` layout helper is deprecated.
+
 CLI 0.3.0 adds Toggle Group and expands Button and Button Group. Use `button_group` to join independent actions and `toggle_group` for single or multiple selections. If you match on `ButtonSize` or `ButtonVariant` exhaustively, handle the new sizes and Link variant.
 
 Version 0.1.6 added 15 [Foundations blocks](https://topcoat-blocks.dev/#category/foundations), improved toast dismissal and updated the styling of 41 blocks. Run `topcoat-blocks add topcoat-foundations` for the full set or choose individual blocks such as `toast` and `slider`.

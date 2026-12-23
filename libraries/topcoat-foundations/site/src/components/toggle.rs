@@ -1,3 +1,6 @@
+// The component macro references its own deprecated layout props.
+#![allow(deprecated)]
+
 use topcoat::{
     Result,
     context::Cx,
@@ -25,6 +28,15 @@ impl ToggleKind {
             Self::Exclusive => PromotedStr(&"radio"),
         }
     }
+}
+
+/// Border treatment for a toggle or group.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[allow(dead_code)]
+pub enum ToggleVariant {
+    #[default]
+    Default,
+    Outline,
 }
 
 /// The size of a [`toggle`].
@@ -56,9 +68,9 @@ impl ToggleSize {
 /// Classes that style the label from its input's checked, focused, and disabled states.
 const BASE: StaticClass = class!(
     "inline-flex shrink-0 cursor-pointer items-center justify-center border",
-    "border-transparent text-sm font-medium whitespace-nowrap motion-safe:transition-colors select-none",
+    "text-sm font-medium whitespace-nowrap motion-safe:transition-colors select-none",
     "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
-    "has-[:checked]:bg-foreground/10 has-[:checked]:text-foreground",
+    "has-[:checked]:bg-primary has-[:checked]:text-primary-foreground",
     "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/15",
     "has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50",
 );
@@ -86,6 +98,7 @@ pub async fn toggle(
     /// Whether the toggle presses on its own or as one of a group.
     #[default]
     kind: ToggleKind,
+    #[default] variant: ToggleVariant,
     /// The dimensions of the toggle.
     #[default]
     size: ToggleSize,
@@ -100,15 +113,19 @@ pub async fn toggle(
     // `display: none` control is neither focusable nor announced, while an
     // `sr-only` one still takes keyboard focus and reads as the checkbox or
     // radio button it is, named by the label around it.
+    let border = match variant {
+        ToggleVariant::Default => class!("border-transparent"),
+        ToggleVariant::Outline => class!("border-border"),
+    };
     Ok(view! {
-        <label class=(class!(BASE, size.classes(), attrs.remove("class")))>
-            <input type=(kind.input_type()) class="sr-only" (attrs)>
+        <label class=(class!(BASE, border, size.classes(), attrs.remove("class")))>
+            <input type=(kind.input_type()) class="peer sr-only" (attrs)>
             (child)
         </label>
     })
 }
 
-/// A row of related toggles.
+/// Legacy layout helper. Use the toggle_group module for managed selection.
 ///
 /// This component only arranges the controls. Give exclusive toggles the same `name`
 /// attribute to make them a selection group.
@@ -127,6 +144,7 @@ pub async fn toggle(
 ///     )
 /// }
 /// ```
+#[deprecated(note = "Use the toggle_group module for managed selection")]
 #[component]
 pub async fn toggle_group(
     cx: &Cx,

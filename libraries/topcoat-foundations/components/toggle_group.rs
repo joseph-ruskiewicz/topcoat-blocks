@@ -1,3 +1,4 @@
+use crate::components::toggle::{ToggleSize, ToggleVariant};
 use topcoat::{
     Result,
     context::Cx,
@@ -12,6 +13,14 @@ pub enum ToggleGroupMode {
     Multiple,
 }
 
+/// Axis used for layout and arrow-key navigation.
+#[derive(Clone, Copy, Default)]
+pub enum ToggleGroupOrientation {
+    #[default]
+    Horizontal,
+    Vertical,
+}
+
 /// Group checkbox toggles for single or multiple selection.
 /// Single mode permits clearing the selection
 /// unless required is set. Give the toggles a name and values for form submission.
@@ -22,13 +31,35 @@ pub async fn toggle_group(
     label: &str,
     #[default] mode: ToggleGroupMode,
     #[default] required: bool,
+    #[default] variant: ToggleVariant,
+    /// Omit to preserve individual toggle sizes.
+    #[into]
+    #[default]
+    size: Option<ToggleSize>,
+    #[default] orientation: ToggleGroupOrientation,
+    /// Legacy shorthand for vertical orientation.
     #[default] vertical: bool,
+    /// Quarter-rem units. Zero joins the borders.
+    #[default(2)] spacing: u8,
+    #[default] disabled: bool,
+    #[default(true)] loop_focus: bool,
     #[default] child: Child<'_>,
     #[default] mut attrs: Attributes,
 ) -> Result<impl View> {
+    let vertical = vertical || matches!(orientation, ToggleGroupOrientation::Vertical);
+    let size = size.map(|value| match value {
+        ToggleSize::Sm => "sm",
+        ToggleSize::Md => "md",
+        ToggleSize::Lg => "lg",
+    });
     Ok(view! {
-        <div
-            role="group"
+        <fieldset
+            disabled=(disabled)
+            data-size=(size)
+            data-outline=((variant == ToggleVariant::Outline).to_string())
+            data-loop=(loop_focus.to_string())
+            data-spacing=(spacing)
+            style=(format!("gap:{}rem", f32::from(spacing) / 4.0))
             aria-label=(label)
             class=(class!("tf-toggle_group", attrs.remove("class")))
             data-multiple=(matches!(mode, ToggleGroupMode::Multiple).to_string())
@@ -37,6 +68,6 @@ pub async fn toggle_group(
             (attrs)
         >
             (child)
-        </div>
+        </fieldset>
     })
 }

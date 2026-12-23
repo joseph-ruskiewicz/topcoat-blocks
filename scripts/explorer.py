@@ -165,7 +165,7 @@ def export_modules(dist, registry, index):
                 )
                 reference["usage"] = samples[key]
                 reference["assets"] = collect(key)
-                if key in ("input", "input_otp", "input_group", "field", "button", "button_group", "toggle_group"):
+                if key in ("input", "input_otp", "input_group", "field", "button", "button_group", "toggle", "toggle_group"):
                     variants = re.findall(
                         r'^( *)<div id="([\w-]+)" data-example="([^"]+)"[^>]*>\n(.*?)\n\1</div>',
                         samples[key], re.M | re.S,

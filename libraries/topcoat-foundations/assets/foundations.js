@@ -5,26 +5,54 @@
       .filter(el => el.closest(".tf-toggle_group") === group);
     const required = group.dataset.required === "true";
     const multiple = group.dataset.multiple === "true";
+    const enabled = () => items().filter(el => !el.matches(":disabled"));
+    function tabStop(target) {
+      for (const el of items()) el.tabIndex = el === target ? 0 : -1;
+    }
     function sync(changed) {
-      const inputs = items();
-      const selected = changed?.checked ? changed : inputs.find(el => el.checked && !el.disabled);
+      const inputs = enabled();
+      const selected = changed?.checked ? changed : inputs.find(el => el.checked);
       if (!multiple && selected) {
-        for (const el of inputs) if (el !== selected && !el.disabled) el.checked = false;
+        for (const el of inputs) if (el !== selected) el.checked = false;
       }
       if (required) {
-        const first = inputs.find(el => !el.disabled);
-        for (const el of inputs) {
-          el.setCustomValidity(!selected && el === first ? "Select at least one option." : "");
+        for (const el of items()) {
+          el.setCustomValidity(!selected && el === inputs[0] ? "Select at least one option." : "");
         }
       }
+      tabStop(changed || selected || inputs[0]);
     }
+    group.addEventListener("focusin", event => {
+      if (enabled().includes(event.target)) tabStop(event.target);
+    });
+    group.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const inputs = enabled();
+      const index = inputs.indexOf(event.target);
+      if (index < 0) return;
+      const rtl = getComputedStyle(group).direction === "rtl";
+      const keys = group.dataset.vertical === "true" ? ["ArrowUp", "ArrowDown"]
+        : rtl ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
+      let next;
+      if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = inputs.length - 1;
+      else if (event.key === keys[0]) next = index - 1;
+      else if (event.key === keys[1]) next = index + 1;
+      else return;
+      event.preventDefault();
+      if (group.dataset.loop !== "false") next = (next + inputs.length) % inputs.length;
+      inputs[next]?.focus();
+    });
     group.addEventListener("click", event => {
-      const el = event.target;
-      if (required && items().includes(el) && !el.checked && !items().some(i => i.checked && !i.disabled))
+      const inputs = enabled();
+      if (required && inputs.includes(event.target) && !inputs.some(el => el.checked))
         event.preventDefault();
     });
     group.addEventListener("input", event => {
-      if (items().includes(event.target)) sync(event.target);
+      if (enabled().includes(event.target)) sync(event.target);
+    });
+    new MutationObserver(() => sync()).observe(group, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ["disabled"],
     });
     items()[0]?.form?.addEventListener("reset", () => queueMicrotask(() => sync()));
     sync();

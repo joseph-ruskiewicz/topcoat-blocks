@@ -32,4 +32,8 @@ Pass child content to the groups, layout wrappers and typography. Each direct el
 
 Install the remaining 9 unmodified controls with the Topcoat CLI, for example `topcoat ui add field label`. Run `topcoat asset bundle` and `cargo run --locked` in `site/` and open `/foundations` to preview locally.
 
-Use `button_group` for related actions like Previous and Next. Use `toggle_group` for persistent choices like text alignment. Installing `toggle_group` includes `toggle`. Import `toggle_group::toggle_group` explicitly because `toggle::toggle_group` is the legacy layout helper.
+Use `button_group` for related actions like Previous and Next. Use `toggle_group` for persistent choices like text alignment. Installing `toggle_group` includes `toggle`. Import `toggle_group::toggle_group` explicitly. The older `toggle::toggle_group` layout helper is deprecated.
+
+Set `variant: ToggleVariant::Outline` on a toggle or a whole group. Set `size` on the group for consistent sizes. Use `spacing: 0` for connected edges or omit it for a half-rem gap. Use `orientation: ToggleGroupOrientation::Vertical` to stack items. The `vertical: true` shorthand still works.
+
+Tab enters the group once. Arrow keys move focus along the group, Home and End jump to the edges, and Space changes selection. Set `loop_focus: false` to stop at the edges. Use `disabled: true` on the group to disable all options and exclude their values from form submission.
