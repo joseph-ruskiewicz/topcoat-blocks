@@ -203,11 +203,8 @@ fn customized_controls_preserve_user_edits_and_share_dialog() {
     assert!(components.join("select.rs").is_file());
     let input = components.join("input.rs");
     let dialog = components.join("dialog.rs");
-    assert!(
-        fs::read_to_string(&input)
-            .unwrap()
-            .contains("password_toggle: bool")
-    );
+    let source = fs::read_to_string(&input).unwrap();
+    assert!(!source.contains("password_toggle") && !source.contains("copy_button"));
     assert!(
         fs::read_to_string(&dialog)
             .unwrap()
@@ -218,6 +215,11 @@ fn customized_controls_preserve_user_edits_and_share_dialog() {
             .join("topcoat_foundations/foundations.js")
             .exists()
     );
+    assert!(cli(&dir, &["add", "input_group"]));
+    let group = fs::read_to_string(components.join("input_group.rs")).unwrap();
+    assert!(group.contains("pub async fn input_group_password_toggle("));
+    assert!(group.contains("pub async fn input_group_copy_button("));
+    assert!(cli(&dir, &["remove", "input_group"]));
     assert!(cli(&dir, &["remove", "alert-dialog"]));
     assert!(dialog.exists());
     assert!(cli(&dir, &["remove", "sheet"]));

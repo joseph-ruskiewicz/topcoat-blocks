@@ -248,6 +248,37 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         )
                                     )
                                 </div>
+                                <div id="group-password" data-example="Password with visibility toggle" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Password with visibility toggle",
+                                        input(attrs: attributes! { type="password" aria-label="Password" autocomplete="current-password" placeholder="Password" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            input_group_password_toggle()
+                                        )
+                                    )
+                                </div>
+                                <div id="group-copy" data-example="Copy button" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Copy button",
+                                        input(attrs: attributes! { aria-label="Share link" value="https://example.com/share/7Q2-KD9" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            input_group_copy_button()
+                                        )
+                                    )
+                                </div>
+                                <div id="group-combined" data-example="Password with copy and reveal" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Password with copy and reveal",
+                                        input(attrs: attributes! { type="password" aria-label="Temporary password" autocomplete="new-password" value="demo-only" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            input_group_password_toggle()
+                                            input_group_copy_button()
+                                        )
+                                    )
+                                </div>
                                 <div id="group-loading" data-example="Loading and spinner" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Check username",
@@ -350,7 +381,11 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     input_group(
                                         label: "Right to left",
                                         attrs: attributes! { dir="rtl" },
-                                        input(copy_button: true, attrs: attributes! { aria-label="رمز" value="١٢٣٤٥" })
+                                        input(attrs: attributes! { aria-label="رمز" value="١٢٣٤٥" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            input_group_copy_button()
+                                        )
                                         input_group_addon(
                                             align: InputGroupAlign::InlineStart,
                                             "رمز"
@@ -804,12 +839,13 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         <div id="example-field-password" data-example="Password">
                                             field(
                                                 field_label(attrs: attributes! { for="field-password" }, "Password")
-                                                input(
-                                                    password_toggle: true,
-                                                    attrs: attributes! {
-                                                        id="field-password" autocomplete="current-password"
-                                                        placeholder="Enter your password"
-                                                    }
+                                                input_group(
+                                                    label: "Password and visibility",
+                                                    input(attrs: attributes! { id="field-password" type="password" autocomplete="current-password" placeholder="Enter your password" })
+                                                    input_group_addon(
+                                                        align: InputGroupAlign::InlineEnd,
+                                                        input_group_password_toggle(attrs: attributes! { aria-controls="field-password" })
+                                                    )
                                                 )
                                             )
                                         </div>
@@ -978,25 +1014,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 }
                                             )
                                         </div>
-                                        <div id="example-input-toggle" data-example="Password with visibility toggle" class="min-w-0">
-                                            input(
-                                                password_toggle: true,
-                                                attrs: attributes! {
-                                                    id="input-password" autocomplete="current-password"
-                                                    aria-label="Password" placeholder="Password"
-                                                }
-                                            )
-                                        </div>
-                                        <div id="example-input-copy" data-example="Copy button" class="min-w-0">
-                                            input(
-                                                copy_button: true,
-                                                attrs: attributes! {
-                                                    id="input-share" aria-label="Share link"
-                                                    value="https://example.com/share/7Q2-KD9"
-                                                }
-                                            )
-                                        </div>
-                                        <div id="example-input-password" data-example="Password" class="min-w-0" hidden=(true)>
+                                        <div id="example-input-password" data-example="Password" class="min-w-0">
                                             input(
                                                 attrs: attributes! { type="password" aria-label="New password" autocomplete="new-password" placeholder="New password" }
                                             )
@@ -1053,19 +1071,9 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 "Enter an email address like alex@example.com."
                                             </p>
                                         </div>
-                                        <div id="example-input-combined" data-example="Password with copy and reveal" class="min-w-0" hidden=(true)>
-                                            input(
-                                                password_toggle: true,
-                                                copy_button: true,
-                                                attrs: attributes! {
-                                                    aria-label="Temporary password" autocomplete="new-password" value="demo-only"
-                                                }
-                                            )
-                                        </div>
                                         <div id="example-input-rtl" data-example="Right to left" class="min-w-0" hidden=(true)>
                                             <div dir="rtl" lang="ar">
                                                 input(
-                                                    copy_button: true,
                                                     attrs: attributes! { aria-label="اسم المشروع" value="مشروع جديد" }
                                                 )
                                             </div>

@@ -12,7 +12,7 @@ topcoat-blocks add dialog alert_dialog sheet foundation_select
 topcoat-blocks add dropdown_menu foundation_popover
 ```
 
-Input supports `password_toggle: true` and `copy_button: true` with inline click handlers. Copy reads the current field value and requires HTTPS or localhost. Dialog, Alert Dialog and Sheet support `close_on_backdrop: true`. Alert Dialog and Sheet install Dialog automatically. Import the native Select from `crate::components::foundation_select::select`. The separate Select library uses `select`. Use `topcoat ui add field` for unmodified UI controls.
+Input accepts native attributes through `attrs`. Install `topcoat-blocks add input input_group` for actions. Place `input_group_password_toggle()` or `input_group_copy_button()` inside an `InputGroupAlign::InlineEnd` addon. Set `type="password"` on the input for the visibility toggle. Copy reads the current field value and requires HTTPS or localhost. Dialog, Alert Dialog and Sheet support `close_on_backdrop: true`. Alert Dialog and Sheet install Dialog automatically. Import the native Select from `crate::components::foundation_select::select`. The separate Select library uses `select`. Use `topcoat ui add field` for unmodified UI controls.
 
 Use `topcoat-blocks update input` to refresh a managed component. Preserve local edits. The CLI restores any pristine upstream file it replaced when you remove a component.
 

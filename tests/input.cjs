@@ -3,15 +3,15 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
 const base = process.argv[2] || "http://127.0.0.1:4000";
 const path = "/components/foundations/input";
 const variants = {
-  text:"text", email:"email", tel:"tel", toggle:"password", copy:"text", password:"password",
+  text:"text", email:"email", tel:"tel", password:"password",
   search:"search", url:"url", number:"number", date:"date", file:"file", required:"text",
-  readonly:"text", disabled:"text", invalid:"email", combined:"password", rtl:"text",
+  readonly:"text", disabled:"text", invalid:"email", rtl:"text",
 };
 
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
   try {
-    const page = await browser.newPage({permissions:["clipboard-read", "clipboard-write"]});
+    const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(10000);
@@ -32,22 +32,8 @@ const variants = {
         assert.equal(await frame.locator("[data-example]:visible").count(), 1);
         assert.equal(await input.evaluate(el => el.type), type);
         assert(await input.evaluate(el => el.getBoundingClientRect().right <= innerWidth + 1), key);
-        if (key === "combined" || key === "toggle") {
-          await input.fill("demo-only");
-          await example.getByRole("button", {name:"Show password"}).click();
-          assert.equal(await input.getAttribute("type"), "text");
-          await example.getByRole("button", {name:"Hide password"}).click();
-          assert.equal(await input.getAttribute("type"), "password");
-          if (key === "combined") {
-            await example.getByRole("button", {name:"Copy value"}).click();
-            await example.getByRole("button", {name:"Copied"}).waitFor();
-            assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "demo-only");
-          }
-        }
-        if (key === "rtl") {
-          const box = await input.boundingBox(), icon = await example.getByRole("button").boundingBox();
-          assert(Math.abs(box.x - icon.x) < 5);
-        }
+        assert.equal(await example.locator("button").count(), 0);
+        if (key === "rtl") assert(await input.evaluate(el => getComputedStyle(el).direction === "rtl"));
         if (key === "required") assert(await input.evaluate(el => el.validity.valueMissing));
         if (key === "readonly") assert(await input.evaluate(el => el.readOnly));
         if (key === "disabled") assert(await input.isDisabled());
@@ -62,6 +48,8 @@ const variants = {
       for (const tab of ["preview","source","usage","api"]) {
         await page.locator('#reader .view-tabs a[href$="/' + tab + '"]').click();
         await page.locator('#reader [data-view="' + tab + '"] ' + (tab === "preview" ? "iframe" : "code")).first().waitFor();
+        if (tab === "usage" || tab === "api")
+          assert.doesNotMatch(await page.locator('#reader [data-view="' + tab + '"]').innerText(), /password_toggle|copy_button/);
         assert.equal(await related.getByRole("link").count(), 3);
         assert(await related.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       }
@@ -75,7 +63,7 @@ const variants = {
       await page.locator('#reader [data-view="api"] code').first().waitFor();
     }
     assert.deepEqual(errors, []);
-    console.log("17 Input variations, all four tabs and three related links passed");
+    console.log("14 Input variations, all four tabs and three related links passed");
   } finally {
     await browser.close();
   }

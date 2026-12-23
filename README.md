@@ -36,7 +36,7 @@ To start a local project with the CLI, run `topcoat-blocks template data-lab my-
 
 ## Foundations
 
-[Browse Foundations](https://topcoat-blocks.dev/foundations) for 25 customized controls, [15 extensions](libraries/topcoat-foundations) and 9 unmodified Topcoat UI components. Use `topcoat-blocks add input dialog` for the password toggle and backdrop dismissal. Use `topcoat ui add label` for an unmodified control.
+[Browse Foundations](https://topcoat-blocks.dev/foundations) for 25 customized controls, [15 extensions](libraries/topcoat-foundations) and 9 unmodified Topcoat UI components. Use `topcoat-blocks add input input_group dialog` for the password toggle and backdrop dismissal. Use `topcoat ui add label` for an unmodified control.
 
 ## Library demos
 

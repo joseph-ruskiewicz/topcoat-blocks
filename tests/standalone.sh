@@ -19,7 +19,7 @@ grep -q 'local edit' src/components/input.rs
 test ! -f src/components/checkbox.rs
 cp ../original.rs src/components/input.rs
 topcoat-blocks add input alert-dialog sheet
-grep -q password_toggle src/components/input.rs
+if grep -Eq "password_toggle|copy_button" src/components/input.rs; then exit 1; fi
 test ! -f src/components/topcoat_foundations/foundations.js
 grep -q close_on_backdrop src/components/dialog.rs
 test "$(grep -c '^pub mod input;' src/components.rs)" = 1
@@ -31,6 +31,8 @@ cmp ../original.rs src/components/input.rs
 test ! -f src/components/dialog.rs
 topcoat-blocks add topcoat-foundations
 test -f src/components/foundation_select.rs
+grep -q input_group_password_toggle src/components/input_group.rs
+grep -q input_group_copy_button src/components/input_group.rs
 cargo check --quiet
 topcoat-blocks remove topcoat-foundations
 cmp ../original.rs src/components/input.rs

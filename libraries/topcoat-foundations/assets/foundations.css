@@ -71,7 +71,7 @@
   margin:0; padding:0 .75rem; border:1px solid var(--border,var(--tf-line)); border-radius:.5rem;
 }
 .tf-input_group:has(> [data-align^="block-"]) {flex-wrap:wrap; row-gap:0}
-.tf-input_group > :is(span:not([data-input-actions]),[data-align]) {
+.tf-input_group > :is(span,[data-align]) {
   color:var(--muted-foreground,color-mix(in srgb,currentColor 70%,transparent));
   display:flex; align-items:center; gap:.375rem; white-space:nowrap;
 }
@@ -79,7 +79,7 @@
 .tf-input_group > [data-align="inline-end"] {order:1}
 .tf-input_group > [data-align="block-start"] {order:-2; flex-basis:100%; padding-block-start:.5rem}
 .tf-input_group > [data-align="block-end"] {order:2; flex-basis:100%; padding-block-end:.5rem}
-.tf-input_group > :is(input,textarea,[data-input-actions],[data-group-control]) {
+.tf-input_group > :is(input,textarea,[data-group-control]) {
   flex:1 1 0%; min-width:0; min-height:calc(2.25rem - 2px); box-sizing:border-box;
   padding-inline:0; background:transparent; font:inherit; color:inherit;
 }
@@ -96,12 +96,13 @@
 }
 .tf-input_group [data-group-button$="xs"] {height:1.5rem; padding-inline:.375rem; font-size:.75rem}
 .tf-input_group [data-group-button^="icon-"] {aspect-ratio:1; padding:0; font-size:1rem}
+.tf-input_group [data-group-button]:not([data-revealed],[data-copied]) > [data-action-icon="active"],
+.tf-input_group [data-group-button]:is([data-revealed],[data-copied]) > [data-action-icon="default"] {display:none}
 .tf-input_group [data-group-button]:enabled:hover {background:color-mix(in srgb,currentColor 14%,transparent)}
 .tf-input_group [data-group-button]:focus-visible {outline:2px solid var(--ring,currentColor); outline-offset:1px}
 .tf-input_group:enabled [data-group-button]:disabled {opacity:.5; cursor:not-allowed}
 .tf-input_group > textarea {resize:vertical; padding-block:.5rem; min-height:4rem}
-.tf-input_group > [data-input-actions] > input {padding-inline-start:0}
-.tf-input_group > :is(input,textarea),.tf-input_group > [data-input-actions] > input,
+.tf-input_group > :is(input,textarea),
 .tf-input_group > [data-group-control] :is(input,textarea) {
   border:0; outline:none; box-shadow:none; opacity:1;
 }
@@ -116,7 +117,7 @@
   border-color:var(--destructive,#c32727);
   outline-color:color-mix(in srgb,var(--destructive,#c32727) 20%,transparent);
 }
-.tf-input_group:disabled,.tf-input_group:has(> :is(input,textarea):disabled,> :is([data-input-actions],[data-group-control]) :is(input,textarea):disabled) {opacity:.5}
+.tf-input_group:disabled,.tf-input_group:has(> :is(input,textarea):disabled,> [data-group-control] :is(input,textarea):disabled) {opacity:.5}
 .tf-input_group:disabled {cursor:not-allowed}
 .tf-empty,.tf-item,.tf-scroll_area {width:100%; padding:1rem; border:1px solid var(--tf-line); border-radius:.7rem}
 .tf-empty {text-align:center; border-style:dashed}

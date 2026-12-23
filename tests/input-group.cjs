@@ -5,7 +5,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({permissions:["clipboard-read","clipboard-write"]});
     page.setDefaultTimeout(8000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -14,7 +14,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     const frame = page.frameLocator("#reader iframe");
     const group = frame.locator(".tf-input_group:visible");
     await picker.waitFor();
-    const ids = ["address","search","price","notes","loading","phone","money","actions","clear","invalid","disabled","rtl"];
+    const ids = ["address","search","price","notes","password","copy","combined","loading","phone","money","actions","clear","invalid","disabled","rtl"];
     assert.equal(await picker.locator("option").count(), ids.length);
     for (const width of [1280, 320]) {
       await page.setViewportSize({width, height:820});
@@ -39,6 +39,28 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
           assert((await group.getByText("Notes").boundingBox()).y < box.y);
           await button.click();
           assert.equal(await input.inputValue(), "");
+        } else if (id === "password" || id === "combined") {
+          const value = "demo-" + width;
+          await input.fill(value);
+          assert.equal(await input.getAttribute("type"), "password");
+          const toggleIcons = group.locator("button").first().locator("svg");
+          assert(await toggleIcons.first().isVisible() && await toggleIcons.last().isHidden());
+          await group.getByRole("button", {name:"Show password"}).press("Enter");
+          assert(await toggleIcons.first().isHidden() && await toggleIcons.last().isVisible());
+          assert.equal(await input.getAttribute("type"), "text");
+          await group.getByRole("button", {name:"Hide password"}).click();
+          assert.equal(await input.getAttribute("type"), "password");
+          assert.equal(await input.inputValue(), value);
+          if (id === "combined") {
+            await group.getByRole("button", {name:"Copy value"}).click();
+            const copied = group.getByRole("button", {name:"Copied"});
+            await copied.waitFor();
+            assert(await copied.locator("svg").first().isHidden() && await copied.locator("svg").last().isVisible());
+            assert.equal(await page.evaluate(() => navigator.clipboard.readText()), value);
+            assert.equal(await input.getAttribute("type"), "password");
+            await input.fill("changed");
+            await group.getByRole("button", {name:"Copy value"}).waitFor();
+          }
         } else if (id === "loading") {
           const check = group.getByRole("button", {name:"Check"});
           await input.fill("studio");
@@ -104,12 +126,20 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
           await input.evaluate(el => el.setAttribute("aria-invalid","true"));
         } else if (id === "rtl") {
           const box = await input.boundingBox(), copy = await group.getByRole("button").boundingBox();
-          assert(Math.abs(box.x - copy.x) < 6 && copy.width <= await input.evaluate(el => parseFloat(getComputedStyle(el).paddingLeft)), "RTL action placement");
+          assert(copy.x + copy.width <= box.x + 1, "RTL action placement");
         }
       }
     }
+    for (const tab of ["usage", "api"]) {
+      await page.locator('#reader .view-tabs a[href$="/' + tab + '"]').click();
+      const panel = page.locator('#reader [data-view="' + tab + '"]');
+      await panel.locator("code").first().waitFor();
+      const text = await panel.innerText();
+      assert.match(text, /input_group_password_toggle/);
+      assert.match(text, /input_group_copy_button/);
+    }
     assert.deepEqual(errors, []);
-    console.log("All 12 Input Group variations passed at desktop and mobile widths");
+    console.log("All 15 Input Group variations passed at desktop and mobile widths");
   } finally {
     await browser.close();
   }

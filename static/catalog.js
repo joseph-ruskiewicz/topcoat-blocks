@@ -919,7 +919,7 @@
       );
       panel.insertAdjacentHTML(
         "beforeend",
-        '<p>See <a href="/components/select/select/usage">Select usage</a> for the component example. Use <code>topcoat-blocks add input</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href="/docs/skill">Set up an agent skill</a> · <a href="/docs/themes">Customize a theme</a> · <a href="/docs/templates">Run a template</a></p>',
+        '<p>See <a href="/components/select/select/usage">Select usage</a> for the component example. Use <code>topcoat-blocks add input input_group</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href="/docs/skill">Set up an agent skill</a> · <a href="/docs/themes">Customize a theme</a> · <a href="/docs/templates">Run a template</a></p>',
       );
     }
   }
@@ -1170,8 +1170,8 @@
         "<p>Choose one example below. Match each label’s <code>for</code> to the control’s <code>id</code> and link supporting text with <code>aria-describedby</code>. Responsive fields switch to a row when their <code>field_group</code> has enough space.</p>");
     if (row.lib === "foundations" && row.id === "input_group") {
       panel.insertAdjacentHTML("beforeend",
-        "<p>Place the input or textarea first so keyboard users reach it before any actions. Use <code>InlineStart</code> and <code>InlineEnd</code> for the sides, or <code>BlockStart</code> and <code>BlockEnd</code> for rows above and below. Set <code>disabled</code> on the group to disable every control.</p>");
-      panel.append(copyable("use crate::components::input_group::*;\nuse topcoat::view::{attributes, view};", "rust"));
+        "<p>Place the input or textarea first so keyboard users reach it before any actions. Use <code>InlineStart</code> and <code>InlineEnd</code> for the sides, or <code>BlockStart</code> and <code>BlockEnd</code> for rows above and below. Set <code>disabled</code> on the group to disable every control.</p><p>For password visibility, start with <code>type=&quot;password&quot;</code> and place <code>input_group_password_toggle()</code> in an end addon. Add <code>input_group_copy_button()</code> alongside it to copy the current value, even while masked. Clipboard access requires HTTPS or localhost.</p>");
+      panel.append(copyable("use crate::components::{input::input, input_group::*};\nuse topcoat::view::{attributes, view};", "rust"));
     }
     if (row.lib === "foundations" && row.id === "input_otp") {
       panel.insertAdjacentHTML("beforeend",
@@ -1199,9 +1199,16 @@
         "<p>Pass the value to <code>text</code> and name the action with <code>label</code>. After a successful copy, the icon shows a checkmark for two seconds. Clipboard access requires HTTPS or localhost.</p>");
       panel.append(copyable('copy_button(text: "https://example.com/invite", label: "Copy invite link")', "rust"));
       panel.insertAdjacentHTML("beforeend",
-        "<h2>Copy from an editable input</h2><p>Enable <code>copy_button</code> on Input to copy the current field value, including edits. This option only requires Input.</p>");
-      panel.append(copyable("topcoat-blocks add input"));
-      panel.append(copyable('input(\n    copy_button: true,\n    attrs: attributes! { aria-label="Share link" value="https://example.com/share" }\n)', "rust"));
+        "<h2>Copy from an editable input</h2><p>Place <code>input_group_copy_button()</code> in an end addon to copy the current value, including edits. Load the Foundations stylesheet for the group.</p>");
+      panel.append(copyable("topcoat-blocks add input input_group"));
+      panel.append(copyable(`input_group(
+    label: "Share link",
+    input(attrs: attributes! { aria-label="Link" value="https://example.com/share" })
+    input_group_addon(
+        align: InputGroupAlign::InlineEnd,
+        input_group_copy_button()
+    )
+)`, "rust"));
       panel.insertAdjacentHTML("beforeend",
         "<h2>Copy a read-only link</h2><p>The preview uses a separate Copy Button and Input with the same link. When the app generates a new link, render both again with the updated value.</p>");
       panel.append(copyable("topcoat-blocks add input copy_button"));
@@ -1237,14 +1244,14 @@
     if (row.builtin || row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
       if (row.id === "field") {
-        panel.insertAdjacentHTML("beforeend", "<p>Install only the controls your example uses. The password toggle uses Topcoat Blocks Input. For the Select example, import <code>foundation_select::select</code>. For Slider and Input Group, load the Foundations stylesheet and script once.</p>");
+        panel.insertAdjacentHTML("beforeend", "<p>Install only the controls your example uses. The password example combines Input with the visibility toggle from Input Group. For the Select example, import <code>foundation_select::select</code>. For Slider and Input Group, load the Foundations stylesheet and script once.</p>");
         panel.append(copyable(row.command + " textarea checkbox radio_group switch\ntopcoat-blocks add input foundation_select slider input_group", "sh"));
         return;
       }
       if (row.command.endsWith(" foundation_" + row.id))
         panel.append(copyable("use crate::components::foundation_" + row.id + "::*;", "rust"));
       if (row.id === "input")
-        panel.insertAdjacentHTML("beforeend", "<p>Set <code>copy_button: true</code> to copy the current field value. Both the copy and password buttons use inline click handlers.</p>");
+        panel.insertAdjacentHTML("beforeend", "<p>Use <code>type=&quot;password&quot;</code> for a masked input. For a reveal or copy button, see <a href='/components/foundations/input_group/usage'>Input Group usage</a>.</p>");
       if (supportsBackdrop(row)) {
         panel.insertAdjacentHTML(
           "beforeend",
@@ -1398,7 +1405,8 @@
           panel.insertAdjacentHTML("beforeend",
             "<p><code>InputGroupAlign</code> supports <code>InlineStart</code> (default), <code>InlineEnd</code>, <code>BlockStart</code> and <code>BlockEnd</code>.</p>" +
             "<p><code>InputGroupButtonSize</code> supports <code>Xs</code>, <code>Sm</code> (default), <code>IconXs</code> and <code>IconSm</code>. Buttons default to <code>type=button</code>. Give icon buttons an accessible name with <code>aria-label</code>.</p>" +
-            "<p>Use <code>input_group_text</code> inside an addon for prefixes and suffixes. Wrap a custom editor in <code>input_group_control</code> to receive focus when a passive addon is clicked.</p>");
+            "<p>Use <code>input_group_text</code> inside an addon for prefixes and suffixes. Wrap a custom editor in <code>input_group_control</code> to receive focus when a passive addon is clicked.</p>" +
+            "<p><code>input_group_password_toggle()</code> switches a password input between masked and visible. <code>input_group_copy_button()</code> copies the current input or textarea value, including read-only text. Both take optional button attributes through <code>attrs</code> and act only on their own group. Clipboard access requires HTTPS or localhost.</p>");
         if (row.lib === "foundations" && row.id === "input_otp")
           panel.insertAdjacentHTML("beforeend",
             "<p><code>digits</code> sets the length from 1 to 12 characters and defaults to 6. Set <code>group_size</code> to 0 for no grouping or 3 for groups of three. The default separator is an en dash (–).</p><p><code>OtpPattern::Digits</code> accepts 0–9 and uses a numeric keyboard. <code>OtpPattern::Letters</code> accepts A–Z and a–z. <code>OtpPattern::Alphanumeric</code> accepts both letters and digits. Letter case is preserved.</p>");
@@ -1408,7 +1416,7 @@
             "<p><code>label_step</code> sets the distance between labels. If omitted or zero, it uses <code>step</code>. Only <code>step</code> controls how far the thumb moves. The scale skips intermediate labels when they would overlap.</p>");
         if (row.lib === "foundations" && row.id === "input")
           panel.insertAdjacentHTML("beforeend",
-            "<p><code>copy_button</code> defaults to <code>false</code>. Enable it to copy the current value of an editable or read-only input. Clipboard access requires HTTPS or localhost.</p><p><code>password_toggle</code> defaults to <code>false</code>. Enable it to set the input type to password and add an eye button. It overrides any type in <code>attrs</code>. Use <code>type=&quot;password&quot;</code> alone for a masked input without a button. The eye button uses an inline click handler.</p>");
+            "<p>Pass native attributes and event handlers through <code>attrs</code>. The default type is <code>text</code>. Use <code>type=&quot;password&quot;</code> to mask text and <code>aria-invalid=&quot;true&quot;</code> for the error style. Add actions with <a href='/components/foundations/input_group/api'>Input Group</a>.</p>");
         if (supportsBackdrop(row))
           panel.insertAdjacentHTML(
             "beforeend",

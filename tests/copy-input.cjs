@@ -18,14 +18,14 @@ async function waitForPreview(control) {
     page.setDefaultTimeout(4000);
     for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 820 });
-      await page.goto(base + "/components/foundations/input/preview");
-      await page.locator('#reader select[aria-label="Example"]').selectOption("example-input-copy");
+      await page.goto(base + "/components/foundations/input_group/preview");
+      await page.locator('#reader select[aria-label="Example"]').selectOption("group-copy");
       const field = page.frameLocator("#reader iframe");
       const editable = field.getByRole("textbox", { name: "Share link" });
       const copy = field.getByRole("button", { name: "Copy value" });
       const copied = field.getByRole("button", { name: "Copied" });
       await waitForPreview(editable);
-      const bounds = await editable.boundingBox(), icon = await copy.boundingBox();
+      const bounds = await field.locator("#group-copy fieldset").boundingBox(), icon = await copy.boundingBox();
       assert(icon.x >= bounds.x && icon.x + icon.width <= bounds.x + bounds.width);
       assert(icon.y >= bounds.y && icon.y + icon.height <= bounds.y + bounds.height);
       await copy.click();
@@ -39,7 +39,7 @@ async function waitForPreview(control) {
       await page.goto(base + "/components/prompt/copy_button/usage");
       const usage = page.locator('#reader [data-view="usage"]');
       await usage.getByText("Copy from an editable input").waitFor();
-      assert.match(await usage.innerText(), /copy_button: true/);
+      assert.match(await usage.innerText(), /input_group_copy_button/);
       assert.doesNotMatch(await usage.innerText(), /branch_picker|prompt_input|tool_call/);
       await page.goto(base + "/components/prompt/copy_button/preview");
       const frame = page.frameLocator("#reader iframe");
