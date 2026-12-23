@@ -34,6 +34,10 @@ Choose individual names or run `topcoat-blocks add topcoat-foundations` for all 
 
 Run `topcoat-blocks update input` to refresh Input after upgrading the CLI. The installer recognizes pristine Topcoat UI 0.12.1 files and exact copies of the bundled source. It saves the original in `topcoat-blocks.json` and restores it on removal. It stops on conflicting edits. Keep that file in version control.
 
+### Migrating Input to 0.2.0
+
+Input now accepts native attributes through `attrs`. If you used `password_toggle` or `copy_button`, install `topcoat-blocks add input_group` and remove those arguments when you update Input. Use `type="password"` for a masked input. Place `input_group_password_toggle()` or `input_group_copy_button()` inside an `input_group_addon` aligned to `InputGroupAlign::InlineEnd`. Load the Foundations stylesheet and see the [Input Group examples](https://topcoat-blocks.dev/components/foundations/input_group/usage) for the full markup.
+
 ## Choose and maintain components
 
 Use hyphens or underscores in component names. A component name wins over a matching library name. For instance, `markdown` installs the Prompt message renderer and `markdown_reader` installs the standalone reader. Use `topcoat-graph` for the entire chart library or `all` for the complete catalog.

@@ -41,6 +41,7 @@
     );
     const foundation = lib === "foundations";
     entries.push({
+      module,
       lib,
       id,
       builtin,
@@ -1334,12 +1335,134 @@
     languages.firstElementChild.click();
   }
 
-  const inputFamily = new Map([
-    ["input", "Input"],
-    ["input_group", "Input Group"],
-    ["input_otp", "Input OTP"],
-    ["field", "Field"],
-  ]);
+  // Each set of registry names links both ways. Keep distinct controls such as
+  // foundation_select and select separate even when their page IDs match.
+  const relatedSets = [
+    "input input_group input_otp field",
+    "label field",
+    "label checkbox",
+    "input textarea",
+    "input_group copy_button",
+    "input_otp auth_panel",
+    "textarea mention_input",
+    "checkbox radio_group switch",
+    "switch toggle",
+    "button button_group toggle",
+    "button copy_button",
+    "button dropdown_menu",
+    "foundation_select select search_select",
+    "select dropdown",
+    "dropdown dropdown_menu",
+    "date_picker date_range_picker",
+    "date_range_picker filter_builder",
+    "form_wizard onboarding_checklist",
+    "auth_panel settings_panel",
+    "settings_panel onboarding_checklist",
+    "slider progress",
+    "color_picker image_editor drawing_canvas",
+    "signature_pad drawing_canvas",
+    "drawing_board drawing_canvas",
+    "drawing_board flow_canvas",
+
+    "accordion collapsible",
+    "collapsible foundation_sidebar",
+    "foundation_sidebar side_nav navigation_menu",
+    "breadcrumb breadcrumb_trail",
+    "breadcrumb_trail file_tree",
+    "navigation_menu menubar",
+    "menubar context_menu dropdown_menu",
+    "kbd command_palette",
+    "command_palette search_select",
+    "foundation_tabs tab_group",
+    "tab_group dock_workspace",
+    "split_layout dock_workspace",
+    "foundation_sidebar sheet",
+    "sheet side_drawer dialog",
+    "dialog alert_dialog confirm_modal",
+    "foundation_popover action_popover floating",
+    "foundation_popover hover_card tooltip",
+    "tooltip guided_tour",
+    "guided_tour onboarding_checklist",
+
+    "alert toast notification_center",
+    "alert alert_dialog",
+    "notification_center message_inbox activity_feed",
+    "progress spinner skeleton",
+    "spinner loader",
+    "card item empty",
+    "item avatar badge",
+    "avatar presence_bar",
+    "separator typography",
+    "separator item",
+    "typography direction",
+    "aspect_ratio carousel media_gallery",
+    "carousel slide_deck",
+    "scroll_area pagination",
+    "scroll_area table",
+    "pagination table data_grid",
+    "data_grid pivot_table spreadsheet",
+    "query_builder filter_builder data_builder",
+    "data_builder json_inspector",
+    "pivot_table print_report",
+    "print_report pdf_viewer",
+    "file_tree file_browser file_upload",
+    "file_browser context_menu",
+    "file_upload prompt_file_upload",
+    "media_gallery image image_editor",
+    "pdf_viewer signature_pad",
+
+    "chart chart_axis chart_legend chart_tooltip",
+    "chart bar_chart",
+    "line_chart area_chart bar_chart",
+    "bar_chart pie_chart",
+    "pie_chart chart_legend",
+    "line_chart spark_line",
+    "spark_line metric_strip radial_gauge",
+    "heat_map marker_map",
+    "heat_map pivot_table",
+    "gantt_chart project_timeline kanban_board",
+    "kanban_board activity_feed",
+    "plan_picker shopping_cart checkout_review",
+
+    "code_editor code_diff terminal_console",
+    "code_diff diff",
+    "diff code_block",
+    "copy_button code_block",
+    "json_inspector code_editor",
+    "markdown_editor markdown_reader markdown",
+    "markdown code_block sources",
+    "message_inbox comment_thread mention_input",
+    "comment_thread reaction_bar feedback_bar",
+    "presence_bar activity_feed",
+    "conversation message system_message",
+    "message message_edit branch_picker",
+    "conversation prompt_input",
+    "prompt_input suggestion model_selector",
+    "prompt_input attachment",
+    "attachment prompt_file_upload image",
+    "artifact artifact_viewer",
+    "loader text_shimmer thinking_bar",
+    "thinking_bar reasoning",
+    "reasoning chain_of_thought steps",
+    "steps agent_run decision_log",
+    "tool_call tool_approval agent_run",
+    "token_usage context_meter model_selector",
+  ];
+  const byModule = new Map(entries.map(row => [row.module, row]));
+  const related = new Map();
+  for (const names of relatedSets) {
+    const family = names.split(" ").map(name => byModule.get(name)).filter(Boolean);
+    for (const row of family) {
+      if (!related.has(row)) related.set(row, new Set());
+      for (const other of family) {
+        if (other !== row) related.get(row).add(other);
+      }
+    }
+  }
+  const relatedLabels = {
+    input_group: "Input Group",
+    input_otp: "Input OTP",
+  };
   let currentRow;
   let reference;
 
@@ -1360,10 +1483,10 @@
         <a class="open-original" href="${row.demo}" target="_blank" rel="noopener">Open demo ${arrow}</a></div>
         <div class="panels"></div>`;
       reader.querySelector(".byline").append(star(row));
-      if (row.lib === "foundations" && inputFamily.has(row.id)) {
-        const links = [...inputFamily]
-          .filter(([id]) => id !== row.id)
-          .map(([id, label]) => `<a href="/components/foundations/${id}/preview">${label}</a>`);
+      const siblings = related.get(row);
+      if (siblings?.size) {
+        const links = [...siblings].map(other =>
+          `<a href="${route(other)}/preview">${relatedLabels[other.module] || other.title}</a>`);
         reader.querySelector(".description").insertAdjacentHTML("afterend",
           `<nav class="see-also" aria-label="See also"><span>See also</span>${links.join("")}</nav>`);
       }

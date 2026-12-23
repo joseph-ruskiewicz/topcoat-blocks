@@ -30,6 +30,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     await catalog.close();
     const queue = [...routes];
     const failures = [];
+    const related = new Map();
     let views = 0;
     const tabs = process.argv.includes("--tabs");
     let languageViews = 0;
@@ -87,6 +88,21 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       const panel = page.locator('#reader [data-view="preview"]');
       const frame = panel.locator("iframe");
       await frame.waitFor();
+      const nav = page.getByRole("navigation", {name:"See also"});
+      await nav.waitFor();
+      const links = await nav.getByRole("link").evaluateAll(nodes =>
+        nodes.map(a => [a.textContent.trim(), a.getAttribute("href")]));
+      const targets = new Set();
+      for (const [label, href] of links) {
+        assert(label && href, "Empty related link");
+        const target = href.slice("/components/".length, -"/preview".length);
+        assert.equal(href, "/components/" + target + "/preview");
+        assert(routes.includes(target) && target !== path && !targets.has(target), href);
+        targets.add(target);
+      }
+      assert(targets.size > 0);
+      assert(await nav.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Related links overflow");
+      related.set(path, targets);
       const doc = await (await frame.elementHandle()).contentFrame();
       await doc.locator("body > *:visible").first().waitFor();
       await doc.waitForLoadState("load");
@@ -182,6 +198,16 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       while (queue.length) await check(queue.shift());
     }
     await Promise.all(Array.from({ length: 4 }, worker));
+    if (!templates && !tabs && !failures.length) {
+      let count = 0;
+      for (const [path, targets] of related) {
+        for (const target of targets) {
+          assert(related.get(target)?.has(path), "Missing return link from " + target + " to " + path);
+          count++;
+        }
+      }
+      console.log(count, "reciprocal See also links verified");
+    }
     if (templates) console.log(routes.length, "templates,", views, "tabs,", files, "source files,", failures.length, "with errors");
     else console.log(routes.length, "components,", views, tabs ? "tabs, " + languageViews + " additional source views," : "views,", failures.length, "with errors");
     assert(routes.length > 0 && !failures.length, failures.join(", "));
