@@ -248,15 +248,16 @@ const assert = require("node:assert/strict");
     assert.equal(await otp.inputValue(), "019345");
     assert(await otp.evaluate(input => input.checkValidity()));
     await $(".fb-tools input").fill("");
-    assert.deepEqual(await $("#slider .tf-slider > span:first-child").allTextContents(),
+    assert.deepEqual(await $("#slider .tf-slider > label").allTextContents(),
       ["Default slider", "Step slider", "Labeled slider"]);
+    assert(await $("#slider .tf-range").evaluateAll(inputs => inputs.every(el => el.labels.length === 1)));
     const defaultSlider = $("#slider [name=default_slider]");
     const stepped = $("#slider [name=stepped]");
     assert((await stepped.boundingBox()).y > (await defaultSlider.boundingBox()).y);
     const labeled = $("#slider [name=labeled]");
     const scales = $("#slider .tf-slider-labels");
     assert.equal(await scales.count(), 2);
-    assert.equal(await $("#slider label").first().locator(".tf-slider-labels").count(), 0);
+    assert.equal(await $("#slider .tf-slider").first().locator(".tf-slider-labels").count(), 0);
     assert.deepEqual(await scales.first().locator("span").allTextContents(), ["0","20","40","60","80","100"]);
     assert.deepEqual(await scales.last().locator("span").allTextContents(), ["0","25","50","75","100"]);
     await labeled.press("ArrowRight");

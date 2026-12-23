@@ -1,7 +1,7 @@
 use topcoat::{
     Result,
     context::Cx,
-    view::{Attributes, View, class, component, view},
+    view::{Attributes, View, class, component, element_id, view},
 };
 
 /// A range input with a live value and optional numeric labels.
@@ -26,10 +26,14 @@ pub async fn slider(
     let max = max.max(min);
     let step = step.max(1);
     let interval = label_step.filter(|&n| n > 0).unwrap_or(step);
+    if attrs.get("id").is_none() {
+        attrs.insert(cx, "id", element_id(cx));
+    }
+    let id = attrs.get("id").cloned();
     Ok(view! {
-        <label class="tf-slider">
-            <span>(label)</span>
-            <output>(value.clamp(min, max))</output>
+        <div class="tf-slider">
+            <label for=(id.clone())>(label)</label>
+            <output for=(id)>(value.clamp(min, max))</output>
             <input
                 type="range"
                 name=(name)
@@ -47,7 +51,7 @@ pub async fn slider(
                     }
                 </span>
             }
-        </label>
+        </div>
     })
 }
 

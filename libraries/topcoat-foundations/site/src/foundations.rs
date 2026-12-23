@@ -672,69 +672,186 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     name: "field",
                                     field_group(
                                         attrs: attributes! { class="w-full" },
-                                        field(
-                                            field_label(attrs: attributes! { for="email" }, "Email")
-                                            input(
-                                                attrs: attributes! { id="email" type="email" placeholder="you@example.com" }
+                                        <div id="example-field-input" data-example="Input · vertical">
+                                            field(
+                                                field_label(attrs: attributes! { for="email" }, "Email")
+                                                input(
+                                                    attrs: attributes! { id="email" type="email" placeholder="you@example.com" }
+                                                )
                                             )
-                                        )
-                                        field(
-                                            orientation: FieldOrientation::Horizontal,
-                                            attrs: attributes! { class="@md/field-group:gap-4" },
-                                            field_label(
-                                                attrs: attributes! { for="field-name" class="@md/field-group:min-w-1/3" },
-                                                "Name"
+                                        </div>
+                                        <div id="example-field-horizontal" data-example="Horizontal">
+                                            field_group(
+                                                field(
+                                                    orientation: FieldOrientation::Horizontal,
+                                                    attrs: attributes! { class="@md/field-group:gap-4" },
+                                                    field_label(
+                                                        attrs: attributes! { for="field-name" class="@md/field-group:min-w-1/3" },
+                                                        "Name"
+                                                    )
+                                                    input(
+                                                        attrs: attributes! { id="field-name" placeholder="Alex Morgan" }
+                                                    )
+                                                )
                                             )
-                                            input(
-                                                attrs: attributes! { id="field-name" placeholder="Alex Morgan" }
+                                        </div>
+                                        <div id="example-field-responsive" data-example="Responsive">
+                                            field_group(
+                                                field(
+                                                    orientation: FieldOrientation::Responsive,
+                                                    field_label(
+                                                        attrs: attributes! { for="field-company" class="@md/field-group:self-center" },
+                                                        "Company"
+                                                    )
+                                                    input(
+                                                        attrs: attributes! { id="field-company" autocomplete="organization" placeholder="Acme Studio" }
+                                                    )
+                                                )
                                             )
-                                        )
-                                        field(
-                                            orientation: FieldOrientation::Responsive,
-                                            field_label(
-                                                attrs: attributes! { for="field-company" class="@md/field-group:self-center" },
-                                                "Company"
+                                        </div>
+                                        <div id="example-field-phone" data-example="Input with description">
+                                            field(
+                                                field_label(attrs: attributes! { for="field-phone" }, "Phone")
+                                                input(
+                                                    attrs: attributes! {
+                                                        id="field-phone" type="tel" autocomplete="tel"
+                                                        placeholder="+1 415 555 0123" aria-describedby="phone-help"
+                                                    }
+                                                )
+                                                field_description(
+                                                    attrs: attributes! { id="phone-help" },
+                                                    "Include your country code."
+                                                )
                                             )
-                                            input(
-                                                attrs: attributes! { id="field-company" autocomplete="organization" placeholder="Acme Studio" }
+                                        </div>
+                                        <div id="example-field-password" data-example="Password">
+                                            field(
+                                                field_label(attrs: attributes! { for="field-password" }, "Password")
+                                                input(
+                                                    password_toggle: true,
+                                                    attrs: attributes! {
+                                                        id="field-password" autocomplete="current-password"
+                                                        placeholder="Enter your password"
+                                                    }
+                                                )
                                             )
-                                        )
-                                        field(
-                                            field_label(attrs: attributes! { for="field-phone" }, "Phone")
-                                            input(
-                                                attrs: attributes! {
-                                                    id="field-phone" type="tel" autocomplete="tel"
-                                                    placeholder="+1 415 555 0123" aria-describedby="phone-help"
-                                                }
+                                        </div>
+                                        <div id="example-field-validation" data-example="Live validation">
+                                            field(
+                                                field_label(attrs: attributes! { for="field-website" }, "Website")
+                                                input(
+                                                    attrs: attributes! {
+                                                        id="field-website" type="url" value="example.com"
+                                                        aria-invalid="true" aria-describedby="website-error"
+                                                    }
+                                                )
+                                                field_error(
+                                                    attrs: attributes! { id="website-error" },
+                                                    "Enter a full URL, such as https://example.com."
+                                                )
                                             )
-                                            field_description(
-                                                attrs: attributes! { id="phone-help" },
-                                                "Include your country code."
+                                        </div>
+                                        <div id="example-field-textarea" data-example="Textarea" hidden=(true)>
+                                            field(
+                                                field_label(attrs: attributes! { for="field-bio" }, "Bio")
+                                                textarea(attrs: attributes! {
+                                                    id="field-bio" placeholder="Tell us about yourself" maxlength="160" aria-describedby="bio-help"
+                                                })
+                                                field_description(attrs: attributes! { id="bio-help" }, "Use up to 160 characters.")
                                             )
-                                        )
-                                        field(
-                                            field_label(attrs: attributes! { for="field-password" }, "Password")
-                                            input(
-                                                password_toggle: true,
-                                                attrs: attributes! {
-                                                    id="field-password" autocomplete="current-password"
-                                                    placeholder="Enter your password"
-                                                }
+                                        </div>
+                                        <div id="example-field-select" data-example="Select" hidden=(true)>
+                                            field(
+                                                field_label(attrs: attributes! { for="field-team" }, "Team")
+                                                select(
+                                                    attrs: attributes! { id="field-team" aria-describedby="team-help" },
+                                                    <option>"Design"</option>
+                                                    <option>"Engineering"</option>
+                                                    <option>"Support"</option>
+                                                )
+                                                field_description(attrs: attributes! { id="team-help" }, "New projects will open in this team.")
                                             )
-                                        )
-                                        field(
-                                            field_label(attrs: attributes! { for="field-website" }, "Website")
-                                            input(
-                                                attrs: attributes! {
-                                                    id="field-website" type="url" value="example.com"
-                                                    aria-invalid="true" aria-describedby="website-error"
-                                                }
+                                        </div>
+                                        <div id="example-field-checkbox" data-example="Checkbox" hidden=(true)>
+                                            field(
+                                                orientation: FieldOrientation::Horizontal,
+                                                checkbox(attrs: attributes! { id="field-digest" aria-describedby="digest-help" })
+                                                field_content(
+                                                    field_label(attrs: attributes! { for="field-digest" }, "Weekly digest")
+                                                    field_description(attrs: attributes! { id="digest-help" }, "Email me a summary every Friday.")
+                                                )
                                             )
-                                            field_error(
-                                                attrs: attributes! { id="website-error" },
-                                                "Enter a full URL, such as https://example.com."
+                                        </div>
+                                        <div id="example-field-radio" data-example="Radio group" hidden=(true)>
+                                            field_set(
+                                                field_legend(attrs: attributes! { id="delivery-label" }, "Delivery speed")
+                                                radio_group(
+                                                    attrs: attributes! { aria-labelledby="delivery-label" },
+                                                    for (id, title) in [("standard", "Standard"), ("express", "Express")] {
+                                                        field(
+                                                            orientation: FieldOrientation::Horizontal,
+                                                            radio_group_item(attrs: attributes! {
+                                                                id=(id) name="delivery" value=(id) checked=(id == "standard")
+                                                            })
+                                                            field_label(attrs: attributes! { for=(id) }, (title))
+                                                        )
+                                                    }
+                                                )
                                             )
-                                        )
+                                        </div>
+                                        <div id="example-field-switch" data-example="Switch" hidden=(true)>
+                                            field(
+                                                orientation: FieldOrientation::Horizontal,
+                                                field_content(
+                                                    field_label(attrs: attributes! { for="field-sync" }, "Offline access")
+                                                    field_description(attrs: attributes! { id="sync-help" }, "Keep a local copy on this device.")
+                                                )
+                                                switch(attrs: attributes! { id="field-sync" aria-describedby="sync-help" })
+                                            )
+                                        </div>
+                                        <div id="example-field-slider" data-example="Slider" hidden=(true)>
+                                            field(
+                                                slider(
+                                                    label: "Volume", name: "volume", value: 60, step: 5,
+                                                    attrs: attributes! { id="field-volume" aria-describedby="volume-help" }
+                                                )
+                                                field_description(attrs: attributes! { id="volume-help" }, "Adjust the volume of notification sounds.")
+                                            )
+                                        </div>
+                                        <div id="example-field-group" data-example="Input group" hidden=(true)>
+                                            field(
+                                                field_label(attrs: attributes! { for="field-domain" }, "Workspace address")
+                                                input_group(
+                                                    label: "Workspace URL",
+                                                    input(attrs: attributes! { id="field-domain" placeholder="studio" aria-describedby="domain-help" })
+                                                    input_group_addon("https://")
+                                                    input_group_addon(align: InputGroupAlign::InlineEnd, ".dev")
+                                                )
+                                                field_description(attrs: attributes! { id="domain-help" }, "Enter the name that comes before .dev.")
+                                            )
+                                        </div>
+                                        <div id="example-field-fieldset" data-example="Grouped fields" hidden=(true)>
+                                            field_set(
+                                                attrs: attributes! { aria-describedby="shipping-help" },
+                                                field_legend("Shipping address")
+                                                field_description(attrs: attributes! { id="shipping-help" }, "Where should we send your order?")
+                                                field_group(
+                                                    field(
+                                                        field_label(attrs: attributes! { for="shipping-name" }, "Recipient")
+                                                        input(attrs: attributes! { id="shipping-name" autocomplete="shipping name" })
+                                                    )
+                                                    field_separator("Address")
+                                                    field(
+                                                        field_label(attrs: attributes! { for="shipping-street" }, "Street address")
+                                                        input(attrs: attributes! { id="shipping-street" autocomplete="shipping address-line1" })
+                                                    )
+                                                    field(
+                                                        field_label(attrs: attributes! { for="shipping-city" }, "City")
+                                                        input(attrs: attributes! { id="shipping-city" autocomplete="shipping address-level2" })
+                                                    )
+                                                )
+                                            )
+                                        </div>
                                     )
                                 )
                                 sample(

@@ -165,16 +165,16 @@ def export_modules(dist, registry, index):
                 )
                 reference["usage"] = samples[key]
                 reference["assets"] = collect(key)
-                if key in ("input_otp", "input_group"):
+                if key in ("input_otp", "input_group", "field"):
                     variants = re.findall(
-                        r'<div id="([\w-]+)" data-example="([^"]+)"[^>]*>\n(.*?)\n</div>',
-                        samples[key], re.S,
+                        r'^( *)<div id="([\w-]+)" data-example="([^"]+)"[^>]*>\n(.*?)\n\1</div>',
+                        samples[key], re.M | re.S,
                     )
                     if not variants:
                         raise ValueError(f"Missing {key} examples")
-                    reference["examples"] = [(id, title) for id, title, _ in variants]
+                    reference["examples"] = [(id, title) for _, id, title, _ in variants]
                     reference["usage"] = "\n\n".join(
-                        f"// {title}\n{dedent(code)}" for _, title, code in variants
+                        f"// {title}\n{dedent(code)}" for _, _, title, code in variants
                     )
                 if key == "avatar":
                     reference["usageCss"] = reference["assets"]["css"]

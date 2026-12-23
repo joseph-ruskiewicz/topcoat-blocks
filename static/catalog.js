@@ -1165,6 +1165,9 @@
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
     panel.append(heading);
+    if (row.lib === "foundations" && row.id === "field")
+      panel.insertAdjacentHTML("beforeend",
+        "<p>Choose one example below. Match each label’s <code>for</code> to the control’s <code>id</code> and link supporting text with <code>aria-describedby</code>. Responsive fields switch to a row when their <code>field_group</code> has enough space.</p>");
     if (row.lib === "foundations" && row.id === "input_group") {
       panel.insertAdjacentHTML("beforeend",
         "<p>Place the input or textarea first so keyboard users reach it before any actions. Use <code>InlineStart</code> and <code>InlineEnd</code> for the sides, or <code>BlockStart</code> and <code>BlockEnd</code> for rows above and below. Set <code>disabled</code> on the group to disable every control.</p>");
@@ -1225,8 +1228,8 @@
     if (row.builtin || row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
       if (row.id === "field") {
-        panel.insertAdjacentHTML("beforeend", "<p>The password example uses the Topcoat Blocks version of Input.</p>");
-        panel.append(copyable(row.command + "\ntopcoat-blocks add input", "sh"));
+        panel.insertAdjacentHTML("beforeend", "<p>Install only the controls your example uses. The password toggle uses Topcoat Blocks Input. For the Select example, import <code>foundation_select::select</code>. For Slider and Input Group, load the Foundations stylesheet and script once.</p>");
+        panel.append(copyable(row.command + " textarea checkbox radio_group switch\ntopcoat-blocks add input foundation_select slider input_group", "sh"));
         return;
       }
       if (row.command.endsWith(" foundation_" + row.id))
