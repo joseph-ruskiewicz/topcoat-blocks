@@ -3,6 +3,7 @@ use topcoat::{
     Result,
     context::Cx,
     router::{Body, page, parse_query_params, response::Response, route},
+    icon::{icon, iconify::iconify_icon},
     tailwind,
     view::{Child, View, attributes, component, view},
 };
@@ -191,12 +192,94 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             )
                             sample(
                                 name: "input_group",
-                                input_group(
-                                    label: "Workspace address",
-                                    <span>"https://"</span>
-                                    <input aria-label="Workspace" placeholder="studio">
-                                    <span>".dev"</span>
-                                )
+                                <div id="group-address" data-example="Workspace address" class="w-full min-w-0">
+                                    input_group(
+                                        label: "Workspace address",
+                                        input(attrs: attributes! { aria-label="Workspace" placeholder="studio" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineStart,
+                                            "https://"
+                                        )
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            ".dev"
+                                        )
+                                    )
+                                </div>
+                                <div id="group-search" data-example="Search and shortcut" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Search and shortcut",
+                                        input(attrs: attributes! { type="search" aria-label="Search" placeholder="Search" accesskey="s" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineStart,
+                                            icon(data: iconify_icon!("lucide:search"))
+                                        )
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            kbd("S")
+                                        )
+                                    )
+                                </div>
+                                <div id="group-price" data-example="Currency dropdown" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Currency dropdown",
+                                        input(attrs: attributes! { inputmode="decimal" aria-label="Amount" placeholder="0.00" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            <select aria-label="Currency"><option>"USD"</option><option>"EUR"</option><option>"CAD"</option></select>
+                                        )
+                                    )
+                                </div>
+                                <div id="group-notes" data-example="Textarea and action" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Textarea and action",
+                                        textarea(attrs: attributes! { aria-label="Notes" placeholder="Write a note…" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::BlockStart,
+                                            "Notes"
+                                        )
+                                        input_group_addon(
+                                            align: InputGroupAlign::BlockEnd,
+                                            <button type="button" class="ms-auto rounded-md border px-2 py-1 text-xs" onclick="const t=this.closest('fieldset').querySelector('textarea'); t.value=''; t.dispatchEvent(new Event('input',{bubbles:true})); t.focus()">"Clear"</button>
+                                        )
+                                    )
+                                </div>
+                                <div id="group-invalid" data-example="Invalid" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Invalid",
+                                        input(attrs: attributes! { aria-label="Amount" aria-invalid="true" value="12x" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineStart,
+                                            "$"
+                                        )
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            "USD"
+                                        )
+                                    )
+                                </div>
+                                <div id="group-disabled" data-example="Disabled" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Disabled",
+                                        attrs: attributes! { disabled=(true) },
+                                        input(attrs: attributes! { aria-label="Amount" value="25" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineEnd,
+                                            <select aria-label="Currency"><option>"USD"</option><option>"EUR"</option></select>
+                                        )
+                                    )
+                                </div>
+                                <div id="group-rtl" data-example="Right to left" class="w-full min-w-0" hidden=(true)>
+                                    input_group(
+                                        label: "Right to left",
+                                        attrs: attributes! { dir="rtl" },
+                                        input(copy_button: true, attrs: attributes! { aria-label="رمز" value="١٢٣٤٥" })
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineStart,
+                                            "رمز"
+                                        )
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "button_group",

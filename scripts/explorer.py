@@ -165,13 +165,13 @@ def export_modules(dist, registry, index):
                 )
                 reference["usage"] = samples[key]
                 reference["assets"] = collect(key)
-                if key == "input_otp":
+                if key in ("input_otp", "input_group"):
                     variants = re.findall(
                         r'<div id="([\w-]+)" data-example="([^"]+)"[^>]*>\n(.*?)\n</div>',
                         samples[key], re.S,
                     )
                     if not variants:
-                        raise ValueError("Missing OTP examples")
+                        raise ValueError(f"Missing {key} examples")
                     reference["examples"] = [(id, title) for id, title, _ in variants]
                     reference["usage"] = "\n\n".join(
                         f"// {title}\n{dedent(code)}" for _, title, code in variants

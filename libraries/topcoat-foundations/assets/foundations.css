@@ -4,11 +4,11 @@
   --tf-bg:var(--background,Canvas);
   box-sizing:border-box;
 }
-:is(.tf-toast,.tf-context_menu,.tf-carousel [data-controls],.tf-input_group) button {
+:is(.tf-toast,.tf-context_menu,.tf-carousel [data-controls]) button {
   font:inherit; color:inherit; cursor:pointer; background:transparent;
   border:1px solid var(--tf-line); border-radius:.5rem; padding:.45rem .8rem;
 }
-:is(.tf-toast,.tf-context_menu,.tf-carousel [data-controls],.tf-input_group) button:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]) {background:var(--tf-soft)}
+:is(.tf-toast,.tf-context_menu,.tf-carousel [data-controls]) button:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]) {background:var(--tf-soft)}
 .tf-toast [role=status]>div:not([hidden]) {
   position:fixed; inset:auto 1rem 1rem auto; z-index:100;
   background:var(--tf-bg); border:1px solid var(--tf-line); border-radius:.75rem;
@@ -68,15 +68,25 @@
 .tf-button_group > button:focus-visible {outline:2px solid currentColor; outline-offset:-4px}
 .tf-input_group {
   display:inline-flex; align-items:center; gap:.375rem; min-width:0; max-width:100%;
-  padding-inline:.75rem; border:1px solid var(--border,var(--tf-line)); border-radius:.5rem;
+  margin:0; padding:0 .75rem; border:1px solid var(--border,var(--tf-line)); border-radius:.5rem;
 }
-.tf-input_group > span {
+.tf-input_group:has(> [data-align^="block-"]) {flex-wrap:wrap; row-gap:0}
+.tf-input_group > :is(span:not([data-input-actions]),[data-align]) {
   color:var(--muted-foreground,color-mix(in srgb,currentColor 70%,transparent));
-  white-space:nowrap;
+  display:flex; align-items:center; gap:.375rem; white-space:nowrap;
 }
-.tf-input_group > input {
-  flex:1; min-width:0; min-height:calc(2.25rem - 2px); box-sizing:border-box;
-  padding:0; border:0; background:transparent; font:inherit; color:inherit;
+.tf-input_group > [data-align="inline-start"] {order:-1}
+.tf-input_group > [data-align="inline-end"] {order:1}
+.tf-input_group > [data-align="block-start"] {order:-2; flex-basis:100%; padding-block-start:.5rem}
+.tf-input_group > [data-align="block-end"] {order:2; flex-basis:100%; padding-block-end:.5rem}
+.tf-input_group > :is(input,textarea,[data-input-actions]) {
+  flex:1 1 0%; min-width:0; min-height:calc(2.25rem - 2px); box-sizing:border-box;
+  padding-inline:0; background:transparent; font:inherit; color:inherit;
+}
+.tf-input_group > textarea {resize:vertical; padding-block:.5rem; min-height:4rem}
+.tf-input_group > [data-input-actions] > input {padding-inline-start:0}
+.tf-input_group > :is(input,textarea),.tf-input_group > [data-input-actions] > input {
+  border:0; outline:none; box-shadow:none; opacity:1;
 }
 .tf-input_otp:focus + .tf-otp-boxes > span[data-active],
 .tf-otp:not([data-ready]) .tf-input_otp:focus,
@@ -84,7 +94,13 @@
   border-color:var(--ring,currentColor);
   outline:2px solid color-mix(in srgb,var(--ring,currentColor) 15%,transparent); outline-offset:0;
 }
-.tf-input_group > input:focus {outline:none; box-shadow:none}
+
+.tf-input_group:has(:is(input,textarea)[aria-invalid=true]),.tf-input_group[aria-invalid=true] {
+  border-color:var(--destructive,#c32727);
+  outline-color:color-mix(in srgb,var(--destructive,#c32727) 20%,transparent);
+}
+.tf-input_group:disabled,.tf-input_group:has(> :is(input,textarea):disabled,> [data-input-actions] input:disabled) {opacity:.5}
+.tf-input_group:disabled {cursor:not-allowed}
 .tf-empty,.tf-item,.tf-scroll_area {width:100%; padding:1rem; border:1px solid var(--tf-line); border-radius:.7rem}
 .tf-empty {text-align:center; border-style:dashed}
 .tf-item {display:flex; justify-content:space-between; align-items:center; gap:1rem}

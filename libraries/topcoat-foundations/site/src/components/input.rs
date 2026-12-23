@@ -10,7 +10,7 @@ const INPUT: StaticClass = class!(
     "h-9 w-full min-w-0 rounded-lg border border-border bg-transparent px-3",
     "text-sm motion-safe:transition-colors outline-hidden",
     "placeholder:text-muted-foreground",
-    "file:mr-3 file:h-full file:border-0 file:bg-transparent file:text-sm file:font-medium",
+    "file:me-3 file:h-full file:border-0 file:bg-transparent file:text-sm file:font-medium",
     "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15",
     "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/15",
     "disabled:pointer-events-none disabled:opacity-50",
@@ -93,10 +93,10 @@ pub async fn input(
         if password_toggle || copy_button {
             let id = attrs.get("id").cloned();
             let disabled = attrs.get("disabled").cloned();
-            let padding = if password_toggle && copy_button { "pr-18" } else { "pr-10" };
-            <span class="relative block w-full min-w-0">
+            let padding = if password_toggle && copy_button { "pe-18" } else { "pe-10" };
+            <span data-input-actions="true" class="relative block w-full min-w-0">
                 <input class=(class!(INPUT, padding, extra)) (attrs)>
-                <span class="absolute inset-y-0.5 right-0.5 flex">
+                <span class="absolute inset-y-0.5 end-0.5 flex">
                     if password_toggle {
                         <button
                             type="button" aria-label="Show password"

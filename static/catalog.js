@@ -1165,6 +1165,11 @@
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
     panel.append(heading);
+    if (row.lib === "foundations" && row.id === "input_group") {
+      panel.insertAdjacentHTML("beforeend",
+        "<p>Place the input or textarea first so keyboard users reach it before any actions. Use <code>InlineStart</code> and <code>InlineEnd</code> for the sides, or <code>BlockStart</code> and <code>BlockEnd</code> for rows above and below. Set <code>disabled</code> on the group to disable every control.</p>");
+      panel.append(copyable("use crate::components::input_group::{input_group, input_group_addon, InputGroupAlign};", "rust"));
+    }
     if (row.lib === "foundations" && row.id === "input_otp") {
       panel.insertAdjacentHTML("beforeend",
         "<p>Choose one example below. Each uses a single field, so pasting <code>123-456</code> into a grouped numeric input submits <code>123456</code>. Separators are visual only.</p>");

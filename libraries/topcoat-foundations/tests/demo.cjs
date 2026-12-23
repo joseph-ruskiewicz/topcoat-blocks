@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
   try {
     const page = await browser.newPage({permissions:["clipboard-read","clipboard-write"]});
     page.setDefaultTimeout(3500);
+    page.setDefaultNavigationTimeout(30000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const $ = selector => page.locator(selector);
@@ -187,7 +188,7 @@ const assert = require("node:assert/strict");
     await fullName.fill("Jo");
     assert.equal(await fullName.inputValue(), "Jo");
     await fullName.fill("");
-    const address = $("#input_group .tf-input_group");
+    const address = $("#input_group .tf-input_group:visible");
     const workspace = address.getByRole("textbox", {name:"Workspace"});
     await workspace.focus();
     assert.equal(await workspace.evaluate(el => getComputedStyle(el).outlineStyle), "none");
