@@ -2,6 +2,13 @@ const assert = require("node:assert/strict");
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
 const base = process.argv[2] || "http://127.0.0.1:4000";
 
+// The iframe can expose controls before its stylesheets finish loading.
+async function waitForPreview(control) {
+  await control.waitFor();
+  const frame = await (await control.elementHandle()).ownerFrame();
+  await frame.waitForLoadState("load");
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
   try {
@@ -16,6 +23,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       const editable = field.getByRole("textbox", { name: "Share link" });
       const copy = field.getByRole("button", { name: "Copy value" });
       const copied = field.getByRole("button", { name: "Copied" });
+      await waitForPreview(editable);
       const bounds = await editable.boundingBox(), icon = await copy.boundingBox();
       assert(icon.x >= bounds.x && icon.x + icon.width <= bounds.x + bounds.width);
       assert(icon.y >= bounds.y && icon.y + icon.height <= bounds.y + bounds.height);
@@ -37,6 +45,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       async function check(label) {
         const input = frame.getByRole("textbox", { name: label });
         const button = frame.getByRole("button", { name: "Copy " + label.toLowerCase() });
+        await waitForPreview(input);
         const value = await input.inputValue();
         assert(await input.evaluate(el => el.readOnly));
         const field = await input.boundingBox(), icon = await button.boundingBox();
