@@ -1,12 +1,5 @@
 document.querySelectorAll(".tb-popover").forEach((root) => {
-  const $ = (s) => root.querySelector(s),
-    el = (parent, tag, text = "") => {
-      const n = document.createElement(tag);
-      n.textContent = text;
-      parent.append(n);
-      return n;
-    },
-    fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const $ = (s) => root.querySelector(s);
 
   const open = $(".launch"),
     panel = $(".panel"),
@@ -37,7 +30,7 @@ document.querySelectorAll(".tb-popover").forEach((root) => {
   };
   function finish() {
     open.ariaExpanded = "false";
-    $("output").textContent = result;
+    if (result !== "Dismissed") $("output").textContent = result;
     if (!document.activeElement || document.activeElement === document.body)
       open.focus();
     root.dispatchEvent(
@@ -47,11 +40,13 @@ document.querySelectorAll(".tb-popover").forEach((root) => {
   panel.ontoggle = (e) => {
     if (e.newState === "closed") finish();
   };
-  const hide = () => panel.hidePopover();
+  const hide = () => {
+    panel.hidePopover();
+    open.focus();
+  };
   cancel.onclick = hide;
   $(".primary").onclick = () => {
     result = $(".primary").textContent;
     hide();
-    open.focus();
   };
 });

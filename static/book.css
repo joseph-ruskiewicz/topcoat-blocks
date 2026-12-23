@@ -294,7 +294,8 @@ body.themes #panes {
 }
 body.themes .editor-wrap,
 body.themes .tools,
-body.themes .foot {
+body.themes .foot,
+body.themes .sandbox-note {
   display: none;
 }
 [hidden] {

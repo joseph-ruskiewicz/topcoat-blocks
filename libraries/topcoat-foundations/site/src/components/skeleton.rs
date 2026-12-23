@@ -5,7 +5,7 @@ use topcoat::{
 };
 
 /// Classes for a pulsing placeholder with a muted background.
-const SKELETON: StaticClass = class!("animate-pulse rounded-md bg-foreground/10");
+const SKELETON: StaticClass = class!("motion-safe:animate-pulse rounded-md bg-foreground/10");
 
 /// A pulsing placeholder for content that is loading.
 ///

@@ -8,6 +8,7 @@ use topcoat::{
 use crate::components::{
     button::{ButtonSize, ButtonVariant, button},
     copy_button::copy_button,
+    input::input,
 };
 
 /// Stands in for creating a share link on the server.
@@ -29,18 +30,14 @@ async fn share_link(cx: &Cx) -> Result<impl View> {
     let link = format!("https://example.com/share/{}", code.get());
 
     Ok(view! {
-        <div class="flex w-full max-w-md items-center gap-2">
-            <div
-                class="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-border py-1 pr-1 pl-3 text-sm"
-            >
-                <span class="flex-1 truncate font-mono text-muted-foreground">
-                    (link.as_str())
+        <div class="flex w-full max-w-lg flex-wrap items-center gap-2">
+            <div class="relative min-w-0 flex-1 basis-80">
+                input(attrs: attributes! {
+                    aria-label="Share link" readonly=(true) value=(link.as_str()) class="pr-11"
+                })
+                <span class="absolute inset-y-0 right-0 flex items-center">
+                    copy_button(text: &link, label: "Copy share link")
                 </span>
-                copy_button(
-                    text: &link,
-                    label: "Copy share link",
-                    attrs: attributes! { class="text-foreground" }
-                )
             </div>
             button(
                 variant: ButtonVariant::Outline,

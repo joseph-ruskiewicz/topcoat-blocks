@@ -77,7 +77,9 @@ pub async fn popover_trigger(
 }
 
 /// The panel's size, colors, border, spacing, and shadow.
+// Ignore clicks while the closed panel finishes fading out.
 const PANEL: StaticClass = class!(
+    "not-open:pointer-events-none",
     "w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground",
     "shadow-sm outline-none",
 );

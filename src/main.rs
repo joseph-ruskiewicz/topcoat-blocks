@@ -5,6 +5,11 @@ mod examples;
 mod grid;
 mod repositories;
 mod site_controls;
+#[cfg(feature = "local")]
+mod local;
+#[cfg(feature = "local")]
+#[path = "../templates/team-workspace/site/src/relay.rs"]
+mod relay;
 use components::{
     area_chart::area_chart,
     bar_chart::bar_chart,
@@ -32,12 +37,19 @@ use crate::components::topcoat_graph::Curve;
 
 #[tokio::main]
 async fn main() {
-    let app = module_router!()
-        .assets(AssetBundle::load().unwrap())
+    #[cfg(feature = "local")]
+    if std::env::var_os("TOPCOAT_EXPORT").is_none() {
+        return local::serve().await;
+    }
+    topcoat::start(site(AssetBundle::load().unwrap())).await.unwrap();
+}
+
+fn site(assets: AssetBundle) -> topcoat::router::Router {
+    module_router!()
+        .assets(assets)
         .discover()
         .layer(RuntimeLayer::new())
-        .build();
-    topcoat::start(app).await.unwrap();
+        .build()
 }
 
 #[component]
@@ -103,10 +115,10 @@ async fn home(cx: &Cx) -> Result<impl View> {
         </head>
         <body>
         <header><nav>
-            <a class="brand" href="#home"><img src="/mark.svg" width="33" alt="">"Topcoat Blocks"</a>
-            <a data-page="components" href="#components">"Components"</a>
-            <a data-page="templates" href="#templates">"Templates"</a>
-            <a data-page="docs" href="#docs">"Docs"</a>
+            <a class="brand" href="/"><img src="/mark.svg" width="33" alt="">"Topcoat Blocks"</a>
+            <a data-page="components" href="/components">"Components"</a>
+            <a data-page="templates" href="/templates">"Templates"</a>
+            <a data-page="docs" href="/docs/start">"Docs"</a>
             <a href="https://github.com/joseph-ruskiewicz/topcoat-blocks">"GitHub ↗"</a>
             <button id="theme" aria-label="Dark mode" aria-pressed="false">icon(data:iconify_icon!("lucide:moon"))</button>
         </nav></header>
@@ -144,7 +156,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 </aside>
                 <div class="workbench">
                     <div class="catalog-head">
-                        <h1>"UI components for Topcoat"</h1>
+                        <h1 tabindex="-1">"UI components for Topcoat"</h1>
                         <div id="start">
                             <details id="cli">
                                 <summary>icon(data:iconify_icon!("lucide:terminal")) "Install CLI"</summary>
@@ -196,7 +208,9 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             <a id="more" href="/topcoat-blocks">"Build install command" icon(data:iconify_icon!("lucide:arrow-up-right"))</a>
                         </div>
                         <div id="cards"></div>
-                        <button id="next-page" hidden=(true)>"Show more"</button>
+                        <button id="back-to-top" type="button" inert="" aria-label="Back to top" title="Back to top">
+                            icon(data:iconify_icon!("lucide:arrow-up"))
+                        </button>
                         <div id="no-match" hidden=(true)><p>"No matches in this category."</p><button>"Show all components"</button></div>
                     </div>
                     <a class="see-examples" href="#examples">"Browse interactive examples"</a>

@@ -41,7 +41,7 @@ pub async fn spinner(
             size: size,
             label: label,
             attrs: attributes! {
-                class=(class!("animate-spin", attrs.remove("class")))
+                class=(class!("motion-safe:animate-spin", attrs.remove("class")))
                 (attrs)
             }
         )

@@ -32,7 +32,11 @@
   color: #123e40;
   cursor: pointer;
 }
-.tb-color button:hover {
+.tb-color button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+.tb-color button:enabled:hover {
   background: #dcf5ee;
 }
 .tb-color button.primary {
@@ -86,10 +90,13 @@
 }
 .tb-color .swatches {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   padding: 16px;
 }
+.tb-color .swatches [role=status] { font-size: 13px; }
+.tb-color .swatches button[aria-pressed=true] { outline: 2px solid currentColor; outline-offset: 2px; }
 .tb-color .swatches button {
   width: 32px;
   height: 32px;

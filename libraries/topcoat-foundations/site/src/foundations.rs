@@ -86,9 +86,14 @@ async fn demo(cx: &Cx) -> Result<Response> {
 
 #[component]
 async fn sample(cx: &Cx, name: &str, #[default] core: bool, child: Child<'_>) -> Result<impl View> {
-    let module = if name == "select" { "foundation_select" } else { name };
-    let customized = include_str!("../../registry.toml")
-        .contains(&format!("[components.{module}]"));
+    let registry = include_str!("../../registry.toml");
+    let alias = format!("foundation_{name}");
+    let module = if registry.contains(&format!("[components.{alias}]")) {
+        alias
+    } else {
+        name.to_owned()
+    };
+    let customized = registry.contains(&format!("[components.{module}]"));
     let prefix = if core && !customized {
         "topcoat ui add"
     } else {
@@ -209,11 +214,70 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             )
                             sample(
                                 name: "input_otp",
-                                input_otp(
-                                    label: "Verification code",
-                                    name: "code",
-                                    attrs: attributes! { placeholder="000000" }
-                                )
+                                <div id="otp-digits" data-example="Digits only">
+                                    input_otp(
+                                        label: "Verification code",
+                                        name: "code",
+                                        attrs: attributes! { placeholder="000000" }
+                                    )
+                                </div>
+                                <div id="otp-grouped" data-example="With separator" hidden=(true)>
+                                    input_otp(
+                                        label: "Grouped code",
+                                        name: "grouped",
+                                        group_size: 3,
+                                        attrs: attributes! { placeholder="000000" }
+                                    )
+                                </div>
+                                <div id="otp-pin" data-example="Four-digit PIN" hidden=(true)>
+                                    input_otp(
+                                        label: "PIN",
+                                        name: "pin",
+                                        digits: 4,
+                                        attrs: attributes! { placeholder="0000" }
+                                    )
+                                </div>
+                                <div id="otp-alphanumeric" data-example="Alphanumeric" hidden=(true)>
+                                    input_otp(
+                                        label: "Access code",
+                                        name: "access",
+                                        group_size: 2,
+                                        pattern: OtpPattern::Alphanumeric,
+                                        attrs: attributes! { placeholder="A7B2C9" }
+                                    )
+                                </div>
+                                <div id="otp-letters" data-example="Letters only" hidden=(true)>
+                                    input_otp(
+                                        label: "Letter code",
+                                        name: "letters",
+                                        pattern: OtpPattern::Letters,
+                                        attrs: attributes! { placeholder="ABCDEF" }
+                                    )
+                                </div>
+                                <div id="otp-custom" data-example="Custom separator" hidden=(true)>
+                                    input_otp(
+                                        label: "Custom code",
+                                        name: "custom",
+                                        group_size: 2,
+                                        separator: "·",
+                                        attrs: attributes! { placeholder="000000" }
+                                    )
+                                </div>
+                                <div id="otp-disabled" data-example="Disabled" hidden=(true)>
+                                    input_otp(
+                                        label: "Disabled code",
+                                        name: "disabled_code",
+                                        attrs: attributes! { disabled=(true) value="123456" }
+                                    )
+                                </div>
+                                <div id="otp-invalid" data-example="Invalid" hidden=(true)>
+                                    input_otp(
+                                        label: "Invalid code",
+                                        name: "invalid_code",
+                                        attrs: attributes! { aria-invalid="true" aria-describedby="otp-error" value="123456" }
+                                    )
+                                    <p id="otp-error" class="mt-2 text-sm text-destructive">"This code has expired. Request a new one."</p>
+                                </div>
                             )
                             sample(
                                 name: "collapsible",
@@ -286,11 +350,33 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             sample(
                                 name: "carousel",
                                 carousel(
-                                    label: "Seasons",
-                                    <div>"Spring"</div>
-                                    <div>"Summer"</div>
-                                    <div>"Autumn"</div>
-                                    <div>"Winter"</div>
+                                    label: "Field journal",
+                                    // You can replace the article below with a view! like this.
+                                    // Keep one root element per slide.
+                                    // (view! {
+                                    //     <div class="grid gap-2">
+                                    //         <div>badge("Spring")</div>
+                                    //         <strong>"Wildflower walk"</strong>
+                                    //         <p>"Meet at the trailhead at 9 am."</p>
+                                    //     </div>
+                                    // })
+                                    <article class="grid gap-2">
+                                        <div>badge("Spring")</div>
+                                        <strong>"Wildflower walk"</strong>
+                                        <p>"Meet at the trailhead at 9 am."</p>
+                                    </article>
+                                    <section class="grid gap-2">
+                                        <strong>"Summer hiking goal"</strong>
+                                        <p>"12 of 20 miles"</p>
+                                        progress(
+                                            value: 12.0,
+                                            max: 20.0,
+                                            attrs: attributes! { aria-label="Miles hiked" }
+                                        )
+                                    </section>
+                                    <blockquote>
+                                        "In autumn, follow the yellow maples down to the lake."
+                                    </blockquote>
                                 )
                             )
                             sample(
@@ -341,10 +427,23 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "alert",
-                                    alert(
-                                        alert_title("All changes saved")
-                                        alert_description("Your workspace is up to date.")
-                                    )
+                                    <div class="flex w-full flex-col items-center gap-3">
+                                        button(
+                                            variant: ButtonVariant::Outline,
+                                            attrs: attributes! {
+                                                type="button" aria-expanded="true" aria-controls="save-alert"
+                                            },
+                                            "Hide alert"
+                                        )
+                                        alert(
+                                            attrs: attributes! {
+                                                id="save-alert" role="status"
+                                                class="motion-safe:[transition:opacity_200ms_ease,visibility_200ms]"
+                                            },
+                                            alert_title("All changes saved")
+                                            alert_description("Your workspace is up to date.")
+                                        )
+                                    </div>
                                 )
                                 sample(
                                     core: true,
@@ -404,15 +503,41 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "breadcrumb",
-                                    breadcrumb(
-                                        breadcrumb_list(
-                                            breadcrumb_item(
-                                                breadcrumb_link(attrs: attributes! { href="/" }, "Home")
+                                    <div data-demo-breadcrumb="" class="grid w-full text-sm">
+                                        <div id="breadcrumb-foundations"
+                                            class="col-start-1 row-start-1 [&[inert]]:invisible [&[inert]]:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:[&[inert]]:[transition:opacity_200ms_ease,visibility_0s_200ms]">
+                                            breadcrumb(
+                                                breadcrumb_list(
+                                                    breadcrumb_item(
+                                                        breadcrumb_link(attrs: attributes! { href="#breadcrumb-home" }, "Home")
+                                                    )
+                                                    breadcrumb_separator()
+                                                    breadcrumb_item(breadcrumb_page("Foundations"))
+                                                )
                                             )
-                                            breadcrumb_separator()
-                                            breadcrumb_item(breadcrumb_page("Foundations"))
-                                        )
-                                    )
+                                            <h2 tabindex="-1" class="mt-4 text-xl font-semibold">"Foundations"</h2>
+                                            <h3 class="mt-2 font-medium">"Spacing and layout"</h3>
+                                            <p class="mt-1 text-muted-foreground">
+                                                "Keep labels close to their inputs. Leave more space between groups of fields so they’re easy to scan."
+                                            </p>
+                                        </div>
+                                        <div id="breadcrumb-home" inert=""
+                                            class="col-start-1 row-start-1 [&[inert]]:invisible [&[inert]]:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:[&[inert]]:[transition:opacity_200ms_ease,visibility_0s_200ms]">
+                                            breadcrumb(
+                                                breadcrumb_list(
+                                                    breadcrumb_item(breadcrumb_page("Home"))
+                                                )
+                                            )
+                                            <h2 tabindex="-1" class="mt-4 text-xl font-semibold">"Home"</h2>
+                                            <h3 class="mt-2 font-medium">"Design guide"</h3>
+                                            <p class="mt-1 text-muted-foreground">
+                                                "Start with the basics of color, typography, and spacing."
+                                            </p>
+                                            <a href="#breadcrumb-foundations" class="inline-block mt-2 underline underline-offset-4">
+                                                "Explore Foundations"
+                                            </a>
+                                        </div>
+                                    </div>
                                 )
                                 sample(core: true, name: "button", button("Save changes"))
                                 sample(
@@ -577,6 +702,13 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 aria-label="Password" placeholder="Password"
                                             }
                                         )
+                                        input(
+                                            copy_button: true,
+                                            attrs: attributes! {
+                                                id="input-share" aria-label="Share link"
+                                                value="https://example.com/share/7Q2-KD9"
+                                            }
+                                        )
                                     </div>
                                 )
                                 sample(core: true, name: "kbd", kbd(kbd_group("Ctrl + K")))
@@ -595,7 +727,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             class="@container w-full justify-between rounded-xl border border-border bg-background p-2 shadow-xs"
                                         },
                                         <a
-                                            href="/#components" target="_top" aria-label="Topcoat Blocks home"
+                                            href="/components" target="_top" aria-label="Topcoat Blocks home"
                                             class="flex shrink-0 items-center gap-2 pl-1 font-semibold tracking-tight"
                                         >
                                             <img src="/mark.svg" width="24" height="24" alt="">
@@ -605,14 +737,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             attrs: attributes! { class="relative" },
                                             for (title, links) in [
                                                 ("Components", [
-                                                    ("Foundations", "Buttons, inputs, and dialogs", "/#category/foundations"),
-                                                    ("Forms", "Selects and date pickers", "/#category/forms"),
-                                                    ("Charts", "Graphs, gauges, and maps", "/#category/charts"),
+                                                    ("Foundations", "Buttons, inputs, and dialogs", "/category/foundations"),
+                                                    ("Forms", "Selects and date pickers", "/category/forms"),
+                                                    ("Charts", "Graphs, gauges, and maps", "/category/charts"),
                                                 ]),
                                                 ("Resources", [
-                                                    ("Getting started", "Build your first Topcoat app", "/#docs/start"),
-                                                    ("Theming", "Customize colors and corners", "/#docs/themes"),
-                                                    ("Agent skill", "Install shared coding guides", "/#docs/skill"),
+                                                    ("Getting started", "Build your first Topcoat app", "/docs/start"),
+                                                    ("Theming", "Customize colors and corners", "/docs/themes"),
+                                                    ("Agent skill", "Install shared coding guides", "/docs/skill"),
                                                 ]),
                                             ] {
                                                 navigation_menu_item(
@@ -639,7 +771,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 attrs: attributes! { class="hidden @sm:block" },
                                                 navigation_menu_link(
                                                     variant: NavigationMenuLinkVariant::Trigger,
-                                                    attrs: attributes! { href="/#templates" target="_top" },
+                                                    attrs: attributes! { href="/templates" target="_top" },
                                                     "Templates"
                                                 )
                                             )

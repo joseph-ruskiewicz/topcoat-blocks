@@ -1,0 +1,4 @@
+# Topcoat 0.12.1 shares downloads using Cargo's pre-1.100 build layout.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"

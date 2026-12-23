@@ -85,7 +85,7 @@ pub async fn breadcrumb_link(
     Ok(view! {
         <a
             class=(class!(
-                "transition-colors hover:text-foreground",
+                "motion-safe:transition-colors hover:text-foreground",
                 attrs.remove("class"),
             ))
             (attrs)

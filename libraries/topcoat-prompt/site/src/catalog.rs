@@ -239,11 +239,11 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 copy_button_basic,
                 "Copy button",
-                "`text` is what goes on the clipboard and `label` names the button. The icon turns into a check for two seconds."
+                "The read-only input and copy button share the same link. The icon turns into a check for two seconds after copying."
             ),
             example!(
                 copy_button_generated,
-                "Copying something new",
+                "Copy a generated link",
                 "`text` is fixed when the button renders, so render it again when the value changes. Here the server makes a new link and the button copies that one."
             ),
         ],

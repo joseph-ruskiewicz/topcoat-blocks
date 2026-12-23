@@ -12,13 +12,13 @@ use crate::components::topcoat_popover::*;
 async fn script(cx: &Cx) -> Result<Response> {
     Ok(Response::builder()
         .header("Content-Type", "text/javascript")
-        .body(Body::from(JS))?)
+        .body(Body::from(format!("{JS}\n{}", include_str!("demo.js"))))?)
 }
 #[route(GET "./popover.css")]
 async fn stylesheet(cx: &Cx) -> Result<Response> {
     Ok(Response::builder()
         .header("Content-Type", "text/css")
-        .body(Body::from(CSS))?)
+        .body(Body::from(format!("{CSS}\n{}", include_str!("demo.css"))))?)
 }
 
 #[page]
@@ -27,6 +27,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
         .unwrap_or_default()
         .get("embed")
         .is_some_and(|v| v == "1");
+    let members = [
+        ("AM", "Ava Moss"), ("JR", "Jay Reed"), ("SK", "Sam Kim"),
+        ("NT", "Nia Tran"), ("JL", "Jo Lane"), ("EC", "Eli Chen"),
+        ("AB", "Ali Bell"), ("RS", "Rae Shah"), ("MK", "Mia King"),
+        ("LP", "Leo Park"), ("IZ", "Ivy Zhou"), ("OD", "Omar Diaz"),
+    ];
+    let capacity = 15;
+    let usage = format!("{} of {capacity} seats are assigned.", members.len());
     Ok(view! {
         <!DOCTYPE html>
         <html lang="en">
@@ -66,7 +74,40 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 }
                 <main>
                     <h1>"Action popover"</h1>
-                    action_popover(data: sample())
+                    <section class="team-plan">
+                        action_popover(data: Popover::new("Show details", "Team plan", &usage, "View seats").unwrap())
+                        <div class="seat-summary">
+                            <div class="seat-heading">
+                                <strong>"Seat usage"</strong>
+                                <span>(members.len()) " of " (capacity) " assigned"</span>
+                            </div>
+                            <div class="seat-meter" aria-hidden="true">
+                                for i in 0..capacity {
+                                    <span class=(if i < members.len() { "assigned" } else { "available" })></span>
+                                }
+                            </div>
+                            <p>(capacity - members.len()) " seats available"</p>
+                        </div>
+                        <section class="seat-list" hidden=(true) aria-label="Team seats">
+                            <div class="seat-heading">
+                                <strong>"Team seats"</strong>
+                                <button type="button">"Back to overview"</button>
+                            </div>
+                            <ul>
+                                for (initials, name) in members {
+                                    <li><span aria-hidden="true">(initials)</span>(name)</li>
+                                }
+                                for _ in members.len()..capacity {
+                                    <li class="available"><span aria-hidden="true">"+"</span>"Available"</li>
+                                }
+                            </ul>
+                        </section>
+                        <div class="event-log">
+                            <strong>"Event log"</strong>
+                            <ol aria-label="Popover events" aria-live="polite" aria-relevant="additions"></ol>
+                            <p>"Waiting for a popover action…"</p>
+                        </div>
+                    </section>
                     if !embedded {
                         <article class="guide">
                             <section id="install">
@@ -112,14 +153,4 @@ async fn home(cx: &Cx) -> Result<impl View> {
             </body>
         </html>
     })
-}
-
-fn sample() -> Popover {
-    Popover::new(
-        "Show details",
-        "Team plan",
-        "12 of 15 seats are assigned.",
-        "View seats",
-    )
-    .unwrap()
 }

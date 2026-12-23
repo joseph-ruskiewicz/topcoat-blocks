@@ -21,9 +21,17 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core"),
       click = (s) => $(s).click();
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
     await $(".tb-tabs button").first().press("ArrowLeft");
-    assert.match(await $(".tb-tabs article:visible").innerText(), /Tuesday/);
+    const panel = p.getByRole("tabpanel").filter({visible: true});
+    assert.match(await panel.innerText(), /Tuesday/);
     await p.keyboard.press("Home");
-    assert.match(await $(".tb-tabs article:visible").innerText(), /Launch/);
+    assert.match(await panel.innerText(), /Launch/);
+    assert.equal(await panel.getByRole("progressbar").getAttribute("value"), "2");
+    await p.keyboard.press("ArrowRight");
+    const task = panel.getByRole("checkbox", { name: "Finish product photography" });
+    await task.check();
+    await click('.tb-tabs [role="tab"]:last-child');
+    await click('.tb-tabs [role="tab"]:nth-child(2)');
+    assert(await task.isChecked());
 
     await p.setViewportSize({ width: 375, height: 850 });
     await p.waitForTimeout(200);

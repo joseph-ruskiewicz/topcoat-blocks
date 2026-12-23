@@ -1,0 +1,15 @@
+use crate::components::select::select;
+use topcoat::view::view;
+
+view! {
+    select(
+        label: "Font weight".into(),
+        name: "weight".into(),
+        selected: "400".into(),
+        options: vec![
+            ("400".into(), "Regular".into()),
+            ("500".into(), "Medium".into()),
+            ("700".into(), "Bold".into()),
+        ],
+    )
+}

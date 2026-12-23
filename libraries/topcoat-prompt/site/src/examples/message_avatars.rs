@@ -24,12 +24,12 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                 message_content("Is it too late to plant garlic?")
             )
             message(
-                // The image can't load, so the initials stay.
+                // Without a portrait, the avatar shows the initials.
                 message_avatar(
-                    src: Some("/no-such-avatar.png"),
                     fallback: "GB",
-                    alt: "Garden Bot",
-                    attrs: attributes! { class="ring-2 ring-border" }
+                    attrs: attributes! {
+                        class="ring-2 ring-border" role="img" aria-label="Garden Bot"
+                    }
                 )
                 message_content("Not yet: plant cloves until the ground freezes.")
             )

@@ -246,7 +246,9 @@ set -eu
 test "$1 $2 $3 $4 $5" = "install topcoat-blocks-cli --locked --registry crates-io"
 test "$8" = "--root"
 test "$9" -ef "$HOME"
-if test "$FAIL" = yes; then exit 1; fi
+test "${10}" = "--quiet"
+if test "$FAIL" = yes; then echo "registry unavailable" >&2; exit 1; fi
+if test "$FAIL" = current; then exit 0; fi
 printf '%s\n' '#!/bin/sh' 'echo "new binary: $1"' > "$HOME/bin/next"
 chmod +x "$HOME/bin/next"
 mv "$HOME/bin/next" "$HOME/bin/topcoat-blocks"
@@ -263,7 +265,13 @@ mv "$HOME/bin/next" "$HOME/bin/topcoat-blocks"
             .output()
             .unwrap()
     };
-    assert!(!run("yes").status.success());
+    let failed = run("yes");
+    assert!(!failed.status.success());
+    assert!(String::from_utf8_lossy(&failed.stderr).contains("registry unavailable"));
+    let current = run("current");
+    assert!(current.status.success());
+    assert_eq!(current.stdout, b"Already up to date\n");
+    assert!(current.stderr.is_empty());
     let output = run("no");
     assert!(
         output.status.success(),

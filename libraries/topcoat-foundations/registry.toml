@@ -79,3 +79,50 @@ source = "site/src/components/textarea.rs"
 
 [components.toggle]
 source = "site/src/components/toggle.rs"
+
+[components.accordion]
+source = "site/src/components/accordion.rs"
+
+[components.breadcrumb]
+source = "site/src/components/breadcrumb.rs"
+
+[components.dropdown_menu]
+source = "site/src/components/dropdown_menu.rs"
+dependencies = ["floating"]
+
+[components.floating]
+source = "site/src/components/floating.rs"
+
+[components.hover_card]
+source = "site/src/components/hover_card.rs"
+dependencies = ["floating"]
+
+[components.navigation_menu]
+source = "site/src/components/navigation_menu.rs"
+
+[components.foundation_popover]
+source = "site/src/components/popover.rs"
+dependencies = ["floating"]
+
+[components.progress]
+source = "site/src/components/progress.rs"
+
+[components.foundation_sidebar]
+source = "site/src/components/sidebar.rs"
+dependencies = ["button", "input", "sheet", "skeleton", { registry = "topcoat", name = "separator" }]
+
+[components.skeleton]
+source = "site/src/components/skeleton.rs"
+
+[components.spinner]
+source = "site/src/components/spinner.rs"
+
+[components.table]
+source = "site/src/components/table.rs"
+
+[components.foundation_tabs]
+source = "site/src/components/tabs.rs"
+
+[components.tooltip]
+source = "site/src/components/tooltip.rs"
+dependencies = ["floating"]

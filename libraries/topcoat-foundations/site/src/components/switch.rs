@@ -7,7 +7,7 @@ use topcoat::{
 /// Classes for the checkbox input that forms the switch track.
 const SWITCH: StaticClass = class!(
     "peer h-4.5 w-8 shrink-0 appearance-none rounded-full",
-    "bg-foreground/20 shadow-xs transition-colors outline-hidden checked:bg-primary",
+    "bg-foreground/20 shadow-xs motion-safe:transition-colors outline-hidden checked:bg-primary",
     "focus-visible:inset-ring-1 focus-visible:inset-ring-ring focus-visible:ring-2 focus-visible:ring-ring/15",
     "checked:focus-visible:inset-ring-1 checked:focus-visible:inset-ring-primary-foreground",
     "disabled:pointer-events-none",
@@ -17,7 +17,7 @@ const SWITCH: StaticClass = class!(
 /// state.
 const THUMB: StaticClass = class!(
     "pointer-events-none absolute top-1/2 left-0.5 size-3.5 -translate-y-1/2",
-    "rounded-full bg-background shadow-xs transition-transform peer-checked:translate-x-3.5",
+    "rounded-full bg-background shadow-xs motion-safe:transition-transform peer-checked:translate-x-3.5",
 );
 
 /// An on/off control for a setting.

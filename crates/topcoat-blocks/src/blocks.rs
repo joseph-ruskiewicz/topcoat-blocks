@@ -143,14 +143,28 @@ fn dependencies(p: &Plan) -> Result<()> {
     };
     let has = |name: &str| p.libraries.contains(name);
     let mut features = vec![];
-    if has("graph") || has("prompt") || p.modules.contains("dialog") {
+    if has("graph")
+        || has("prompt")
+        || ["dialog", "navigation_menu", "foundation_tabs"]
+            .iter()
+            .any(|m| p.modules.contains(*m))
+    {
         features.push("runtime");
     }
     if has("graph")
         || has("prompt")
-        || ["input", "checkbox", "foundation_select"]
-            .iter()
-            .any(|m| p.modules.contains(*m))
+        || [
+            "input",
+            "checkbox",
+            "foundation_select",
+            "accordion",
+            "breadcrumb",
+            "dropdown_menu",
+            "navigation_menu",
+            "spinner",
+        ]
+        .iter()
+        .any(|m| p.modules.contains(*m))
     {
         features.push("icon-iconify");
     }

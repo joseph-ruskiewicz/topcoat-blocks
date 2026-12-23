@@ -1,1 +1,1 @@
-Use Tabs::new with label and content pairs. Arrow keys activate the adjacent tab. Listen for tabchange to sync the selected index.
+Use Tabs::views for Rust views or Tabs::new for plain text. Each panel stays mounted when you switch tabs. Use the arrow keys, Home or End to change tabs. Listen for tabchange to sync the selected index.

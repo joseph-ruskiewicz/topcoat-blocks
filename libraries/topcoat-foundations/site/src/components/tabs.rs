@@ -66,7 +66,7 @@ pub async fn tabs_list(
 /// Classes for a tab trigger's active and hover states.
 const TRIGGER: StaticClass = class!(
     "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2",
-    "rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors outline-none",
+    "rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap motion-safe:transition-colors outline-none",
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     "focus-visible:ring-offset-background text-muted-foreground",
     "hover:bg-foreground/5 hover:text-foreground",

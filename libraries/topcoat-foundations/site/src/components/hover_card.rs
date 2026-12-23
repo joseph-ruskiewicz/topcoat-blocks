@@ -47,7 +47,7 @@ pub async fn hover_card(
 const PANEL: StaticClass = class!(
     "hidden z-50 w-64 flex-col gap-2 rounded-lg border",
     "border-border bg-popover p-4 text-popover-foreground opacity-0 shadow-sm",
-    "[transition:opacity_150ms_ease-out_300ms,display_150ms_allow-discrete_300ms]",
+    "motion-safe:[transition:opacity_150ms_ease-out_300ms,display_150ms_allow-discrete_300ms]",
     "group-hover:flex group-hover:opacity-100 starting:group-hover:opacity-0",
     "group-focus-within:flex group-focus-within:opacity-100",
     "starting:group-focus-within:opacity-0",

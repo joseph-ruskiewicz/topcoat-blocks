@@ -2,8 +2,8 @@
 pub const JS: &str = include_str!("../assets/tabs.js");
 pub const CSS: &str = include_str!("../assets/tabs.css");
 #[derive(Clone, Debug)]
-pub struct Tabs {
-    pub items: Vec<(String, String)>,
+pub struct Tabs<T = String> {
+    pub items: Vec<(String, T)>,
     pub active: usize,
 }
 impl Tabs {
@@ -18,6 +18,8 @@ impl Tabs {
             },
         )
     }
+}
+impl<T> Tabs<T> {
     pub fn select(&mut self, index: usize) -> bool {
         if index >= self.items.len() {
             return false;

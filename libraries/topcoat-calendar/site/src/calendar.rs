@@ -97,7 +97,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 <title>"Topcoat Calendar · Date ranges"</title>
                 <link rel="stylesheet" href=(tailwind::stylesheet!())>
                 topcoat::runtime::script()
-                if std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some() {
+                if cfg!(feature = "local-catalog") || std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some() {
                     <script defer=(true) src="/example-tabs.js"></script>
                 }
             </head>

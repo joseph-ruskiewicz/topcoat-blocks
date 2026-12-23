@@ -47,7 +47,7 @@ pub async fn accordion(
 const ANIMATION: StaticClass = class!(
     "[interpolate-size:allow-keywords] [&::details-content]:h-0",
     "[&::details-content]:overflow-hidden",
-    "[&::details-content]:[transition:height_200ms_ease-out,content-visibility_200ms_allow-discrete]",
+    "motion-safe:[&::details-content]:[transition:height_200ms_ease-out,content-visibility_200ms_allow-discrete]",
     "[&[open]::details-content]:h-auto",
 );
 
@@ -89,7 +89,7 @@ pub async fn accordion_trigger(
         <summary
             class=(class!(
                 "flex w-full cursor-pointer list-none items-center justify-between gap-4 py-4",
-                "text-left text-sm font-medium outline-none transition-colors",
+                "text-left text-sm font-medium outline-none motion-safe:transition-colors",
                 "hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring",
                 "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 "[&::-webkit-details-marker]:hidden",
@@ -101,8 +101,8 @@ pub async fn accordion_trigger(
             icon(
                 data: iconify_icon!("lucide:chevron-down"),
                 attrs: attributes! {
-                    class="size-4 shrink-0 text-muted-foreground transition-transform \
-                        duration-200 ease-out group-open:rotate-180"
+                    class="size-4 shrink-0 text-muted-foreground motion-safe:transition-transform \
+                        motion-safe:duration-200 ease-out group-open:rotate-180"
                 }
             )
         </summary>

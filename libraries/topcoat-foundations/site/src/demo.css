@@ -14,7 +14,7 @@
 #input_otp > h3 {text-transform:uppercase}
 .fb-preview {padding:1.3rem; display:flex; flex:1; min-height:160px; align-items:center; justify-content:center; gap:.7rem; font-size:14px}
 .fb-copy {border-top:1px solid #e2e6e7; border-radius:0 0 12px 12px; background:#f7f8f8; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:.6rem; text-align:left; font-size:12px; overflow-wrap:anywhere}
-.fb-copy span {color:#a7380d; font-weight:600}
+.fb-copy span {color:#a7380d; font-weight:600; flex:none; min-inline-size:5em; text-align:end}
 .fb-copy:hover {background:#eff1f1}
 .fb-gallery button {cursor:pointer}
 .fb-gallery .tf-aspect_ratio,.fb-gallery [data-slides]>div {display:grid; place-items:center; background:#e0efed; color:#154b43; border-radius:8px; font-weight:600}
@@ -38,6 +38,25 @@
 .fb-gallery :where(button,input) {font-family:inherit}
 .fb-gallery .fb-copy {max-width:100%}
 .fb-gallery .tf-carousel [data-controls] button {padding-inline:.5rem}
+/* Size each preview to its largest panel, including inactive content. */
+.fb-gallery [data-demo-tabs],.fb-gallery .tf-carousel [data-slides] {display:grid}
+.fb-gallery [data-demo-tabs] [role=tabpanel] {grid-area:2 / 1}
+.fb-gallery .tf-carousel [data-slides] > * {grid-area:1 / 1; align-self:center}
+/* Match Tailwind's reset layer so hidden panels still contribute their size. */
+@layer base {
+  .fb-gallery .tf-carousel [data-slides] > [hidden] {display:grid!important; visibility:hidden}
+  .fb-gallery [data-demo-tabs] [role=tabpanel][hidden],
+  .fb-gallery #website-error[hidden] {display:block!important; visibility:hidden}
+}
+/* Let longer content scroll inside its own demo, without resizing the grid row. */
+#accordion .fb-preview > div {block-size:15rem; overflow:auto; scrollbar-gutter:stable}
+#textarea .fb-preview textarea {field-sizing:fixed; block-size:6rem; resize:none; overflow:auto}
+/* Reserve the shipping options' natural height so the summary stays put. */
+.fb-gallery .tf-collapsible:not([open]) summary {margin-block-end:.75rem}
+.fb-gallery .tf-collapsible:not([open])::details-content {
+  content-visibility:visible;
+  visibility:hidden;
+}
 .topcoat-theme .fb-gallery {
   --background:var(--topcoat-surface);
   background:var(--topcoat-surface);

@@ -1,0 +1,12 @@
+use crate::components::dropdown::dropdown;
+use topcoat::view::view;
+
+view! {
+    dropdown(
+        label: "Actions".into(),
+        actions: vec![
+            ("uppercase".into(), "Toggle uppercase".into()),
+            ("reset".into(), "Reset preview".into()),
+        ],
+    )
+}

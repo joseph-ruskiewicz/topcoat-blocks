@@ -28,7 +28,8 @@ pub async fn color_picker(cx: &Cx, data: Palette) -> Result<impl View> {
                         "Angle "
                         <input type="range" min="0" max="360" value="120">
                     </label>
-                    <button type="button">"Add swatch"</button>
+                    <button type="button" data-add-swatch="">"Add swatch"</button>
+                    <button type="button" data-remove-swatch="" disabled=(true)>"Remove swatch"</button>
                 </div>
                 <div class="swatches"></div>
                 <output></output>

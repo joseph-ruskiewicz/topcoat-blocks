@@ -1,15 +1,6 @@
 document.querySelectorAll(".tb-tabs").forEach((root) => {
-  const $ = (s) => root.querySelector(s),
-    el = (parent, tag, text = "") => {
-      const n = document.createElement(tag);
-      n.textContent = text;
-      parent.append(n);
-      return n;
-    },
-    fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-
-  const list = [...root.querySelectorAll("button")],
-    panels = root.querySelectorAll("article"),
+  const list = [...root.querySelectorAll(':scope > [role="tablist"] > [role="tab"]')],
+    panels = root.querySelectorAll(':scope > [role="tabpanel"]'),
     prefix = "tabs-" + Math.random().toString(36).slice(2);
   function select(i) {
     list.forEach((b, j) => {

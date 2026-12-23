@@ -29,7 +29,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core"),
     if (await $(".tb-example-tabs").count()) {
       await $(".tb-example-tabs [role=tab]").last().click();
       await $(".tb-code button:enabled").waitFor();
-      assert.equal(await $(".tb-code option").count(), 5);
+      await $(".tb-code .tb-source input").click();
+      assert.equal(await $(".tb-code .tb-source [role=option]").count(), 5);
+      await $(".tb-code .tb-source [role=option]").nth(1).click();
       await $(".tb-example-tabs [role=tab]").first().click();
       assert.equal(await $(".tb-signature input").inputValue(), "Morgan Hill");
       await $('canvas[data-page="1"]').waitFor();

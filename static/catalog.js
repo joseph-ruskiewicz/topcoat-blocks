@@ -3,7 +3,6 @@
   const find = root.querySelector("#find");
   const cards = root.querySelector("#cards");
   const more = root.querySelector("#more");
-  const next = root.querySelector("#next-page");
   const filters = [...root.querySelectorAll("[data-category]")];
   const groups = {
     foundations: "foundations",
@@ -36,7 +35,7 @@
   const entries = [];
   const uiNames = new Set(root.dataset.builtins.split(" ").filter(Boolean));
   function add(lib, module, builtin = false) {
-    const id = module === "foundation_select" ? "select" : module;
+    const id = lib === "foundations" ? module.replace(/^foundation_/, "") : module;
     const group = Object.keys(groups).find((key) =>
       groups[key].split(" ").includes(lib),
     );
@@ -477,7 +476,7 @@
             : `<button class="install" aria-label="Copy install command for ${label}" title="${command}">${copy}</button>`
         }
       </div>`;
-    el.querySelector(".sample").onclick = () => (location.hash = route(row));
+    el.querySelector(".sample").onclick = () => navigate(route(row));
     el.querySelector(".catalog-caption").append(star(row));
     if (command) {
       const button = el.querySelector(".install");
@@ -505,10 +504,28 @@
     status.textContent = text;
     timeout = setTimeout(() => (status.textContent = ""), 3000);
   }
+  const batchSize = 12;
   let category = "all",
-    limit = 12;
+    limit = batchSize;
+  // Batches load ahead of the viewport. Reveal each new card only on entry.
+  const revealCards = window.IntersectionObserver && new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.remove("pending-card");
+      revealCards.unobserve(target);
+    }
+  });
+  const moreCards = window.IntersectionObserver && new IntersectionObserver(
+    (entries) => {
+      if (!entries.some(e => e.isIntersecting && e.target === cards.lastElementChild)) return;
+      limit += batchSize;
+      render(true);
+      remember();
+    },
+    { rootMargin: "0px 0px 480px" },
+  );
   const normalize = (text) => text.toLowerCase().replace(/[_-]/g, " ").trim();
-  function render(append = false, restore = 12) {
+  function render(append = false, restore = batchSize) {
     const q = normalize(find.value);
     const terms = q.split(/\s+/);
     const matches = (row) => {
@@ -553,7 +570,7 @@
         : category === "favorites"
           ? `${rows.length} favorite${rows.length === 1 ? "" : "s"}`
           : `${blocks.length} component${blocks.length === 1 ? "" : "s"}`;
-    more.href = category === "templates" ? "#docs/templates" : "#docs/install";
+    more.href = category === "templates" ? "/docs/templates" : "/docs/install";
     more.innerHTML =
       (category === "templates" ? "Run a template" : "Build install command") +
       arrow;
@@ -561,15 +578,22 @@
       category === "favorites" && !q
         ? "Star a component or template to save it here."
         : "No matches in this category.";
+    moreCards?.disconnect();
     if (!append) {
-      limit = restore;
+      revealCards?.disconnect();
+      limit = moreCards ? restore : rows.length;
       cards.replaceChildren();
     }
     const start = cards.childElementCount;
-    rows.slice(start, limit).forEach((row) => cards.append(card(row)));
-    if (append) cards.children[start]?.querySelector("button").focus();
-    next.hidden = rows.length <= limit;
-    next.textContent = `Show more (${rows.length - limit} remaining)`;
+    for (const row of rows.slice(start, limit)) {
+      const item = card(row);
+      if (append) {
+        item.classList.add("pending-card");
+        revealCards.observe(item);
+      }
+      cards.append(item);
+    }
+    if (rows.length > limit) moreCards.observe(cards.lastElementChild);
     root.querySelector("#no-match").hidden = rows.length > 0;
   }
   if (!/Mac|iPhone|iPad/.test(navigator.platform))
@@ -594,6 +618,19 @@
   });
 
   const title = root.querySelector("h1");
+  const backToTop = root.querySelector("#back-to-top");
+  const updateBackToTop = () => {
+    backToTop.inert = window.scrollY < 400;
+  };
+  window.addEventListener("scroll", updateBackToTop, { passive: true });
+  updateBackToTop();
+  backToTop.onclick = () => {
+    title.focus({ preventScroll: true });
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
   const reader = root.querySelector("#reader");
   const results = root.querySelector(".results");
   const sidebar = root.querySelector("aside");
@@ -611,7 +648,7 @@
   );
   groupsByName.set("favorites", "Favorites");
   const route = (row) =>
-    row.image ? `#templates/${row.id}` : `#components/${row.lib}/${row.id}`;
+    row.image ? `/templates/${row.id}` : `/components/${row.lib}/${row.id}`;
   const modulePath = (row) => `/modules/${row.lib}/${row.id}`;
   const storage = {
     get(key) {
@@ -629,7 +666,9 @@
       }
     },
   };
-  const favorites = new Set(storage.get("favorites") || []);
+  const favorites = new Set(
+    (storage.get("favorites") || []).map(path => path.replace(/^#/, "/")),
+  );
   function star(row) {
     const btn = document.createElement("button");
     btn.className = "save-item";
@@ -667,17 +706,17 @@
   });
   const galleryLink = (key) =>
     key === "templates"
-      ? "#templates"
+      ? "/templates"
       : key === "all"
-        ? "#components"
-        : "#category/" + key;
+        ? "/components"
+        : "/category/" + key;
 
   function openGallery(key) {
     find.value = "";
     sidebar.classList.remove("expanded");
     browse.setAttribute("aria-expanded", "false");
-    const hash = galleryLink(key);
-    if (expanded === key && location.hash === hash && key !== "all") {
+    const path = galleryLink(key);
+    if (expanded === key && location.pathname === path && key !== "all") {
       const list = sidebar.querySelector(".subitems");
       if (list) {
         list.hidden = !list.hidden;
@@ -687,19 +726,14 @@
         return;
       }
     }
-    if (location.hash === hash) {
+    if (location.pathname === path) {
       history.replaceState(null, "");
       showPage();
-    } else location.hash = hash;
+    } else navigate(path);
   }
   for (const btn of filters)
     btn.onclick = () => openGallery(btn.dataset.category);
   fav.onclick = () => openGallery("favorites");
-  next.onclick = () => {
-    limit += 12;
-    render(true);
-    remember();
-  };
   root.querySelector("#no-match button").onclick = () => {
     openGallery("all");
     find.focus();
@@ -709,7 +743,7 @@
   }
   find.oninput = () => {
     if (results.hidden || category !== "all") {
-      history.pushState({ search: find.value }, "", "#components");
+      history.pushState({ search: find.value }, "", "/components");
       showPage();
     } else {
       render();
@@ -745,7 +779,7 @@
     expanded = selected;
     sidebar.scrollTop = old;
     for (const link of sidebar.querySelectorAll(".subitems a")) {
-      if (active && link.hash === route(active)) {
+      if (active && link.pathname === route(active)) {
         link.setAttribute("aria-current", "page");
         if (innerWidth > 840) {
           const box = link.getBoundingClientRect(),
@@ -766,7 +800,7 @@
   const docMenu = document.createElement("div");
   docMenu.className = "doc-menu";
   docMenu.innerHTML = Object.entries(docLinks)
-    .map(([key, text]) => `<a href="#docs/${key}">${text}</a>`)
+    .map(([key, text]) => `<a href="/docs/${key}">${text}</a>`)
     .join("");
   sidebar.append(docMenu);
   const copyable = TopcoatCode.create;
@@ -774,7 +808,7 @@
     const doc = frame.contentDocument;
     if (!doc || !doc.body) return;
     const dark = document.documentElement.classList.contains("dark");
-    if (frame.dataset.native) {
+    if (frame.dataset.native || frame.dataset.shell === "studio") {
       const family = getComputedStyle(document.body).fontFamily;
       doc.documentElement.style.setProperty("--font-sans", family);
       doc.body.style.fontFamily = family;
@@ -797,9 +831,17 @@
           .explorer-dark #studio :is(p,output){color:#ccc}
           main:has(#features)>:is(h1,p){display:none}
           main:has(#features) .builder{margin-top:0}
-          #studio #panes{height:auto}
+          body.themes{padding:0!important;background:transparent;display:flow-root}
+          body.themes #palette{padding:0;border:0;background:transparent;margin-top:0}
+          body.themes #preview{border:0;border-radius:0;background:transparent}
           @media(min-width:760px){#studio #panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.themes #studio #panes{grid-template-columns:1fr}}`;
         doc.head.append(css);
+        if (frame.dataset.shell === "studio") {
+          const observer = new doc.defaultView.ResizeObserver(([entry]) => {
+            frame.style.height = Math.ceil(entry.contentRect.height) + "px";
+          });
+          observer.observe(doc.body);
+        }
       }
     }
   }
@@ -820,7 +862,7 @@
     for (const a of docMenu.children)
       a.setAttribute(
         "aria-current",
-        a.hash === "#docs/" + topic ? "page" : "false",
+        a.pathname === "/docs/" + topic ? "page" : "false",
       );
     const panel = document.createElement("div");
     panel.className = "prose";
@@ -829,7 +871,7 @@
       panel.innerHTML =
         "<p>Install the CLI once, then choose the blocks to add to your project.</p>";
       panel.append(copyable(cargo));
-      panel.insertAdjacentHTML("beforeend", '<p>Starting in 0.1.10, <code>topcoat-blocks upgrade</code> updates the CLI and the <a href="#docs/skill">shared agent skill</a>.</p>');
+      panel.insertAdjacentHTML("beforeend", '<p>Starting in 0.1.10, <code>topcoat-blocks upgrade</code> updates the CLI and the <a href="/docs/skill">shared agent skill</a>.</p>');
       embed(panel, "/topcoat-blocks", "Install builder", "guide");
     } else if (topic === "themes") {
       panel.innerHTML =
@@ -854,7 +896,7 @@
       );
     } else if (topic === "templates") {
       panel.innerHTML =
-        '<p>Open a <a href="#templates">template</a> to try the app and download its ZIP. Extract the project, then run these commands in its root directory.</p>';
+        '<p>Open a <a href="/templates">template</a> to try the app and download its ZIP. Extract the project, then run these commands in its root directory.</p>';
       panel.append(
         copyable(
           "cd site\ntopcoat asset bundle\nHOST=127.0.0.1 PORT=4000 cargo run --locked",
@@ -862,7 +904,7 @@
       );
     } else {
       panel.innerHTML =
-        '<p>Browse the <a href="#components">component gallery</a> to preview a block, see its Rust API and copy its install command.</p><h2>Start a Topcoat app</h2>';
+        '<p>Browse the <a href="/components">component gallery</a> to preview a block, see its Rust API and copy its install command.</p><h2>Start a Topcoat app</h2>';
       panel.append(
         copyable(
           "topcoat new demo --minimal --ui --interaction topcoat --tailwind --icons iconify\ncd demo",
@@ -877,16 +919,175 @@
       );
       panel.insertAdjacentHTML(
         "beforeend",
-        '<p>See <a href="#components/select/select/usage">Select usage</a> for the component example. Use <code>topcoat-blocks add input</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href="#docs/skill">Set up an agent skill</a> · <a href="#docs/themes">Customize a theme</a> · <a href="#docs/templates">Run a template</a></p>',
+        '<p>See <a href="/components/select/select/usage">Select usage</a> for the component example. Use <code>topcoat-blocks add input</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href="/docs/skill">Set up an agent skill</a> · <a href="/docs/themes">Customize a theme</a> · <a href="/docs/templates">Run a template</a></p>',
       );
     }
   }
 
-  async function read(path, json = true) {
-    const response = await fetch(path);
+  async function read(path) {
+    // A local rebuild can briefly disconnect an already-open catalog.
+    // Retry network failures only. Missing files and invalid JSON fail immediately.
+    const delays = [250, 750, 1500, 3000, 5000, 5000];
+    let response;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        response = await fetch(path);
+        break;
+      } catch (error) {
+        if (!(error instanceof TypeError) || attempt >= delays.length) throw error;
+        await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+      }
+    }
     if (!response.ok) throw new Error(`Could not load ${path}`);
-    return json ? response.json() : response.text();
+    return response.json();
   }
+  // Summarize only known fields. Event payloads can contain form values,
+  // document contents, or entire exported images.
+  const previewEvents = {
+    agent: { agentchange: d => d.state },
+    breadcrumbs: { trailchange: i => "Level " + (i + 1) },
+    canvas: { canvasexport: () => "Drawing exported" },
+    checkout: { checkoutpreview: () => "Order previewed" },
+    color: { colorchange: d => d.hex },
+    command: { commandselect: d => d.label },
+    comments: { commentchange: op => op.kind },
+    databuilder: { datasetready: rows => rows.length + " rows" },
+    datepicker: { datechange: d => d.valid ? [d.start, d.end].filter(Boolean).join(" – ") || "Cleared" : "Invalid date" },
+    drawer: { drawerchange: result => result },
+    files: { fileopen: () => "Opened", filemove: () => "Moved", filereset: () => "Reset" },
+    filters: { filterschange: d => d.count + " matches" },
+    forms: { formvalidated: () => "Validated" },
+    heatmap: { heatselect: d => "Value " + d.value },
+    image: { imageexport: () => "Image exported" },
+    inbox: { inboxchange: d => d.archived ? "Archived" : d.unread ? "Unread" : "Read" },
+    kanban: { boardchange: () => "Board updated" },
+    map: { mapselect: d => d.label },
+    mentions: { mention: () => "Mention added" },
+    modal: { modalchange: result => result },
+    notify: { noticechange: d => d.action },
+    onboarding: { onboardingchange: d => d.done + " completed" },
+    pdf: { pdfopenend: d => d.pages + " pages", pdfsaved: () => "Saved" },
+    pricing: { planchange: d => "Plan " + (d.i + 1) + (d.annual ? " · Annual" : " · Monthly") },
+    query: { queryresult: rows => rows.length + " rows" },
+    reactions: { reactionchange: d => d.active ? "Added" : "Removed" },
+    select: {
+      selectionchange: items => items.join(", ") || "Cleared",
+      dropdownaction: action => action,
+    },
+    settings: { settingssave: () => "Saved" },
+    sidebar: { sectionchange: i => "Section " + (i + 1) },
+    signature: { signatureexport: () => "Signature exported" },
+    slides: { slidechange: i => "Slide " + (i + 1) },
+    tabs: { tabchange: i => "Tab " + (i + 1) },
+    tour: { tourchange: d => d.state === "step" ? "Step " + (d.index + 1) : d.state },
+    upload: { uploadchange: d => d.files.length ? d.files.map(f => f.state).join(", ") : "Cleared" },
+    tree: {
+      treeselect: d => d.ids.length + " selected",
+      treeopen: () => "Opened",
+      treechange: () => "Tree updated",
+    },
+  };
+
+  function watchControl(doc, id, log) {
+    const sample = doc.querySelector(".fb-preview");
+    if (!sample) return;
+    const listen = (type, selector, describe) => {
+      sample.addEventListener(type, event => {
+        const target = event.target.closest(selector);
+        if (target) log(type, describe(target, event));
+      }, true);
+    };
+    switch (id) {
+      case "alert":
+        sample.addEventListener("click", e => {
+          const trigger = e.target.closest('[aria-controls="save-alert"]');
+          if (trigger) log("alert", trigger.ariaExpanded === "true" ? "Shown" : "Hidden");
+        });
+        break;
+      case "toast": {
+        const toast = sample.querySelector("[role=status] > div");
+        new MutationObserver(() => log("toast", toast.hidden ? "Dismissed" : "Shown"))
+          .observe(toast, { attributes: true, attributeFilter: ["hidden"] });
+        break;
+      }
+      case "dialog": case "alert_dialog": case "sheet":
+        listen("toggle", "dialog", (_, e) => e.newState === "open" ? "Opened" : "Dismissed");
+        break;
+      case "popover": case "floating": case "dropdown_menu":
+        listen("toggle", "[popover]", (_, e) => e.newState === "open" ? "Opened" : "Closed");
+        if (id === "dropdown_menu") listen("click", "[popover] button", b => b.textContent);
+        break;
+      case "accordion": case "collapsible":
+        listen("toggle", "details", el => el.open ? "Expanded" : "Collapsed");
+        break;
+      case "menubar": case "context_menu":
+        listen("menuaction", "[role=menubar], .tf-context_menu", (_, e) => e.detail.action);
+        break;
+      case "button": case "button_group": case "tabs": case "pagination":
+        listen("click", "button, a", el => el.textContent);
+        break;
+      case "carousel": {
+        const position = sample.querySelector("[data-controls] span");
+        new MutationObserver(() => log("carousel", position.textContent))
+          .observe(position, { childList: true });
+        break;
+      }
+      case "label": case "checkbox": case "switch": case "toggle":
+        listen("change", "input", el => el.checked ? "On" : "Off");
+        break;
+      case "radio_group": case "select": case "slider":
+        listen("change", "input, select", el => el.value);
+        break;
+      default: return;
+    }
+    return true;
+  }
+
+  function previewLog(frame, row) {
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    const box = document.createElement("section");
+    box.className = "preview-events";
+    box.innerHTML = '<strong>Event log</strong><ol aria-live="polite" aria-relevant="additions"></ol><p>Waiting for an action…</p>';
+    const list = box.querySelector("ol");
+    let count = 0;
+    function log(type, result) {
+      const entry = document.createElement("li");
+      entry.textContent = `#${++count}  ${type} → ${result}`;
+      list.prepend(entry);
+      if (list.children.length > 3) list.lastElementChild.remove();
+    }
+    if (row.lib === "foundations") {
+      if (!watchControl(doc, row.id, log)) return;
+    } else if (row.lib === "auth" || (row.lib === "prompt" &&
+        ["feedback_bar", "tool_approval", "copy_button", "suggestion"].includes(row.id))) {
+      // A click in a mock preview doesn't imply a successful operation.
+      doc.addEventListener("click", e => {
+        const button = e.target.closest("button");
+        if (!button) return;
+        const label = button.getAttribute("aria-label") || button.textContent.trim();
+        if (label) log("click", label);
+      }, true);
+      const picker = frame.parentElement.querySelector('select[aria-label="Example"]');
+      picker?.addEventListener("change", () => {
+        count = 0;
+        list.replaceChildren();
+      });
+    } else {
+      const events = previewEvents[row.lib];
+      if (!events) return;
+      for (const [type, describe] of Object.entries(events)) {
+        doc.addEventListener(type, e => {
+          if (e instanceof doc.defaultView.CustomEvent) log(type, describe(e.detail));
+        }, true);
+      }
+      if (row.lib === "select") doc.addEventListener("change", e => {
+        if (e.target.matches("select")) log("change", e.target.selectedOptions[0].textContent);
+      });
+    }
+    frame.after(box);
+  }
+
   function preview(row, ref, panel) {
     const foundation = row.lib === "foundations";
     const native = ref.examples?.length;
@@ -926,6 +1127,11 @@
         syncFrame(frame);
         const section = doc.getElementById(picker.value);
         if (!section) return;
+        if (foundation) {
+          for (const example of doc.querySelectorAll("[data-example]"))
+            example.hidden = example !== section;
+          return;
+        }
         // Leave runtime bindings intact. Limit the native docs view to this example.
         doc.querySelector("#current-example")?.remove();
         const style = doc.createElement("style");
@@ -942,6 +1148,10 @@
       picker.onchange = focusExample;
       frame.onload = focusExample;
     }
+    frame.addEventListener("load", () => {
+      panel.querySelector(".preview-events")?.remove();
+      previewLog(frame, row);
+    });
     if (row.command) {
       const label = document.createElement("h2");
       label.textContent = "Installation";
@@ -951,10 +1161,15 @@
   const supportsBackdrop = row =>
     row.customized && ["dialog", "alert_dialog", "sheet"].includes(row.id);
 
-  async function usage(row, ref, panel) {
+  function usage(row, ref, panel) {
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
     panel.append(heading);
+    if (row.lib === "foundations" && row.id === "input_otp") {
+      panel.insertAdjacentHTML("beforeend",
+        "<p>Choose one example below. Each uses a single field, so pasting <code>123-456</code> into a grouped numeric input submits <code>123456</code>. Separators are visual only.</p>");
+      panel.append(copyable("use crate::components::input_otp::{input_otp, OtpPattern};\nuse topcoat::view::{attributes, view};", "rust"));
+    }
     if (row.lib === "foundations" && row.id === "slider")
       panel.insertAdjacentHTML("beforeend",
         "<p>Default slider has no scale. Step slider moves in increments of 20, with a label at each step. Labeled slider moves by 1 and shows a label every 25 units.</p>");
@@ -971,10 +1186,36 @@
       panel.append(copyable(ref.usageCss, "css"));
       panel.insertAdjacentHTML("beforeend", "<h2>All four sizes</h2>");
     }
+    if (row.lib === "prompt" && row.id === "copy_button") {
+      panel.insertAdjacentHTML("beforeend",
+        "<p>Pass the value to <code>text</code> and name the action with <code>label</code>. After a successful copy, the icon shows a checkmark for two seconds. Clipboard access requires HTTPS or localhost.</p>");
+      panel.append(copyable('copy_button(text: "https://example.com/invite", label: "Copy invite link")', "rust"));
+      panel.insertAdjacentHTML("beforeend",
+        "<h2>Copy from an editable input</h2><p>Enable <code>copy_button</code> on Input to copy the current field value, including edits. This option only requires Input.</p>");
+      panel.append(copyable("topcoat-blocks add input"));
+      panel.append(copyable('input(\n    copy_button: true,\n    attrs: attributes! { aria-label="Share link" value="https://example.com/share" }\n)', "rust"));
+      panel.insertAdjacentHTML("beforeend",
+        "<h2>Copy a read-only link</h2><p>The preview uses a separate Copy Button and Input with the same link. When the app generates a new link, render both again with the updated value.</p>");
+      panel.append(copyable("topcoat-blocks add input copy_button"));
+      panel.append(copyable(ref.usage, "rust"));
+      return;
+    }
     if (ref.usage) panel.append(copyable(ref.usage, "rust"));
     if (row.lib === "foundations" && row.id === "field" && ref.assets?.javascript) {
       panel.insertAdjacentHTML("beforeend", "<h2>Website validation</h2>");
       panel.append(copyable(ref.assets.javascript, "js"));
+    }
+    if (row.lib === "foundations" && !row.builtin && !row.customized) {
+      panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
+      if (row.id === "carousel") {
+        panel.insertAdjacentHTML("beforeend", "<p>Each direct child is one slide. This example uses Badge and Progress from Topcoat UI.</p>");
+        panel.append(copyable(row.command + "\ntopcoat ui add badge progress", "sh"));
+        panel.append(copyable("use crate::components::{badge::badge, carousel::carousel, progress::progress};\nuse topcoat::view::{attributes, view};", "rust"));
+      } else {
+        panel.append(copyable(row.command, "sh"));
+      }
+      panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::CSS</code> as a stylesheet and <code>crate::components::topcoat_foundations::JS</code> as a deferred script once per page.</p>");
+      return;
     }
     if (row.builtin || row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
@@ -983,10 +1224,10 @@
         panel.append(copyable(row.command + "\ntopcoat-blocks add input", "sh"));
         return;
       }
-      if (row.id === "select")
-        panel.append(copyable("use crate::components::foundation_select::select;", "rust"));
+      if (row.command.endsWith(" foundation_" + row.id))
+        panel.append(copyable("use crate::components::foundation_" + row.id + "::*;", "rust"));
       if (row.id === "input")
-        panel.insertAdjacentHTML("beforeend", "<p>The optional eye button uses an inline click handler.</p>");
+        panel.insertAdjacentHTML("beforeend", "<p>Set <code>copy_button: true</code> to copy the current field value. Both the copy and password buttons use inline click handlers.</p>");
       if (supportsBackdrop(row)) {
         panel.insertAdjacentHTML(
           "beforeend",
@@ -1002,10 +1243,24 @@
       panel.append(copyable(row.command));
       return;
     }
-    const text = await read(
-      `/skills/topcoat-blocks/references/${row.lib}.md`,
-      false,
-    );
+    if (ref.usage) {
+      panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
+      panel.append(copyable([row.command, ...(ref.exampleBlocks || [])].join(" ")));
+      if (row.lib === "select") {
+        const notes = {
+          select: "The browser submits the selected value under the field name. Listen for the native change event.",
+          dropdown: "Listen for dropdownaction on the menu or its parent. The action ID is in event.detail. Use the arrow keys to navigate and Escape to close.",
+          search_select: "Pass true to Choices::new for multiple selections. Listen for selectionchange to get the selected labels. For remote results, handle selectsearch and dispatch selectoptions with the new options.",
+        };
+        const note = document.createElement("p");
+        note.textContent = notes[row.id];
+        panel.append(note);
+        panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_select::CSS</code> once per page." +
+          (row.id === "select" ? "" : " Load <code>crate::components::topcoat_select::JS</code> as a deferred script.") + "</p>");
+      }
+      return;
+    }
+    const text = ref.usageGuide;
     for (const [i, part] of text
       .replace(/^---[\s\S]*?---\s*/, "")
       .split("```")
@@ -1077,13 +1332,13 @@
       reader.querySelector(".byline").append(star(row));
       if (row.image)
         reader.querySelector(".description").innerHTML =
-          `<a download href="/${row.id}.zip">Download ZIP</a> · <a href="#docs/templates">Run locally</a>`;
+          `<a download href="/${row.id}.zip">Download ZIP</a> · <a href="/docs/templates">Run locally</a>`;
     }
     const tabsBar = reader.querySelector(".view-tabs");
     for (const a of tabsBar.children)
       a.setAttribute(
         "aria-current",
-        a.hash === path + "/" + tab ? "page" : "false",
+        a.pathname === path + "/" + tab ? "page" : "false",
       );
     for (const child of reader.querySelector(".panels").children)
       child.hidden = child.dataset.view !== tab;
@@ -1094,7 +1349,14 @@
     panel.textContent = "Loading…";
     reader.querySelector(".panels").append(panel);
     try {
-      const ref = row.image ? {} : await (reference ??= read(modulePath(row) + ".json"));
+      if (!row.image && !reference) {
+        const request = read(modulePath(row) + ".json");
+        reference = request;
+        request.catch(() => {
+          if (reference === request) reference = null;
+        });
+      }
+      const ref = row.image ? {} : await reference;
       if (!panel.isConnected) return;
       if (!row.image) {
         const summary = reader.querySelector(".description");
@@ -1102,17 +1364,20 @@
       }
       panel.replaceChildren();
       if (tab === "preview") preview(row, ref, panel);
-      if (tab === "usage") await usage(row, ref, panel);
+      if (tab === "usage") usage(row, ref, panel);
       if (tab === "api") {
         panel.innerHTML =
           "<h2>Public Rust functions</h2><p>Arguments marked <code>#[default]</code> are optional.</p>";
+        if (row.lib === "foundations" && row.id === "input_otp")
+          panel.insertAdjacentHTML("beforeend",
+            "<p><code>digits</code> sets the length from 1 to 12 characters and defaults to 6. Set <code>group_size</code> to 0 for no grouping or 3 for groups of three. The default separator is an en dash (–).</p><p><code>OtpPattern::Digits</code> accepts 0–9 and uses a numeric keyboard. <code>OtpPattern::Letters</code> accepts A–Z and a–z. <code>OtpPattern::Alphanumeric</code> accepts both letters and digits. Letter case is preserved.</p>");
         if (row.lib === "foundations" && row.id === "slider")
           panel.insertAdjacentHTML("beforeend",
             "<p><code>show_labels</code> defaults to <code>false</code>. Set it to <code>true</code> to show a scale starting at <code>min</code>.</p>" +
             "<p><code>label_step</code> sets the distance between labels. If omitted or zero, it uses <code>step</code>. Only <code>step</code> controls how far the thumb moves. The scale skips intermediate labels when they would overlap.</p>");
         if (row.lib === "foundations" && row.id === "input")
           panel.insertAdjacentHTML("beforeend",
-            "<p><code>password_toggle</code> defaults to <code>false</code>. Enable it to set the input type to password and add an eye button. It overrides any type in <code>attrs</code>. Use <code>type=&quot;password&quot;</code> alone for a masked input without a button. The eye button uses an inline click handler.</p>");
+            "<p><code>copy_button</code> defaults to <code>false</code>. Enable it to copy the current value of an editable or read-only input. Clipboard access requires HTTPS or localhost.</p><p><code>password_toggle</code> defaults to <code>false</code>. Enable it to set the input type to password and add an eye button. It overrides any type in <code>attrs</code>. Use <code>type=&quot;password&quot;</code> alone for a masked input without a button. The eye button uses an inline click handler.</p>");
         if (supportsBackdrop(row))
           panel.insertAdjacentHTML(
             "beforeend",
@@ -1142,8 +1407,18 @@
       console.error(error);
     }
   }
+  function navigate(path) {
+    history.pushState(null, "", path);
+    showPage();
+  }
   function showPage() {
-    const [page, lib, id, tab] = location.hash.slice(1).split("/");
+    // Preserve shared links from the original hash router and ordinary in-page anchors.
+    const fragment = location.hash.slice(1);
+    if (/^(home|components|category|templates|docs)(\/|$)/.test(fragment)) {
+      const path = fragment === "home" ? "/" : fragment === "docs" ? "/docs/start" : "/" + fragment;
+      history.replaceState(history.state, "", path);
+    }
+    const [page, lib, id, tab] = location.pathname.slice(1).split("/");
     setup.forEach((panel) => (panel.open = false));
     const row =
       page === "templates"
@@ -1152,7 +1427,7 @@
           ? entries.find((x) => x.lib === lib && x.id === id)
           : null;
     const guide = page === "docs";
-    const target = document.getElementById(page);
+    const target = document.getElementById(location.hash.slice(1));
     const legacy = target?.closest("#examples,#grid,#prompt");
     root.parentElement.classList.toggle("legacy", !!legacy);
     if (legacy) requestAnimationFrame(() => target.scrollIntoView());
@@ -1180,7 +1455,11 @@
           ? "templates"
           : "all");
     outline(category, row);
-    if (inReader) cards.replaceChildren();
+    if (inReader) {
+      moreCards?.disconnect();
+      revealCards?.disconnect();
+      cards.replaceChildren();
+    }
     if (!row) {
       reader.replaceChildren();
       currentRow = null;
@@ -1193,7 +1472,7 @@
           ? "UI components for Topcoat"
           : groupsByName.get(category);
       find.value = history.state?.search || "";
-      render(false, history.state?.limit || 12);
+      render(false, history.state?.limit || batchSize);
     }
     document.title = title.textContent + " · Topcoat Blocks";
     if (
@@ -1216,11 +1495,21 @@
   document
     .querySelector('[data-page="components"]')
     .addEventListener("click", (e) => {
-      if (location.hash === "#components" && !e.metaKey && !e.ctrlKey) {
+      if (location.pathname === "/components" && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         openGallery("all");
       }
     });
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href]");
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute("download") ||
+        link.origin !== location.origin || link.search || link.hash) return;
+    if (!/^\/(?:$|(?:components|templates|category)(?:\/|$)|docs\/.)/.test(link.pathname)) return;
+    event.preventDefault();
+    navigate(link.pathname);
+  });
+  window.addEventListener("popstate", showPage);
   window.addEventListener("hashchange", showPage);
   showPage();
 })();

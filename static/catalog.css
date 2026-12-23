@@ -211,6 +211,14 @@ footer {
 #cards article {
   min-width: 0;
 }
+@media (prefers-reduced-motion: no-preference) {
+  #cards > article {
+    transition: opacity 180ms ease;
+  }
+  #cards > article.pending-card:not(:focus-within) {
+    opacity: 0;
+  }
+}
 #cards .sample {
   display: grid;
   width: 100%;
@@ -270,21 +278,42 @@ footer {
   background: none;
   color: var(--hot);
 }
-#catalog #next-page {
-  margin: 36px auto 0;
-  display: flex;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 550;
-  border: 1px solid var(--line);
-  padding: 10px 16px;
-  border-radius: 9px;
-}
 #catalog [hidden] {
   display: none !important;
 }
-#catalog #next-page:hover {
-  background: var(--soft);
+#back-to-top {
+  position: fixed;
+  z-index: 3;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: calc(20px + env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: 0 2px 10px #0002;
+}
+#back-to-top[inert] {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #back-to-top {
+    transition: opacity 180ms ease, visibility 180ms;
+  }
+}
+#catalog #back-to-top svg {
+  width: 21px;
+  height: 21px;
+}
+#back-to-top:hover {
+  background: var(--hot);
+}
+@media (max-width: 600px) {
+  #catalog:has(#back-to-top:not([inert])) .catalog-status {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
 }
 #no-match {
   padding: 68px 0;

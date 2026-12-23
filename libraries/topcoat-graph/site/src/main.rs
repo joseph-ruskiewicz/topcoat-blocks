@@ -1,4 +1,4 @@
-//! The topcoat-graph docs site, built with Topcoat and the topcoat-graph components.
+// The topcoat-graph docs site, built with Topcoat and the topcoat-graph components.
 
 // The site includes all chart components and the Topcoat UI controls they use.
 #[allow(dead_code)]

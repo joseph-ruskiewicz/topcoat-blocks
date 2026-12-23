@@ -35,6 +35,8 @@ pub mod floating;
 pub mod hover_card;
 #[path = "../../components/image.rs"]
 pub mod image;
+#[path = "../../../topcoat-foundations/site/src/components/input.rs"]
+pub mod input;
 #[path = "../../../topcoat-graph/components/line_chart.rs"]
 pub mod line_chart;
 #[path = "../../components/loader.rs"]

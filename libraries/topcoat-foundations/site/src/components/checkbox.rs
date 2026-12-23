@@ -8,7 +8,7 @@ use topcoat::{
 /// Classes for the native checkbox input and its checked state.
 const CHECKBOX: StaticClass = class!(
     "peer size-4 shrink-0 appearance-none rounded-[4px] border border-border",
-    "bg-background transition-colors outline-hidden",
+    "bg-background motion-safe:transition-colors outline-hidden",
     "checked:border-primary checked:bg-primary",
     "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15",
     "checked:focus-visible:inset-ring-1 checked:focus-visible:inset-ring-primary-foreground",

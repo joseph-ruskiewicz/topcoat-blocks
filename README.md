@@ -1,6 +1,6 @@
 # Topcoat Blocks
 
-Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **127 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
+Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **141 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
 
 ## Quick start
 
@@ -36,7 +36,7 @@ To start a local project with the CLI, run `topcoat-blocks template data-lab my-
 
 ## Foundations
 
-[Browse Foundations](https://topcoat-blocks.dev/foundations) for 11 customized controls, [15 extensions](libraries/topcoat-foundations) and 23 unmodified Topcoat UI components. CLI 0.1.8 adds direct installation of the customized controls. Use `topcoat-blocks add input dialog` for the password toggle and backdrop dismissal. Use `topcoat ui add label` for an unmodified control.
+[Browse Foundations](https://topcoat-blocks.dev/foundations) for 25 customized controls, [15 extensions](libraries/topcoat-foundations) and 9 unmodified Topcoat UI components. Use `topcoat-blocks add input dialog` for the password toggle and backdrop dismissal. Use `topcoat ui add label` for an unmodified control.
 
 ## Library demos
 
@@ -163,7 +163,7 @@ Select a screenshot to try the live demo on [topcoat-blocks.dev](https://topcoat
 
 The [CLI guide](crates/topcoat-blocks) covers project setup, editable components, offline templates and the agent skill. To build from this checkout, run `cargo install --path crates/topcoat-blocks --locked`.
 
-Before releasing a CLI update, run `python3 scripts/sync-registry.py`, `python3 package-templates.py`, `python3 package-skills.py` and `python3 scripts/bundle-cli.py` in order. Test with `cargo test --manifest-path crates/topcoat-blocks/Cargo.toml --locked`. Run `sh tests/standalone.sh` to compile a clean Topcoat project with customized controls, all 127 components, and finally only the original Topcoat UI files.
+Before releasing a CLI update, run `python3 scripts/sync-registry.py`, `python3 package-templates.py`, `python3 package-skills.py` and `python3 scripts/bundle-cli.py` in order. Test with `cargo test --manifest-path crates/topcoat-blocks/Cargo.toml --locked`. Run `sh tests/standalone.sh` to compile a clean Topcoat project with customized controls, all 141 components, and finally only the original Topcoat UI files.
 
 Starting with CLI 0.1.10, run `topcoat-blocks upgrade` to upgrade the CLI and refresh your shared skill together. After a direct Cargo upgrade the next CLI command checks the shared skill offline. Project skills and local edits are preserved. See [automatic skill updates](crates/topcoat-blocks/README.md#automatic-shared-skill-updates).
 
@@ -205,7 +205,17 @@ All component libraries and sites live under `libraries/`.
 
 The Daily metrics example renders both months of chart data with Grid. The static site handles search, month filtering, sorting, column visibility, paging and CSV export in `static/demo.js`. Exports include all matching days and only visible columns.
 
-Run `topcoat asset bundle && cargo run` to serve the app locally. For static hosting run `sh export.sh`. It starts a short-lived server on 127.0.0.1:39280 and writes the homepage and assets to dist/.
+## Run the whole site locally
+
+Run this command from the repository root. With rustup, the project selects Rust 1.99.1 so Topcoat 0.12.1 can share the Tailwind download across demos. Cargo 1.100 changed the build directory layout and causes this version of Topcoat to download a copy per package.
+
+```sh
+cargo run
+```
+
+Open [Components](http://127.0.0.1:4000/components) or [Templates](http://127.0.0.1:4000/templates). The same process serves the website, all 12 templates, the live component demos and Team Workspace sync. Stop it with Ctrl+C. Set `PORT` to choose a different port.
+
+The first run needs Python 3 and the Topcoat CLI. It bundles assets and generates missing static previews in `dist/`. Later runs reuse the export. After editing a static demo, run `sh export-demos.sh layout` with its library name and `python3 scripts/build-docs.py` to refresh it. Run `sh scripts/prepare-local.sh` to rebuild every static preview.
 
 Try “Show signups as bars”, “API errors as a line” or “Downloads as an area chart”.
 
@@ -215,17 +225,7 @@ The inline gallery in src/examples.rs includes a weather chat, answer picker, se
 
 The [component sources](libraries) include all 66 libraries and their sites. Run a single site from `libraries/topcoat-grid/site` with `topcoat asset bundle && cargo run --locked`. The 54 static examples and 11 server-backed apps keep their existing public routes.
 
-For a local static preview, run these commands from the repository root after syncing the registry. The server-backed example apps need their own backends. The docs, static demos and playground work with the preview server alone.
-
-```sh
-sh export.sh
-sh export-demos.sh
-python3 package-skills.py
-python3 scripts/build-docs.py
-python3 scripts/preview-docs.py
-```
-
-Visit [Docs](http://127.0.0.1:39765/docs), [Playground](http://127.0.0.1:39765/playground) or [Themes](http://127.0.0.1:39765/themes). Select a library with a URL such as `/playground?library=tabs`. The playground renders the exported HTML, CSS and JavaScript in a sandbox. Open the Rust source link to see how Topcoat generated the example. Compile Rust in a local project. The PDF worker and server-backed examples run in their own demos.
+Visit [Docs](http://127.0.0.1:4000/docs), [Playground](http://127.0.0.1:4000/playground) or [Themes](http://127.0.0.1:4000/themes). Select a library with a URL such as `/playground?library=tabs`. The playground renders the exported HTML, CSS and JavaScript in a sandbox. Open the Rust source link to see how Topcoat generated the example. Compile Rust in a local project. The PDF worker and server-backed examples run in their own demos.
 
 The theme builder shares the current palette across examples in the same tab. Export CSS or JSON. Load CSS after the library stylesheet and add the `topcoat-theme` class to a container around the main element. Use the exported variables for custom drawing and charts.
 

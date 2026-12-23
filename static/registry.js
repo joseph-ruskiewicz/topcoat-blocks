@@ -94,7 +94,21 @@ const registry = {
     "sheet",
     "switch",
     "textarea",
-    "toggle"
+    "toggle",
+    "accordion",
+    "breadcrumb",
+    "dropdown_menu",
+    "floating",
+    "hover_card",
+    "navigation_menu",
+    "foundation_popover",
+    "progress",
+    "foundation_sidebar",
+    "skeleton",
+    "spinner",
+    "table",
+    "foundation_tabs",
+    "tooltip"
   ],
   "gantt": [
     "gantt_chart"

@@ -7,15 +7,18 @@ use topcoat::{
 
 /// Classes for a viewport overlay with no edge padding. Set `display` only for the open
 /// state so the native closed state remains hidden.
+// Clipping prevents autofocus from scrolling the panel past its entrance animation.
 const OVERLAY: StaticClass = class!(
-    "fixed inset-0 z-50 size-full max-h-none max-w-none overflow-hidden",
+    "fixed inset-0 z-50 size-full max-h-none max-w-none overflow-clip",
     "bg-black/50 text-foreground open:flex",
 );
 
 // Native light dismissal needs the dialog box to stop at the panel edge.
 const PANEL: StaticClass = class!(
-    "fixed inset-0 z-50 m-0 max-h-full max-w-none overflow-hidden bg-transparent p-0",
+    "fixed inset-0 z-50 m-0 max-h-full max-w-none overflow-clip bg-transparent p-0",
     "text-foreground open:flex backdrop:bg-black/50",
+    "backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0",
+    "motion-safe:backdrop:[transition:opacity_200ms_ease-out,display_200ms_allow-discrete,overlay_200ms_allow-discrete]",
     "has-[>[data-sheet-side=left]]:mr-auto has-[>[data-sheet-side=right]]:ml-auto",
     "has-[>[data-sheet-side=top]]:mb-auto has-[>[data-sheet-side=bottom]]:mt-auto",
     "has-[>[data-sheet-side=left]]:h-full has-[>[data-sheet-side=right]]:h-full",
@@ -27,7 +30,7 @@ const PANEL: StaticClass = class!(
 /// through the exit transition, and `@starting-style` supplies the entry opacity.
 const FADE: StaticClass = class!(
     "opacity-0 open:opacity-100 starting:open:opacity-0",
-    "[transition:opacity_200ms_ease-out,display_200ms_allow-discrete]",
+    "motion-safe:[transition:opacity_200ms_ease-out,display_200ms_allow-discrete,overlay_200ms_allow-discrete]",
 );
 
 /// A panel that slides in from an edge of the page.
@@ -138,7 +141,7 @@ impl SheetSide {
 /// Classes for a sheet panel with vertically stacked content and internal scrolling.
 const CONTENT: StaticClass = class!(
     "flex flex-col gap-4 overflow-y-auto border-border bg-card p-6",
-    "text-card-foreground shadow-sm [transition:translate_200ms_ease-out]",
+    "text-card-foreground shadow-sm motion-safe:[transition:translate_200ms_ease-out]",
 );
 
 /// The content panel inside a sheet.

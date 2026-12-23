@@ -8,7 +8,7 @@ use topcoat::{
 /// support keep the minimum height and scroll.
 const TEXTAREA: StaticClass = class!(
     "field-sizing-content min-h-16 w-full rounded-lg border border-border",
-    "bg-transparent px-3 py-2 text-sm transition-colors outline-hidden",
+    "bg-transparent px-3 py-2 text-sm motion-safe:transition-colors outline-hidden",
     "placeholder:text-muted-foreground",
     "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15",
     "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/15",

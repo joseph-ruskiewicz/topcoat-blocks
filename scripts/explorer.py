@@ -59,6 +59,25 @@ def foundation_assets(base):
     return collect
 
 
+# Extra blocks imported directly by the first example, beyond registry dependencies.
+EXAMPLE_BLOCKS = {
+    "branch_picker": ["copy_button", "message"],
+    "conversation": ["message"],
+    "prompt_file_upload": ["prompt_input"],
+    "chart_legend": ["chart"],
+}
+
+
+def usage_guide(dist, lib, key):
+    # The library guides end with links and sometimes separate multi-block tutorials.
+    # Only single-component libraries can use the introductory guide verbatim.
+    guide = (dist / "skills" / "topcoat-blocks" / "references" / f"{lib}.md").read_text()
+    guide = guide.partition("[Documentation and demo]")[0].strip()
+    if f"topcoat-blocks add {key}" not in guide or "```rust" not in guide:
+        raise ValueError(f"Missing usage for {key}")
+    return guide
+
+
 def export_modules(dist, registry, index):
     gallery = (dist / "foundations.html").read_text()
     head = gallery.split("</head>", 1)[0]
@@ -94,8 +113,8 @@ def export_modules(dist, registry, index):
         )
         for key in ids + index[lib].get("builtins", []):
             local = "file_upload" if key == "prompt_file_upload" else key
-            if lib == "foundations" and key == "foundation_select":
-                key = local = "select"  # Preserve the original explorer URL.
+            if lib == "foundations" and key.startswith("foundation_"):
+                key = local = key.removeprefix("foundation_")  # Preserve the original explorer URL.
             path = base / "components" / (local + ".rs")
             if lib == "foundations" and not path.exists():
                 path = site / "components" / (local + ".rs")
@@ -109,9 +128,9 @@ def export_modules(dist, registry, index):
                 "description": index[lib]["summary"],
             }
             if catalog:
-                doc = catalog.split(f'name: "{local}",', 1)[1].split(
-                    "ComponentDoc {", 1
-                )[0]
+                # The last component is followed by home and theme examples.
+                # Stop at the end of this entry, even when no next entry exists.
+                doc = catalog.split(f'name: "{local}",', 1)[1].split("\n    },", 1)[0]
                 reference["description"] = re.search(r'description: "([^"]+)"', doc)[1]
                 examples = re.findall(r'example!\(\s*(\w+),\s*"([^"]+)"', doc)
                 reference["examples"] = examples
@@ -119,6 +138,17 @@ def export_modules(dist, registry, index):
                     reference["usage"] = (
                         site / "examples" / (examples[0][0] + ".rs")
                     ).read_text()
+                    if key == "prompt_file_upload":
+                        reference["usage"] = reference["usage"].replace(
+                            "file_upload::{", "prompt_file_upload::{"
+                        )
+                    reference["exampleBlocks"] = EXAMPLE_BLOCKS.get(key, [])
+            elif lib == "select":
+                reference["usage"] = (site / f"{key}.txt").read_text().strip()
+            elif lib != "foundations":
+                if len(ids) != 1:
+                    raise ValueError(f"Provide component-specific examples for {lib}")
+                reference["usageGuide"] = usage_guide(dist, lib, key)
             if lib == "foundations":
                 comments = re.search(
                     r"((?:///[^\n]*\n)+)(?:#\[[^\n]+\n)*pub async fn "
@@ -135,6 +165,17 @@ def export_modules(dist, registry, index):
                 )
                 reference["usage"] = samples[key]
                 reference["assets"] = collect(key)
+                if key == "input_otp":
+                    variants = re.findall(
+                        r'<div id="([\w-]+)" data-example="([^"]+)"[^>]*>\n(.*?)\n</div>',
+                        samples[key], re.S,
+                    )
+                    if not variants:
+                        raise ValueError("Missing OTP examples")
+                    reference["examples"] = [(id, title) for id, title, _ in variants]
+                    reference["usage"] = "\n\n".join(
+                        f"// {title}\n{dedent(code)}" for _, title, code in variants
+                    )
                 if key == "avatar":
                     reference["usageCss"] = reference["assets"]["css"]
                 (folder / (key + ".html")).write_text(

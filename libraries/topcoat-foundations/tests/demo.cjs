@@ -17,6 +17,28 @@ const assert = require("node:assert/strict");
     assert.equal(await $("#table tfoot td:last-child").innerText(), "$248.00");
 
     const initialUrl = page.url();
+    const crumb = $("[data-demo-breadcrumb]");
+    const height = (await crumb.boundingBox()).height;
+    await crumb.evaluate(root => {
+      root.addEventListener("transitionend", event => {
+        if (event.propertyName === "opacity")
+          event.target.dataset.fadedTo = getComputedStyle(event.target).opacity;
+      });
+    });
+    async function checkFade(active, inactive) {
+      await crumb.locator(`#breadcrumb-${active}[data-faded-to="1"] h2:focus`).waitFor();
+      await crumb.locator(`#breadcrumb-${inactive}[inert][data-faded-to="0"]`).waitFor({state:"attached"});
+    }
+    await crumb.getByRole("link", { name: "Home" }).click();
+    await checkFade("home", "foundations");
+    assert.equal(await crumb.locator("h2:visible").innerText(), "Home");
+    assert.equal((await crumb.boundingBox()).height, height);
+    await crumb.getByRole("link", { name: "Explore Foundations" }).press("Enter");
+    await checkFade("foundations", "home");
+    assert.equal(await crumb.locator("h2:visible").innerText(), "Foundations");
+    assert.equal(await crumb.locator("h3:visible").innerText(), "Spacing and layout");
+    assert.equal(page.url(), initialUrl);
+
     const blocksTab = $("#tabs").getByRole("tab", {name:"Blocks"});
     const uiTab = $("#tabs").getByRole("tab", {name:"Topcoat UI"});
     await uiTab.click();
@@ -205,7 +227,7 @@ const assert = require("node:assert/strict");
     await $(".fb-tools input").fill("input otp");
     assert.equal(await $(".fb-sample:visible").count(),1);
     const otp = page.getByRole("textbox", { name: "Verification code" });
-    const boxes = $("#input_otp .tf-otp-boxes > span");
+    const boxes = $("#otp-digits .tf-otp-boxes > span");
     assert.equal(await boxes.count(), 6);
     await otp.fill("12a34");
     assert.equal(await otp.inputValue(), "1234");
@@ -265,13 +287,25 @@ const assert = require("node:assert/strict");
     await checkToast(true);
     await page.keyboard.press("Escape");
     await checkToast(false);
+    const card = $("#collapsible");
+    const beforeCollapse = await card.boundingBox();
     await $(".tf-collapsible summary").click();
     assert(await $(".tf-collapsible dl").isHidden());
+    assert.equal((await card.boundingBox()).height, beforeCollapse.height);
     await $(".tf-collapsible summary").click();
     assert(await $(".tf-collapsible dl").isVisible());
     assert.equal(await $(".tf-collapsible dt").count(), 3);
-    await $("[data-step='-1']").click();
-    assert.equal(await $("[data-slides] > :visible").innerText(),"Winter");
+    const slide = $("#carousel [data-slides] > :visible");
+    const nextSlide = $("#carousel [data-step='1']");
+    assert.match(await slide.innerText(), /Wildflower walk/);
+    await nextSlide.click();
+    assert.equal(await slide.getByRole("progressbar").getAttribute("aria-label"), "Miles hiked");
+    await nextSlide.press("ArrowRight");
+    assert.match(await slide.innerText(), /autumn/);
+    await nextSlide.click();
+    assert.match(await slide.innerText(), /Wildflower walk/);
+    await $("#carousel [data-step='-1']").click();
+    assert.match(await slide.innerText(), /autumn/);
     await $(".tf-context_menu > button").click({button:"right"});
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
@@ -297,11 +331,35 @@ const assert = require("node:assert/strict");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     assert.equal(await $("#menubar output").innerText(),"Cut selected");
+    // Installed controls must animate without the gallery's layout styles.
+    const galleryStyles = $('link[href="/foundations/demo.css"]');
+    await galleryStyles.evaluate(link => link.disabled = true);
+    for (const name of ["dropdown_menu", "floating", "popover"]) {
+      const sample = $("#" + name);
+      await sample.locator("[popovertarget]").first().click();
+      const panel = sample.locator("[popover]").first();
+      await panel.waitFor();
+      await panel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      assert(await panel.evaluate(el => {
+        const start = el.getBoundingClientRect();
+        el.hidePopover();
+        const fade = el.getAnimations().find(a => a.transitionProperty === "opacity");
+        if (!fade) return false;
+        fade.currentTime = fade.effect.getTiming().duration / 2;
+        const rect = el.getBoundingClientRect();
+        const opacity = Number(getComputedStyle(el).opacity);
+        return opacity > 0 && opacity < 1 && rect.x === start.x && rect.y === start.y;
+      }), name + " should fade out in place");
+      await panel.waitFor({state:"hidden"});
+    }
     for (const name of ["dialog","alert_dialog","sheet"]) {
       const trigger = $("#"+name+" [data-open]");
       const modal = $("#"+name+" dialog");
       const opened = $("#"+name+" dialog[open]");
       await trigger.click();
+      if (name === "sheet") {
+        assert.equal(await modal.evaluate(el => el.scrollLeft), 0, "Focus shifted the sliding sheet");
+      }
       await modal.locator("p").click();
       assert(await modal.evaluate(el => el.open));
       await page.mouse.click(5,5);
@@ -313,9 +371,34 @@ const assert = require("node:assert/strict");
       await trigger.click();
       await modal.locator("button").click();
       await opened.waitFor({state:"detached"});
+      assert(await modal.evaluate(el => {
+        const panel = getComputedStyle(el);
+        const backdrop = getComputedStyle(el, "::backdrop");
+        return panel.opacity === backdrop.opacity && (panel.display === "none" || panel.overlay === "auto");
+      }), name + " backdrop should fade with the dialog");
     }
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert.deepEqual(await $(".fb-preview *").evaluateAll(nodes => nodes.filter(el => {
+      const style = getComputedStyle(el);
+      return style.animationName !== "none" ||
+        (style.transitionProperty !== "none" && style.transitionDuration !== "0s");
+    }).map(el => el.closest(".fb-sample").id)), []);
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await galleryStyles.evaluate(link => link.disabled = false);
+    const cardSizes = () => $(".fb-sample").evaluateAll(cards =>
+      Object.fromEntries(cards.map(c => [c.id, [c.offsetWidth, c.offsetHeight]])));
     for (const width of [1200,768,390,320]) {
       await page.setViewportSize({width,height:800});
+      const sizes = await cardSizes();
+      await items.locator("summary").first().click();
+      await nextSlide.click();
+      await $("#tabs [aria-selected=false]").click();
+      await website.fill(await error.isVisible() ? "https://example.com" : "example.com");
+      const notes = $("#textarea textarea");
+      await notes.fill(await notes.inputValue() ? "" : "A long note\n".repeat(20));
+      await $("#accordion details").first().evaluate(el =>
+        Promise.all(el.getAnimations({subtree:true}).map(animation => animation.finished)));
+      assert.deepEqual(await cardSizes(), sizes, "Card sizes changed at " + width);
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".fb-sample")]
         .filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.id)),[],String(width));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),String(width));

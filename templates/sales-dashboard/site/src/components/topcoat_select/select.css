@@ -136,11 +136,11 @@
     background-position: left 12px center, left 17px center;
   }
 }
-.tb-action-dropdown summary {
+.tb-action-dropdown > summary {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding-inline: 12px;
+  gap: 12px;
+  padding: 9px 12px;
   background: #07574f;
   color: white;
   border-color: transparent;
@@ -160,6 +160,8 @@
 }
 .tb-action-dropdown[open] summary::after { transform: translateY(2px) rotate(225deg); }
 .tb-action-dropdown > div {
+  box-sizing: border-box;
+  min-width: 100%;
   position: absolute;
   z-index: 10;
   inset-inline-start: 0;

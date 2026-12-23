@@ -29,6 +29,19 @@
   };
 })();
 
+// Source: alert
+for (const trigger of document.querySelectorAll('[aria-controls="save-alert"]')) {
+  const notice = document.getElementById("save-alert");
+  trigger.onclick = () => {
+    const show = trigger.getAttribute("aria-expanded") !== "true";
+    trigger.setAttribute("aria-expanded", String(show));
+    trigger.textContent = show ? "Hide alert" : "Show alert";
+    // Keep the trigger in place when the centered preview is hidden.
+    notice.style.opacity = show ? "1" : "0";
+    notice.style.visibility = show ? "visible" : "hidden";
+  };
+}
+
 // Source: avatar
 for (const avatar of document.querySelectorAll("img[data-avatar-image]")) {
   const update = () => { avatar.hidden = avatar.complete && !avatar.naturalWidth; };
@@ -74,6 +87,19 @@ document.addEventListener("menuaction", e => {
   }
   output.textContent = e.detail.action + " selected";
 });
+
+// Source: breadcrumb
+for (const root of document.querySelectorAll("[data-demo-breadcrumb]")) {
+  root.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    event.preventDefault();
+    const page = root.querySelector(link.hash);
+    // Both pages share a grid cell so switching pages keeps the card height stable.
+    for (const child of root.children) child.inert = child !== page;
+    page.querySelector("h2").focus({ preventScroll: true });
+  });
+}
 
 // Source: tabs
 for (const root of document.querySelectorAll("[data-demo-tabs]")) {

@@ -24,7 +24,7 @@ def load_catalog():
             ):
                 path = f"site/src/components/{module}.rs"
                 if sha256((library / path).read_bytes()).hexdigest() != digest:
-                    customized["foundation_select" if module == "select" else module] = (path, digest)
+                    customized["foundation_" + module if f"[components.foundation_{module}]" in text else module] = (path, digest)
         for section in re.split(r"(?m)^\[components\.", text)[1:]:
             local = section.split("]", 1)[0]
             source, upstream = customized.pop(local, (f"components/{local}.rs", None))

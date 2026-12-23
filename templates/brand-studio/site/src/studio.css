@@ -164,7 +164,7 @@ body {
   color: var(--paper);
   border-radius: 30px;
 }
-.work summary {
+.work details:not(.tb-action-dropdown) > summary {
   cursor: pointer;
   font-weight: 600;
   padding: 8px 0;

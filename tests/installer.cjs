@@ -65,7 +65,7 @@ const assert = require("node:assert/strict");
     assert.equal(
       (await $("#modules code").allTextContents()).flatMap((x) => x.split(", "))
         .length,
-      127,
+      141,
     );
     await $("#copy-cmd").click();
     assert.equal(

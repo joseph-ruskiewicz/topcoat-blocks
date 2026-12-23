@@ -38,24 +38,85 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
         nodes.map((n) => n.title).sort(),
       );
     const expand = async () => {
-      while (await el("#next-page").isVisible()) await el("#next-page").click();
+      const total = parseInt(await count(), 10);
+      const cards = el("#cards > article");
+      while (await cards.count() < total) {
+        const loaded = await cards.count();
+        await cards.last().scrollIntoViewIfNeeded();
+        await cards.nth(loaded).waitFor();
+      }
+      assert.equal(await cards.count(), total);
     };
+    const base = new URL(page.url()).origin;
+    await page.goto(base + "/");
+    const samples = el("#cards .sample");
+    await samples.first().waitFor();
+    const backToTop = page.getByRole("button", { name: "Back to top" });
+    assert(await backToTop.isHidden());
+    assert.equal(await el("#next-page").count(), 0);
+    const initial = await samples.count();
+    assert(initial < 150);
+    await samples.first().focus();
+    await samples.last().scrollIntoViewIfNeeded();
+    await samples.nth(initial).waitFor();
+    assert(await samples.first().evaluate(el => document.activeElement === el));
+    await samples.nth(initial).scrollIntoViewIfNeeded();
+    const position = await page.evaluate(() => scrollY);
+    await samples.nth(initial).click();
+    await el("#reader").waitFor();
+    await page.goBack();
+    await samples.nth(initial).waitFor();
+    assert.equal(await page.evaluate(() => scrollY), position);
+    const loaded = await samples.count();
+    await backToTop.click();
+    await page.waitForFunction(() => scrollY === 0);
+    assert(await backToTop.isHidden());
+    assert.equal(await samples.count(), loaded);
+    assert(await el("#catalog h1").evaluate(el => document.activeElement === el));
+    await page.goto(base + "/components/prompt/prompt_input");
+    const example = el('#reader select[aria-label="Example"]');
+    await example.selectOption({label: "Request status"});
+    assert(await example.evaluate(el => {
+      const css = getComputedStyle(el);
+      return css.paddingInlineStart === "12px" && css.paddingInlineEnd === "34px" &&
+        css.backgroundImage !== "none" && el.scrollWidth <= el.clientWidth;
+    }));
+    await page.goto(base + "/components/foundations/carousel/usage");
+    const usagePanel = el('#reader [data-view="usage"]');
+    await usagePanel.getByText("Installation", { exact: true }).waitFor();
+    assert.match(await usagePanel.innerText(), /Wildflower walk/);
+    assert.match(await usagePanel.innerText(), /\/\/ \(view! \{/);
+    assert.doesNotMatch(await usagePanel.innerText(), /slider|toast|password_toggle/i);
+    await page.goto(base + "/components/tabs/tab_group/usage");
+    await el('#reader [data-view="usage"]').getByText(/Tabs::views/).first().waitFor();
+    await page.goto(base + "/components/datepicker/date_picker");
+    await page.frameLocator("#reader iframe").getByRole("heading", {
+      name: "Schedule a release",
+    }).waitFor();
+    await page.goto(base + "/#components");
+    await page.waitForURL(base + "/components");
+    await page.goto(base + "/templates/sales-dashboard");
+    await el("#reader iframe[src='/dashboard']").waitFor();
+    await page.reload();
+    await el("#reader iframe[src='/dashboard']").waitFor();
+    await page.goBack();
+    await page.waitForURL(base + "/components");
     await el("#cards .sample").first().waitFor();
     assert.equal(await count(), "150 components");
     await expand();
     const all = await commands();
     assert.equal(new Set(all).size, 150);
     const links = await el("#cards .catalog-caption a:first-child").evaluateAll(
-      (nodes) => nodes.map((n) => n.hash),
+      (nodes) => nodes.map((n) => n.pathname),
     );
-    for (const hash of links) {
-      const [, lib, id] = hash.split("/");
+    for (const path of links) {
+      const [, , lib, id] = path.split("/");
       const reference = JSON.parse(
         fs.readFileSync("dist/modules/" + lib + "/" + id + ".json", "utf8"),
       );
       assert(
         reference.source && reference.api.length && reference.description,
-        hash,
+        path,
       );
       if (lib === "foundations") {
         const { css, javascript } = reference.assets;
@@ -65,15 +126,15 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
           assert(!javascript.includes(".fb-copy"));
         }
         if (["slider", "toast", "carousel", "input_otp", "menubar", "context_menu"].includes(id)) {
-          assert(css && javascript.includes("const all ="), hash);
+          assert(css && javascript.includes("const all ="), path);
         }
         if (javascript) new Function(javascript); // Parse without running the demo.
         assert(fs.existsSync("dist/modules/foundations/" + id + ".html"));
-        assert(reference.usage && !reference.usage.includes("sample("), hash);
+        assert(reference.usage && !reference.usage.includes("sample("), path);
         assert.equal(
           reference.usage.split("(").length,
           reference.usage.split(")").length,
-          hash,
+          path,
         );
       } else {
         const assets = reference.sharedAssets
@@ -81,15 +142,15 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
           : {};
         for (const [lang, ext] of [["css", "css"], ["javascript", "js"]]) {
           const path = "libraries/topcoat-" + lib + "/assets/" + lib + "." + ext;
-          if (fs.existsSync(path)) assert.equal(assets[lang], fs.readFileSync(path, "utf8"), hash);
+          if (fs.existsSync(path)) assert.equal(assets[lang], fs.readFileSync(path, "utf8"), path);
         }
       }
     }
     assert.equal(
       all.filter((command) => command.startsWith("topcoat ui add ")).length,
-      23,
+      9,
     );
-    for (const id of ["input", "button", "checkbox", "dialog", "alert_dialog", "sheet", "toggle", "switch", "radio_group", "textarea", "foundation_select"])
+    for (const id of ["input", "button", "checkbox", "dialog", "alert_dialog", "sheet", "toggle", "switch", "radio_group", "textarea", "foundation_select", "accordion", "breadcrumb", "dropdown_menu", "floating", "hover_card", "navigation_menu", "foundation_popover", "progress", "foundation_sidebar", "skeleton", "spinner", "table", "foundation_tabs", "tooltip"])
       assert(all.includes("topcoat-blocks add " + id), id);
     const collected = [];
     for (const name of await el("[data-category]").evaluateAll((ns) =>
@@ -102,7 +163,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       );
       for (const path of paths)
         if (/\.(html|zip|jpg)$/.test(path))
-          assert(fs.existsSync("dist" + path), path);
+          assert((await page.request.get(base + path)).ok(), path);
       collected.push(...(await commands()));
     }
     assert.deepEqual(collected.sort(), all);
@@ -172,14 +233,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     await checkCopy("[data-view=usage]");
     await el('.view-tabs a[href$="/source"]').click();
     assert.equal(await source.locator("[aria-pressed=true]").innerText(), "JavaScript");
-    await el('.subitems a[href="#components/select/dropdown"]').click();
-    await page.waitForURL("**/#components/select/dropdown");
+    await el('.subitems a[href="/components/select/dropdown"]').click();
+    await page.waitForURL("**/components/select/dropdown");
     await el('a[data-page="docs"]').click();
-    await el('.doc-menu a[href="#docs/themes"]').click();
-    await page
-      .frameLocator(".reader-frame.view-studio")
-      .locator("#palette")
-      .waitFor();
+    await el('.doc-menu a[href="/docs/themes"]').click();
+    const studio = page.frameLocator(".reader-frame.view-studio");
+    await studio.locator("#palette").waitFor();
+    const preview = studio.locator('#preview[style*="height"]');
+    await preview.waitFor();
+    assert.equal(await preview.evaluate(e => getComputedStyle(e).borderWidth), "0px");
+    const sample = studio.frameLocator("#preview");
+    await sample.locator(".tb-select .options").waitFor();
+    assert.ok(await sample.locator("body").evaluate(() =>
+      document.documentElement.scrollHeight <= innerHeight
+    ));
     await el('a[data-page="templates"]').click();
     await el("#cards .sample").first().waitFor();
     assert.equal(await count(), "12 templates");

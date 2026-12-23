@@ -12,7 +12,9 @@ use vercel_runtime::{Error, Request, Response};
 pub const PUBLIC: &str = "https://topcoat-blocks.dev/prompt";
 
 pub fn mounted() -> bool {
-    std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some()
+    cfg!(feature = "local-catalog")
+        || std::env::var_os("VERCEL_IPC_PATH").is_some()
+        || std::env::var_os("VERCEL_DEV_PORT").is_some()
 }
 
 pub fn url(path: &str) -> String {
@@ -25,7 +27,7 @@ pub fn url(path: &str) -> String {
 
 // Topcoat's auto-generated runtime URLs are shared across apps. Explicit
 // /prompt/actions paths stay intact, while the page router sees its usual paths.
-fn local_path(path: &str) -> Option<&str> {
+pub(crate) fn local_path(path: &str) -> Option<&str> {
     match path {
         "/prompt" | "/prompt/" => Some("/"),
         p if cfg!(debug_assertions) && p.starts_with("/_topcoat/") => Some(p),

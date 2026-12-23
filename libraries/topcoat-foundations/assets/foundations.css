@@ -30,10 +30,12 @@
   border:1px solid var(--tf-line); padding:.6rem; border-radius:.5rem; background:transparent; color:inherit;
 }
 .tf-otp-boxes:not([hidden]) {
-  display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 2.75rem);
+  display:flex; min-width:0; align-items:center;
   gap:clamp(3px, 1.7vw, 8px); font:500 1.25rem/1 ui-monospace, monospace;
 }
+.tf-otp-boxes > i {font-style:normal; color:inherit; font-size:1rem}
 .tf-otp-boxes > span {
+  width:2.75rem; min-width:0;
   display:grid; place-items:center; height:3rem; box-sizing:border-box;
   border:1px solid var(--tf-line); border-radius:.5rem; background:var(--tf-bg);
 }
@@ -47,6 +49,8 @@
   box-shadow:0 0 0 2px color-mix(in srgb,var(--ring,currentColor) 15%,transparent);
 }
 .tf-input_otp:focus + .tf-otp-boxes > span[data-selected] {background:var(--tf-soft)}
+.tf-input_otp[aria-invalid="true"] + .tf-otp-boxes > span,
+.tf-otp:not([data-ready]) .tf-input_otp[aria-invalid="true"] {border-color:var(--destructive,#bc3434)}
 .tf-input_otp:disabled + .tf-otp-boxes {opacity:.5}
 .tf-otp[data-ready] .tf-input_otp:disabled {cursor:not-allowed}
 .tf-button_group {

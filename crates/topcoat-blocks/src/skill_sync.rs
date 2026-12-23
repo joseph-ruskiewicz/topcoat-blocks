@@ -1,6 +1,11 @@
 use super::{Result, catalog, write_skill};
 use sha2::{Digest, Sha256};
-use std::{collections::BTreeMap, env, fs, path::Path, process::Command};
+use std::{
+    collections::BTreeMap,
+    env, fs,
+    path::Path,
+    process::{Command, Stdio},
+};
 
 const RELEASES: &str = include_str!("skill-releases.txt");
 
@@ -23,12 +28,24 @@ pub fn upgrade() -> Result<()> {
             "--root",
         ])
         .arg(bin.parent().ok_or("Missing installation root")?)
+        .arg("--quiet")
         .status()?;
     if !status.success() {
         return Err("Cargo upgrade failed".into());
     }
-    if !Command::new(exe).arg("--version").status()?.success() {
+    // Still run the skill check on a no-op and keep warnings on stderr.
+    let version = Command::new(exe)
+        .arg("--version")
+        .stderr(Stdio::inherit())
+        .output()?;
+    if !version.status.success() {
         return Err("Could not start the upgraded CLI".into());
+    }
+    let installed = String::from_utf8(version.stdout)?;
+    if installed.trim() == concat!("topcoat-blocks ", env!("CARGO_PKG_VERSION")) {
+        println!("Already up to date");
+    } else {
+        print!("{installed}");
     }
     Ok(())
 }

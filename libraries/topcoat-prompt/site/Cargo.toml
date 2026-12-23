@@ -34,3 +34,6 @@ topcoat-ui = "0.12.1"
 [[bench]]
 name = "render"
 harness = false
+
+[features]
+local-catalog = []

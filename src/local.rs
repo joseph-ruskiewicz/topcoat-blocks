@@ -1,0 +1,185 @@
+//! One listener for the catalog, standalone Topcoat routers and exported previews.
+use regex::Regex;
+use std::{
+    collections::HashMap,
+    env, fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
+use topcoat::{
+    asset::AssetBundle,
+    context::Cx,
+    router::{
+        Body, Layer, LayerFuture, Next, Router,
+        request::{self, Request},
+        response::Response,
+    },
+};
+use topcoat_asset::{Bundler, BundlerConfig};
+
+pub async fn serve() {
+    let assets = tokio::task::spawn_blocking(prepare).await.unwrap();
+    let mut apps = HashMap::new();
+    macro_rules! mount {
+        ($($name:literal => $app:ident),*) => {
+            $(apps.insert($name, $app::local_router(assets.clone()));)*
+        }
+    }
+    mount!(
+        "graph" => graph_demo, "grid" => grid_demo, "calendar" => calendar_demo,
+        "tree" => tree_demo, "upload" => upload_demo, "forms" => forms_demo,
+        "flow" => flow_demo, "kanban" => kanban_demo, "command" => command_demo,
+        "editor" => editor_demo, "dashboard" => dashboard_demo,
+        "foundations" => foundations_demo
+    );
+    apps.insert("prompt", prompt_demo::local_router(assets.clone()).await);
+    let site = Catalog {
+        root: super::site(assets),
+        apps,
+        pages: pages(),
+    };
+    let host = env::var("HOST").unwrap_or_else(|_| "127.0.0.1".into());
+    let port = env::var("PORT").unwrap_or_else(|_| "4000".into());
+    let listener = tokio::net::TcpListener::bind(format!("{host}:{port}"))
+        .await
+        .unwrap();
+    eprintln!(
+        "Topcoat Blocks at http://{}/",
+        listener.local_addr().unwrap()
+    );
+    topcoat::serve(listener, Router::builder().layer(site).build())
+        .await
+        .unwrap();
+}
+
+fn prepare() -> AssetBundle {
+    let binary = env::current_exe().unwrap();
+    let dir = binary.parent().unwrap().join("local-assets");
+    Bundler::new(&BundlerConfig::new().cache_dir(binary.parent().unwrap().join("local-cache")))
+        .bundle(&fs::read(binary).unwrap(), &dir)
+        .expect("bundle local assets");
+    if [
+        "docs-index.json",
+        "modules/foundations/sheet.html",
+        "workspace.html",
+        "code/sales-dashboard.html",
+        "sales-dashboard.zip",
+    ]
+    .iter()
+    .any(|file| !Path::new("dist").join(file).is_file())
+    {
+        assert!(
+            Command::new("sh")
+                .arg("scripts/prepare-local.sh")
+                .status()
+                .unwrap()
+                .success(),
+            "could not build the static previews"
+        );
+    }
+    AssetBundle::load_dir(dir).unwrap()
+}
+
+struct Catalog {
+    root: Router,
+    apps: HashMap<&'static str, Router>,
+    pages: Vec<(Regex, bool, String)>,
+}
+
+fn pages() -> Vec<(Regex, bool, String)> {
+    let config: serde_json::Value =
+        serde_json::from_str(include_str!("../vercel/config.json")).unwrap();
+    config["routes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|rule| {
+            let dest = rule["dest"].as_str()?;
+            dest.ends_with(".html").then(|| {
+                (
+                    Regex::new(rule["src"].as_str().unwrap()).unwrap(),
+                    rule.get("has").is_some(),
+                    dest.trim_start_matches('/').to_owned(),
+                )
+            })
+        })
+        .collect()
+}
+
+impl Layer for Catalog {
+    fn path(&self) -> Option<&topcoat::router::Path> {
+        None
+    }
+
+    fn handle<'a>(&'a self, cx: &'a Cx, body: Body, _: Next<'a>) -> LayerFuture<'a> {
+        Box::pin(async move {
+            let mut req = Request::from_parts(request::parts(cx).clone(), body);
+            let path = req.uri().path().to_owned();
+            let name = path.split('/').nth(1).unwrap_or_default();
+            if let Some(app) = self.apps.get(name) {
+                if name == "prompt" {
+                    if let Some(local) = prompt_demo::local_path(&path) {
+                        let query = req
+                            .uri()
+                            .query()
+                            .map(|q| format!("?{q}"))
+                            .unwrap_or_default();
+                        *req.uri_mut() = format!("{local}{query}").parse().unwrap();
+                    }
+                }
+                return Ok(app.handle(req).await);
+            }
+            let embed = req
+                .uri()
+                .query()
+                .is_some_and(|q| q.split('&').any(|v| v == "embed=1"));
+            let get = matches!(req.method().as_str(), "GET" | "HEAD");
+            let page = self
+                .pages
+                .iter()
+                .find(|(re, needs_embed, _)| (!needs_embed || embed) && re.is_match(&path))
+                .map(|(_, _, dest)| dest.as_str());
+            if get {
+                let route = match page {
+                    Some("index.html") => Some("/"),
+                    Some("docs.html") => Some("/docs"),
+                    Some("topcoat-blocks.html") => Some("/topcoat-blocks"),
+                    _ => None,
+                };
+                if let Some(route) = route {
+                    let query = req
+                        .uri()
+                        .query()
+                        .map(|q| format!("?{q}"))
+                        .unwrap_or_default();
+                    *req.uri_mut() = format!("{route}{query}").parse().unwrap();
+                }
+            }
+            let response = self.root.handle(req).await;
+            if !get || response.status() != 404 {
+                return Ok(response);
+            }
+            let file = page.unwrap_or_else(|| path.trim_start_matches('/'));
+            for dir in ["static", "dist"] {
+                if let Some(res) = read_file(dir, file).await {
+                    return Ok(res);
+                }
+            }
+            Ok(response)
+        })
+    }
+}
+
+async fn read_file(dir: &str, file: &str) -> Option<Response> {
+    let root = PathBuf::from(dir).canonicalize().ok()?;
+    let path = root.join(file).canonicalize().ok()?;
+    if !path.starts_with(root) || !path.is_file() {
+        return None;
+    }
+    let mime = mime_guess::from_path(&path).first_or_octet_stream();
+    let bytes = tokio::fs::read(path).await.ok()?;
+    Response::builder()
+        .header("Content-Type", mime.as_ref())
+        .body(Body::from(bytes))
+        .ok()
+}

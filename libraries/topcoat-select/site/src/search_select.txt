@@ -1,0 +1,8 @@
+use crate::components::{search_select::search_select, topcoat_select::Choices};
+use topcoat::view::view;
+
+let mut choices = Choices::new(true);
+choices.add("Serif", "Georgia");
+choices.add("Sans serif", "Inter");
+
+view! { search_select(data: choices) }

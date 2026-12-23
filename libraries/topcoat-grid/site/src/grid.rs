@@ -99,7 +99,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
             <link rel="stylesheet" href=(tailwind::stylesheet!())>
             <link rel="stylesheet" href="/grid/docs.css">
             <script defer=(true) src="/grid/grid.js"></script>
-            if std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some() {
+            if cfg!(feature = "local-catalog") || std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some() {
                     <script defer=(true) src="/example-tabs.js"></script>
                 }
             </head><body>

@@ -40,7 +40,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 <link rel="stylesheet" href="/command/command.css">
                 <script defer=(true) src="/command/command.js"></script>
                 <script defer=(true) src="/command/demo.js"></script>
-                if !embedded && (std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some()) {
+                if !embedded && (cfg!(feature = "local-catalog") || std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some()) {
                     <script defer=(true) src="/example-tabs.js"></script>
                 }
             </head>

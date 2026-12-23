@@ -105,7 +105,9 @@ pub async fn dropdown_menu_trigger(
 }
 
 /// Classes for floating menu panels with their own background, border, and text color.
+// Ignore clicks while the closed panel finishes fading out.
 const PANEL: StaticClass = class!(
+    "not-open:pointer-events-none",
     "min-w-40 rounded-lg border border-border bg-popover p-1",
     "text-popover-foreground shadow-sm outline-none",
 );

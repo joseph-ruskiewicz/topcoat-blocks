@@ -1,6 +1,6 @@
 /* Leave list boxes and forced-colors controls to the browser. */
 @media (forced-colors: none) {
-  html select:not([multiple]):is(:not([size]), [size="0"], [size="1"]),
+  html select:not([multiple]):where(:not(.fb-preview select)):is(:not([size]), [size="0"], [size="1"]),
   html .tb-picker input {
     appearance: none;
     line-height: 1.4;

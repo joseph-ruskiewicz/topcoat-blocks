@@ -18,6 +18,8 @@ const OVERLAY: StaticClass = class!(
 const PANEL: StaticClass = class!(
     "fixed inset-0 z-50 m-auto w-[calc(100%-2rem)] max-w-lg max-h-[calc(100%-2rem)]",
     "overflow-y-auto rounded-xl bg-transparent p-0 text-foreground backdrop:bg-black/50",
+    "backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0",
+    "motion-safe:backdrop:[transition:opacity_200ms_ease-out,display_200ms_allow-discrete,overlay_200ms_allow-discrete]",
 );
 
 /// Classes that fade the overlay in and out.
@@ -26,7 +28,7 @@ const PANEL: StaticClass = class!(
 /// supplies the entry transition's initial opacity.
 const FADE: StaticClass = class!(
     "opacity-0 open:opacity-100 starting:open:opacity-0",
-    "[transition:opacity_200ms_ease-out,display_200ms_allow-discrete]",
+    "motion-safe:[transition:opacity_200ms_ease-out,display_200ms_allow-discrete,overlay_200ms_allow-discrete]",
 );
 
 /// A panel displayed over the page.
@@ -105,7 +107,7 @@ const CONTENT: StaticClass = class!(
 const MOTION: StaticClass = class!(
     "scale-95 opacity-0 in-[[open]]:scale-100 in-[[open]]:opacity-100",
     "starting:in-[[open]]:scale-95 starting:in-[[open]]:opacity-0",
-    "[transition:scale_200ms_ease-out,opacity_200ms_ease-out]",
+    "motion-safe:[transition:scale_200ms_ease-out,opacity_200ms_ease-out]",
 );
 
 /// The content panel inside a dialog.

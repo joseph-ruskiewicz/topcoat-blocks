@@ -56,7 +56,7 @@ impl ToggleSize {
 /// Classes that style the label from its input's checked, focused, and disabled states.
 const BASE: StaticClass = class!(
     "inline-flex shrink-0 cursor-pointer items-center justify-center border",
-    "border-transparent text-sm font-medium whitespace-nowrap transition-colors select-none",
+    "border-transparent text-sm font-medium whitespace-nowrap motion-safe:transition-colors select-none",
     "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
     "has-[:checked]:bg-foreground/10 has-[:checked]:text-foreground",
     "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/15",

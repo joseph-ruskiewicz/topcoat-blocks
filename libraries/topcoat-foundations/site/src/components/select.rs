@@ -8,7 +8,7 @@ use topcoat::{
 /// Classes for the select control, with space for a custom dropdown arrow.
 const SELECT: StaticClass = class!(
     "h-9 w-full appearance-none items-center rounded-lg border border-border",
-    "bg-transparent pr-8 pl-3 text-left text-sm transition-colors outline-hidden",
+    "bg-transparent pr-8 pl-3 text-left text-sm motion-safe:transition-colors outline-hidden",
     "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15",
     "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/15",
     "disabled:pointer-events-none",
@@ -110,7 +110,7 @@ pub async fn select(
                 data: iconify_icon!("lucide:chevron-down"),
                 attrs: attributes! {
                     class="pointer-events-none absolute top-1/2 right-3 size-4 \
-                        -translate-y-1/2 text-muted-foreground transition-transform"
+                        -translate-y-1/2 text-muted-foreground motion-safe:transition-transform"
                 }
             )
         </span>

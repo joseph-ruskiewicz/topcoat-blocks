@@ -57,8 +57,9 @@
   for (const input of all(".tf-input_otp")) {
     const boxes = input.nextElementSibling;
     if (!boxes?.matches(".tf-otp-boxes")) continue;
-    const cells = [...boxes.children];
-    const digits = text => text.replace(/\D/g, "").slice(0, cells.length);
+    const cells = [...boxes.querySelectorAll(":scope > span")];
+    const excluded = new RegExp("[^" + (input.dataset.otpChars || "0-9") + "]", "g");
+    const filterCode = text => text.replace(excluded, "").slice(0, cells.length);
     function render() {
       const start = input.selectionStart;
       const end = input.selectionEnd;
@@ -70,9 +71,9 @@
       });
     }
     function sync() {
-      const clean = digits(input.value);
+      const clean = filterCode(input.value);
       if (clean !== input.value) {
-        const caret = digits(input.value.slice(0, input.selectionStart)).length;
+        const caret = filterCode(input.value.slice(0, input.selectionStart)).length;
         input.value = clean;
         input.setSelectionRange(caret, caret);
       }
@@ -92,7 +93,7 @@
     input.addEventListener("paste", event => {
       if (input.readOnly || !event.clipboardData) return;
       event.preventDefault();
-      const code = digits(event.clipboardData.getData("text"));
+      const code = filterCode(event.clipboardData.getData("text"));
       if (!code) return;
       if (code.length === cells.length) input.select();
       const room = cells.length - input.value.length + input.selectionEnd - input.selectionStart;

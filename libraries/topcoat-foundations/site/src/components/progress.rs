@@ -10,7 +10,7 @@ const PROGRESS: StaticClass = class!(
     "h-2 w-full appearance-none overflow-hidden rounded-full",
     "bg-foreground/10 [&::-webkit-progress-bar]:bg-transparent",
     "[&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary",
-    "[&::-webkit-progress-value]:transition-all",
+    "motion-safe:[&::-webkit-progress-value]:transition-all",
     "[&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary",
 );
 

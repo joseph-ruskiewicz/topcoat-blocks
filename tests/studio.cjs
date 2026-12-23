@@ -26,10 +26,14 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core"),
     if (await $(".tb-example-tabs").count()) {
       await $(".tb-example-tabs [role=tab]").last().click();
       await $(".tb-code button:enabled").waitFor();
-      assert.equal(await $(".tb-code option").count(), 4);
+      await $(".tb-code .tb-source input").click();
+      assert.equal(await $(".tb-code .tb-source [role=option]").count(), 4);
+      await $(".tb-code .tb-source [role=option]").nth(1).click();
       await $(".tb-example-tabs [role=tab]").first().click();
     }
     await $("#reverse").check();
+    assert.equal(await $(".bar .tb-action-dropdown summary").evaluate(el =>
+      getComputedStyle(el).paddingInline), "12px");
     await $(".tb-select input").fill("Arial");
     await $(".tb-select input").press("Enter");
     assert.match(

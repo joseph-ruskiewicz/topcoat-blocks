@@ -105,7 +105,7 @@ pub async fn navigation_menu_item(
 /// Classes for top-level triggers and links, with hover, focus, and current-page states.
 const TRIGGER: StaticClass = class!(
     "inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-md px-3 text-sm",
-    "font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none",
+    "font-medium whitespace-nowrap text-muted-foreground motion-safe:transition-colors outline-none",
     "hover:bg-foreground/5 hover:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     "focus-visible:ring-offset-background",
@@ -138,7 +138,7 @@ pub async fn navigation_menu_trigger(
             icon(
                 data: iconify_icon!("lucide:chevron-down"),
                 attrs: attributes! {
-                    class="size-3.5 shrink-0 opacity-60 transition-transform duration-200 \
+                    class="size-3.5 shrink-0 opacity-60 motion-safe:transition-transform motion-safe:duration-200 \
                         group-hover/navigation-item:rotate-180 \
                         group-has-[:focus-visible]/navigation-item:rotate-180 \
                         pointer-coarse:group-focus-within/navigation-item:rotate-180"
@@ -154,7 +154,7 @@ pub async fn navigation_menu_trigger(
 /// panel without closing it.
 const LAYER: StaticClass = class!(
     "invisible absolute top-full left-0 z-50 translate-y-1 pt-2 opacity-0",
-    "[transition:opacity_150ms_ease-out,translate_150ms_ease-out,visibility_150ms_allow-discrete]",
+    "motion-safe:[transition:opacity_150ms_ease-out,translate_150ms_ease-out,visibility_150ms_allow-discrete]",
     "group-hover/navigation-item:visible group-hover/navigation-item:translate-y-0",
     "group-hover/navigation-item:opacity-100",
     "group-has-[:focus-visible]/navigation-item:visible",
@@ -211,7 +211,7 @@ impl NavigationMenuLinkVariant {
         match self {
             Self::Panel => class!(
                 "flex flex-col gap-1 rounded-lg px-3 py-2.5 text-sm leading-snug",
-                "outline-none transition-colors hover:bg-foreground/5",
+                "outline-none motion-safe:transition-colors hover:bg-foreground/5",
                 "focus-visible:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring",
                 "aria-[current=page]:bg-foreground/5 [&>svg]:size-4 [&>svg]:shrink-0",
             ),

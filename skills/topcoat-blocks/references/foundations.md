@@ -4,14 +4,15 @@ description: "Browse Topcoat UI controls and add grouped inputs, menus, a slider
 
 # Foundations
 
-CLI 0.1.8 includes 11 customized controls and 15 extensions. Check `topcoat-blocks list` for the installed catalog. Choose individual modules or use `topcoat-blocks add topcoat-foundations` for all 26.
+The local CLI includes 25 customized controls and 15 extensions. Check `topcoat-blocks list` for the installed catalog. Choose individual modules or use `topcoat-blocks add topcoat-foundations` for all 40.
 
 ```sh
 topcoat-blocks add input button checkbox radio_group switch toggle textarea
 topcoat-blocks add dialog alert_dialog sheet foundation_select
+topcoat-blocks add dropdown_menu foundation_popover
 ```
 
-Input supports `password_toggle: true` with an inline click handler. Dialog, Alert Dialog and Sheet support `close_on_backdrop: true`. Alert Dialog and Sheet install Dialog automatically. Import the native Select from `crate::components::foundation_select::select`. The separate Select library uses `select`. Use `topcoat ui add field` for unmodified UI controls.
+Input supports `password_toggle: true` and `copy_button: true` with inline click handlers. Copy reads the current field value and requires HTTPS or localhost. Dialog, Alert Dialog and Sheet support `close_on_backdrop: true`. Alert Dialog and Sheet install Dialog automatically. Import the native Select from `crate::components::foundation_select::select`. The separate Select library uses `select`. Use `topcoat ui add field` for unmodified UI controls.
 
 Use `topcoat-blocks update input` to refresh a managed component. Preserve local edits. The CLI restores any pristine upstream file it replaced when you remove a component.
 
@@ -35,4 +36,4 @@ view! {
 }
 ```
 
-Use input_group and button_group with labeled children. Use input_otp for numeric codes and validate them on the server. Context_menu and menubar dispatch a bubbling `menuaction` event with `detail.menu` and `detail.action`. Use one child element per carousel slide. See the [gallery](https://topcoat-blocks.dev/foundations) for install commands and live examples.
+Use input_group and button_group with labeled children. Use input_otp for codes of 1–12 characters. OtpPattern defaults to Digits and also accepts Letters or Alphanumeric. Set group_size and separator for visual grouping. Validate the unformatted code on the server. Context_menu and menubar dispatch a bubbling `menuaction` event with `detail.menu` and `detail.action`. Use one child element per carousel slide. See the [gallery](https://topcoat-blocks.dev/foundations) for install commands and live examples.

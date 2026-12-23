@@ -6,14 +6,14 @@
     "search_select"
   ],
   "hashes": {
-    "color_picker.rs": "a92fd32b2f395283264f9c40a940622c05ee3a8e6d465538368a780d7efa8123",
+    "color_picker.rs": "bf5e08070dd73e0abdede3f86e1596f79e38b7b62239f0f29f3e13223d961e6c",
     "date_picker.rs": "22ab549ed3f80737a9fdbd6fc55b973475e6a246883eb8ff78f2a5121806d986",
     "dropdown.rs": "4c4aea1275bdc7eb009fa11eeb0675fb64524e32bf9d43ca20805fc3e48b68c2",
     "search_select.rs": "08d3762aa7886fd4601f55f039fb015a186af6c3bb9cf0c3a572748f87fcb50c",
     "select.rs": "16f12794164a60ea581d2873fd25663161183d3f82dc821d13fed59c41d6a378",
     "topcoat_color/LICENSE": "31e6a219ae462f11990b9a3d354504ea14d40004b0a3864534b1b5e039650537",
-    "topcoat_color/color.css": "9fd3edc40de16f1f4b5d299f4d129ed69682d156fab71c5118c2bdb36f3bd752",
-    "topcoat_color/color.js": "b9d30c24e00189e703d8999cb94643fbfe8c1e1b4a8e9a2561f89e0c47b572a0",
+    "topcoat_color/color.css": "067b69583f9f4fbc560b20f51e35345b36c2e450db31b76223119f5bf27fc780",
+    "topcoat_color/color.js": "5d51005f05742a5cf4f1361462b889a9d3fc2b047a1773adf715d4f1ae74118d",
     "topcoat_color/mod.rs": "913c3c78157338641ac5d6d1fef08125578f66c874f9666c26724227c8a7e307",
     "topcoat_datepicker/LICENSE": "31e6a219ae462f11990b9a3d354504ea14d40004b0a3864534b1b5e039650537",
     "topcoat_datepicker/datepicker.css": "e3a960ed4020e22424d33e53a6844349b665d839ab4d29146cb89935d80becba",
@@ -21,7 +21,7 @@
     "topcoat_datepicker/mod.rs": "981b3bcd2e2bf28d57d2186e25aa17d506fe26c45d1814c3cba8d9f82a74a028",
     "topcoat_select/LICENSE": "31e6a219ae462f11990b9a3d354504ea14d40004b0a3864534b1b5e039650537",
     "topcoat_select/mod.rs": "08617cb80e85c5ff9bffd3b72878ee64301e2f66934bb879a9b33f1ae62528e7",
-    "topcoat_select/select.css": "ca26a91046e6eac4c84730c8603ab60509d5e060618d350aba947bc34abf9a22",
+    "topcoat_select/select.css": "8baddef6e196d79cdd300b48e1ba72c24f2dc9d5e73a6ac7507ee2fd6303bc92",
     "topcoat_select/select.js": "5055664a18523b112ad1460c1ac90bcc307eca7dd063fdf2314c901d1e7cadca"
   }
 }

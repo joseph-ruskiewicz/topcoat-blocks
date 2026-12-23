@@ -88,7 +88,7 @@ impl ButtonSize {
 /// every variant.
 const BASE: StaticClass = class!(
     "inline-flex shrink-0 items-center justify-center border",
-    "text-sm font-medium whitespace-nowrap transition-colors outline-hidden select-none",
+    "text-sm font-medium whitespace-nowrap motion-safe:transition-colors outline-hidden select-none",
     "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15",
     "disabled:pointer-events-none disabled:opacity-50",
 );

@@ -118,7 +118,7 @@ pub async fn table_row(
     Ok(view! {
         <tr
             class=(class!(
-                "border-b border-border transition-colors hover:bg-foreground/5",
+                "border-b border-border motion-safe:transition-colors hover:bg-foreground/5",
                 attrs.remove("class"),
             ))
             (attrs)

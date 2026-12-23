@@ -287,7 +287,7 @@ main.h-dvh>.tb-example-tabs .tb-home{margin:0 auto 0 0}
     const related = document.createElement("div");
     related.className = "tb-related";
     related.innerHTML =
-      '<a href="/docs?library=' + name + '">Browse docs ↗</a> · <a href="/#home">More from Topcoat Blocks ↗</a><div></div>';
+      '<a href="/docs?library=' + name + '">Browse docs ↗</a> · <a href="/">More from Topcoat Blocks ↗</a><div></div>';
     for (const app of pairings[name]) {
       const link = document.createElement("a");
       link.href = "/" + app;
@@ -397,7 +397,7 @@ main.h-dvh>.tb-example-tabs .tb-home{margin:0 auto 0 0}
     row.replaceChildren("Install Topcoat Blocks skill", field, block);
     selector.onchange();
   }
-  const name = location.pathname.split("/")[1];
+  const name = document.getElementById("catalog") ? "" : location.pathname.split("/")[1];
   if (name === "foundations") {
     for (const install of document.querySelectorAll(".fb-sample > .fb-copy")) {
       const command = install.querySelector("code").textContent;

@@ -12,13 +12,13 @@ use crate::components::topcoat_checkout::*;
 async fn script(cx: &Cx) -> Result<Response> {
     Ok(Response::builder()
         .header("Content-Type", "text/javascript")
-        .body(Body::from(JS))?)
+        .body(Body::from(format!("{JS}\n{}", include_str!("demo.js"))))?)
 }
 #[route(GET "./checkout.css")]
 async fn stylesheet(cx: &Cx) -> Result<Response> {
     Ok(Response::builder()
         .header("Content-Type", "text/css")
-        .body(Body::from(CSS))?)
+        .body(Body::from(format!("{CSS}\n{}", include_str!("demo.css"))))?)
 }
 
 #[page]
@@ -27,6 +27,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
         .unwrap_or_default()
         .get("embed")
         .is_some_and(|v| v == "1");
+    let items = [("Linen notebook", 2400u32), ("Brass pen", 700)];
+    let order = Order {
+        subtotal: items.iter().map(|(_, price)| price).sum(),
+        shipping: vec![
+            ("Standard".into(), 500),
+            ("Express".into(), 1200),
+            ("Pickup".into(), 0),
+        ],
+    };
     Ok(view! {
         <!DOCTYPE html>
         <html lang="en">
@@ -66,7 +75,57 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 }
                 <main>
                     <h1>"Checkout review"</h1>
-                    checkout_review(data: sample())
+                    <section class="stationery-order">
+                        <div class="order-details">
+                            <div class="receipt">
+                                <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+                                    <circle cx="18" cy="18" r="18" fill="#d8f1e9"/>
+                                    <path d="M10 18l5 5 11-11" fill="none" stroke="#07574f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <div>
+                                    <h2>"Demo order confirmed"</h2>
+                                    <span>"Sample receipt #1042"</span>
+                                </div>
+                            </div>
+                            <div class="order-items">
+                                <svg class="stationery" viewBox="0 0 112 112" role="img" aria-label="Forest green linen notebook and brass pen">
+                                    <rect width="112" height="112" rx="12" fill="#f2ede3"/>
+                                    <g transform="rotate(-10 55 56)">
+                                        <rect x="20" y="17" width="63" height="85" rx="6" fill="#d6cebd"/>
+                                        <rect x="18" y="13" width="63" height="85" rx="5" fill="#143931"/>
+                                        <rect x="21" y="88" width="59" height="8" rx="3" fill="#fcf7e8"/>
+                                        <rect x="18" y="12" width="63" height="81" rx="5" fill="#275e51"/>
+                                        <path d="M25 12v81M71 12v81" stroke="#19463d" stroke-width="3"/>
+                                        <path d="M36 36h24M40 40h16" stroke="#e4c690" stroke-width="1.5"/>
+                                        <path d="M34 93v10l3-2 3 2V93" fill="#cb7849"/>
+                                    </g>
+                                    <g transform="rotate(9 93 55)">
+                                        <rect x="90" y="19" width="7" height="69" rx="3" fill="#ab7332"/>
+                                        <path d="M92 22v63" stroke="#f9db89" stroke-width="2"/>
+                                        <path d="M90 86l3.5 10 3.5-10M90 43h7" fill="#97632a" stroke="#694821"/>
+                                    </g>
+                                </svg>
+                                <div>
+                                    <h2>"Desk essentials"</h2>
+                                    for (name, price) in items {
+                                        <div class="amount"><span>(name)</span><span>(money(price))</span></div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="fulfillment">
+                                <div>
+                                    <strong class="destination"></strong>
+                                    <address></address>
+                                    <div class="arrival"></div>
+                                </div>
+                                <div>
+                                    <div class="amount"><span>"Subtotal"</span><span>(money(order.subtotal))</span></div>
+                                    <div class="amount"><span class="method"></span><span class="cost"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        checkout_review(data: order)
+                    </section>
                     if !embedded {
                         <article class="guide">
                             <section id="install">
@@ -114,13 +173,6 @@ async fn home(cx: &Cx) -> Result<impl View> {
     })
 }
 
-fn sample() -> Order {
-    Order {
-        subtotal: 3100,
-        shipping: vec![
-            ("Pickup".into(), 0),
-            ("Standard".into(), 500),
-            ("Express".into(), 1200),
-        ],
-    }
+fn money(cents: u32) -> String {
+    format!("${}.{:02}", cents / 100, cents % 100)
 }

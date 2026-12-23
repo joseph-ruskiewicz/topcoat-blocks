@@ -1,17 +1,10 @@
 document.querySelectorAll(".tb-checkout").forEach((root) => {
-  const $ = (s) => root.querySelector(s),
-    el = (parent, tag, text = "") => {
-      const n = document.createElement(tag);
-      n.textContent = text;
-      parent.append(n);
-      return n;
-    },
-    fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-
+  const $ = (s) => root.querySelector(s);
   let step = 0;
   const select = $("select"),
     next = $(".primary");
   function update() {
+    root.dataset.step = ["delivery", "review", "complete"][step];
     const total = Number($("output").dataset.total) + Number(select.value);
     next.disabled = select.selectedIndex < 0 || total > 4294967295;
     $("output").textContent = next.disabled

@@ -5,7 +5,46 @@ edition = "2024"
 publish = false
 license = "MIT"
 
+[features]
+default = ["local"]
+local = [
+    "dep:mime_guess",
+    "dep:regex",
+    "dep:serde_json",
+    "dep:topcoat-asset",
+    "dep:graph-demo",
+    "dep:prompt-demo",
+    "dep:grid-demo",
+    "dep:calendar-demo",
+    "dep:flow-demo",
+    "dep:forms-demo",
+    "dep:kanban-demo",
+    "dep:editor-demo",
+    "dep:tree-demo",
+    "dep:command-demo",
+    "dep:upload-demo",
+    "dep:foundations-demo",
+    "dep:dashboard-demo",
+]
+
 [dependencies]
+mime_guess = { version = "2", optional = true }
+regex = { version = "1", optional = true }
+serde_json = { version = "1", optional = true }
+topcoat-asset = { version = "0.12.1", features = ["bundler"], optional = true }
+graph-demo = { path = "libraries/topcoat-graph/site", optional = true }
+prompt-demo = { features = ["local-catalog"], path = "libraries/topcoat-prompt/site", optional = true }
+grid-demo = { features = ["local-catalog"], path = "libraries/topcoat-grid/site", optional = true }
+calendar-demo = { features = ["local-catalog"], path = "libraries/topcoat-calendar/site", optional = true }
+flow-demo = { features = ["local-catalog"], path = "libraries/topcoat-flow/site", optional = true }
+forms-demo = { features = ["local-catalog"], path = "libraries/topcoat-forms/site", optional = true }
+kanban-demo = { features = ["local-catalog"], path = "libraries/topcoat-kanban/site", optional = true }
+editor-demo = { features = ["local-catalog"], path = "libraries/topcoat-editor/site", optional = true }
+tree-demo = { features = ["local-catalog"], path = "libraries/topcoat-tree/site", optional = true }
+command-demo = { features = ["local-catalog"], path = "libraries/topcoat-command/site", optional = true }
+upload-demo = { features = ["local-catalog"], path = "libraries/topcoat-upload/site", optional = true }
+foundations-demo = { path = "libraries/topcoat-foundations/site", optional = true }
+dashboard-demo = { features = ["local-catalog"], path = "templates/sales-dashboard/site", optional = true }
 topcoat = { version = "0.12.1", features = ["icon-iconify","tailwind","ui"] }
 tokio = { version = "1", features = ["rt-multi-thread","macros"] }
 

@@ -57,6 +57,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core"),
     await weight.selectOption("700");
     assert.equal(await preview.evaluate(n => getComputedStyle(n).fontWeight), "700");
     await trigger.press("ArrowDown");
+    assert(await trigger.evaluate(el => {
+      const css = getComputedStyle(el);
+      return css.paddingInlineStart === "12px" && css.paddingInlineEnd === "12px" &&
+        parseFloat(css.columnGap) >= 12 && el.nextElementSibling.offsetWidth >= el.offsetWidth;
+    }));
     assert.equal(await p.evaluate(() => document.activeElement.dataset.action), "uppercase");
     await p.keyboard.press("Escape");
     assert(await trigger.evaluate(n => n === document.activeElement));

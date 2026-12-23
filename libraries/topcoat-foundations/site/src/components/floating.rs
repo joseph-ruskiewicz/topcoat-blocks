@@ -93,12 +93,13 @@ pub enum FloatingAnchor {
 
 impl FloatingAnchor {
     /// Positions the panel relative to its anchor. For popovers, also removes the
-    /// browser's default centering and adds a fade when the panel opens.
+    /// browser's default centering and fades the panel in and out.
     fn classes(self) -> StaticClass {
         match self {
             Self::Invoker => class!(
                 "inset-auto m-0 [position-anchor:auto]",
-                "transition-opacity starting:open:opacity-0 motion-reduce:transition-none",
+                "opacity-0 open:opacity-100 starting:open:opacity-0",
+                "motion-safe:[transition:opacity_150ms_ease-out,display_150ms_allow-discrete,overlay_150ms_allow-discrete]",
             ),
             Self::Scope => class!("fixed [position-anchor:--floating-anchor]"),
         }

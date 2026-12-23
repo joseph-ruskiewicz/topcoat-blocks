@@ -52,7 +52,7 @@ const BUBBLE: StaticClass = class!(
     "pointer-events-none hidden z-50 rounded-md bg-foreground px-2.5 py-1",
     "text-xs font-medium text-background",
     "opacity-0 shadow-sm whitespace-nowrap",
-    "[transition:opacity_150ms_ease-out,display_150ms_allow-discrete]",
+    "motion-safe:[transition:opacity_150ms_ease-out,display_150ms_allow-discrete]",
     "group-hover:block group-hover:opacity-100 starting:group-hover:opacity-0",
     "group-focus-within:block group-focus-within:opacity-100",
     "starting:group-focus-within:opacity-0",

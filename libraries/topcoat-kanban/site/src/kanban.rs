@@ -39,7 +39,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 <link rel="stylesheet" href=(tailwind::stylesheet!())>
                 <link rel="stylesheet" href="/kanban/kanban.css">
                 <script defer=(true) src="/kanban/kanban.js"></script>
-                if std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some() {
+                if cfg!(feature = "local-catalog") || std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some() {
                     if embedded {
                         <link rel="stylesheet" href="/dropdowns.css">
                     } else {

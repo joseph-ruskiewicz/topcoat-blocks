@@ -502,7 +502,9 @@ function stylesheet() {
 ` + (tokens["--topcoat-ink"] === "#ffffff" ? darkStyles : "")
   );
 }
-function page() {
+const embeddedTheme = mode === "themes" && window.parent !== window;
+
+function page(inline = false) {
   let markup = draft.html;
   for (const [url, data] of Object.entries(original.assets || {})) {
     markup = markup.replaceAll(url, data);
@@ -518,12 +520,22 @@ function page() {
     escape(draft.css, "style") +
     "\n" +
     stylesheet() +
+    (inline ? `
+      body.topcoat-theme{padding:0;display:flow-root}
+      .topcoat-theme main>section:has(>.tools:first-child){border-radius:0 0 var(--topcoat-radius) var(--topcoat-radius)}
+      .tb-select .options{max-height:none}
+    ` : "") +
     "</style><body class='embed topcoat-theme'><script>addEventListener('error',e=>parent.postMessage({id:'" +
     renderID +
     "',error:e.message},'*'));addEventListener('DOMContentLoaded',()=>parent.postMessage({id:'" +
     renderID +
     "',ready:true},'*'))<\/script>" +
     markup +
+    (inline ? `<script>
+      new ResizeObserver(([entry]) => {
+        parent.postMessage({id:"${renderID}",height:Math.ceil(entry.contentRect.height)}, "*");
+      }).observe(document.body);
+    </script>` : "") +
     "<script>" +
     escape(draft.js, "script") +
     "<\/script></body></html>"
@@ -565,7 +577,7 @@ function render() {
   } catch {}
   $("tokens").textContent = stylesheet();
   TopcoatCode.colorize($("tokens"), "css");
-  mountPreview(page());
+  mountPreview(page(embeddedTheme));
 }
 function preset() {
   const [a, s, r] = presets[$("preset").value];
@@ -584,7 +596,9 @@ function save(content, ext) {
 }
 window.addEventListener("message", (e) => {
   if (e.source !== $("preview").contentWindow || e.data?.id !== renderID) return;
-  if (typeof e.data.error === "string") {
+  if (embeddedTheme && Number.isSafeInteger(e.data.height) && e.data.height > 0) {
+    $("preview").style.height = Math.min(e.data.height, 20000) + "px";
+  } else if (typeof e.data.error === "string") {
     clearTimeout(previewTimer);
     $("status").className = "error";
     $("status").textContent = e.data.error.slice(0, 250);
