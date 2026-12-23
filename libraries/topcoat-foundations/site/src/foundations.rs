@@ -67,7 +67,8 @@ use crate::components::table::*;
 use crate::components::tabs::*;
 use crate::components::textarea::*;
 use crate::components::toast::*;
-use crate::components::toggle::*;
+use crate::components::toggle::{toggle, ToggleSize};
+use crate::components::toggle_group::*;
 use crate::components::tooltip::*;
 use crate::components::typography::*;
 
@@ -163,7 +164,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 aria-label="Find a component"
                             >
                             <a href="#built-ins">"Topcoat UI · 34"</a>
-                            <a href="#extensions">"Blocks · 15"</a>
+                            <a href="#extensions">"Blocks · 16"</a>
                         </div>
                         <p hidden=(true) data-no-results="">
                             "No matching components."
@@ -395,17 +396,273 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             )
                             sample(
                                 name: "button_group",
-                                button_group(
-                                    label: "Text alignment",
-                                    for align in ["Left", "Center", "Right"] {
-                                        <button
-                                            type="button"
-                                            aria-pressed=((align == "Left").to_string())
-                                        >
-                                            (align)
-                                        </button>
-                                    }
-                                )
+                                <div id="button_group-basic" data-example="Previous and next" class="min-w-0 max-w-full">
+                                    button_group(
+                                        label: "Pages",
+                                        button(variant: ButtonVariant::Outline, attrs: attributes! { data-page-step="-1" }, "Previous")
+                                        button_group_text(<output>"2 / 5"</output>)
+                                        button(variant: ButtonVariant::Outline, attrs: attributes! { data-page-step="1" }, "Next")
+                                    )
+                                </div>
+                                <div id="button_group-vertical" data-example="Vertical zoom controls" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Zoom",
+                                        orientation: ButtonGroupOrientation::Vertical,
+                                        button(
+                                            variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                            attrs: attributes! { aria-label="Zoom in" data-zoom="10" },
+                                            icon(data: iconify_icon!("lucide:plus"))
+                                        )
+                                        button(variant: ButtonVariant::Outline, attrs: attributes! { aria-label="Reset zoom" data-zoom="0" class="min-w-20" }, "100%")
+                                        button(
+                                            variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                            attrs: attributes! { aria-label="Zoom out" data-zoom="-10" },
+                                            icon(data: iconify_icon!("lucide:minus"))
+                                        )
+                                    )
+                                </div>
+                                <div id="button_group-icons" data-example="Cut, copy and paste" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Edit selection",
+                                        button(
+                                            variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                            attrs: attributes! { aria-label="Cut" data-edit="cut" },
+                                            icon(data: iconify_icon!("lucide:scissors"))
+                                        )
+                                        button(
+                                            variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                            attrs: attributes! { aria-label="Copy" data-edit="copy" },
+                                            icon(data: iconify_icon!("lucide:copy"))
+                                        )
+                                        button(
+                                            variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                            attrs: attributes! { aria-label="Paste" data-edit="paste" },
+                                            icon(data: iconify_icon!("lucide:clipboard"))
+                                        )
+                                    )
+                                    <p class="mt-3 text-sm"><output data-clip="">"Sample text"</output></p>
+                                </div>
+                                <div id="button_group-sizes" data-example="Sizes" class="min-w-0 max-w-full" hidden=(true)>
+                                    <div class="grid justify-items-center gap-3">
+                                        for (size, label) in [
+                                            (ButtonSize::Xs, "Extra small"), (ButtonSize::Sm, "Small"),
+                                            (ButtonSize::Md, "Default"), (ButtonSize::Lg, "Large"),
+                                        ] {
+                                            button_group(
+                                                label: label,
+                                                button(size: size, variant: ButtonVariant::Outline, "Back")
+                                                button(size: size, variant: ButtonVariant::Outline, (label))
+                                            )
+                                        }
+                                    </div>
+                                </div>
+                                <div id="button_group-nested" data-example="Nested toolbar" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Document actions",
+                                        button_group(
+                                            label: "History",
+                                            button(
+                                                variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                                attrs: attributes! { aria-label="Undo" },
+                                                icon(data: iconify_icon!("lucide:undo-2"))
+                                            )
+                                            button(
+                                                variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                                attrs: attributes! { aria-label="Redo" },
+                                                icon(data: iconify_icon!("lucide:redo-2"))
+                                            )
+                                        )
+                                        button_group(
+                                            label: "Document",
+                                            button(
+                                                variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                                attrs: attributes! { aria-label="Print" },
+                                                icon(data: iconify_icon!("lucide:printer"))
+                                            )
+                                            button(
+                                                variant: ButtonVariant::Outline, size: ButtonSize::Icon,
+                                                attrs: attributes! { aria-label="Download" },
+                                                icon(data: iconify_icon!("lucide:download"))
+                                            )
+                                        )
+                                    )
+                                </div>
+                                <div id="button_group-separator" data-example="Separator" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Draft actions",
+                                        button(variant: ButtonVariant::Secondary, "Edit")
+                                        button_group_separator()
+                                        button(variant: ButtonVariant::Secondary, "Duplicate")
+                                    )
+                                </div>
+                                <div id="button_group-split" data-example="Split button" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Save options",
+                                        button("Save")
+                                        button_group_separator()
+                                        dropdown_menu_trigger(
+                                            target: "save-options",
+                                            attrs: attributes! {
+                                                aria-label="More save options"
+                                                class=(button_variants(ButtonVariant::Primary, ButtonSize::Icon))
+                                            },
+                                            icon(data: iconify_icon!("lucide:chevron-down"))
+                                        )
+                                    )
+                                    dropdown_menu_content(
+                                        id: "save-options", align: FloatingAlign::End,
+                                        dropdown_menu_item(close: Some("save-options"), "Save as draft")
+                                        dropdown_menu_item(close: Some("save-options"), "Save a copy")
+                                    )
+                                </div>
+                                <div id="button_group-input" data-example="Search with an input" class="min-w-0 max-w-full" hidden=(true)>
+                                    <form data-project-search="">
+                                        button_group(
+                                            label: "Project search",
+                                            input(attrs: attributes! { type="search" aria-label="Project name" placeholder="Search projects" })
+                                            button(attrs: attributes! { type="submit" }, "Search")
+                                        )
+                                        <output class="mt-2 block text-sm">"Atlas, Studio, North"</output>
+                                    </form>
+                                </div>
+                                <div id="button_group-input-group" data-example="URL with copy and open" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Documentation link",
+                                        input_group(
+                                            label: "Address",
+                                            input(attrs: attributes! { aria-label="Documentation URL" value="https://topcoat-blocks.dev/docs/start" readonly=(true) })
+                                            input_group_addon(align: InputGroupAlign::InlineEnd, input_group_copy_button())
+                                        )
+                                        <a href="https://topcoat-blocks.dev/docs/start" target="_blank" rel="noopener"
+                                            class=(button_variants(ButtonVariant::Outline, ButtonSize::Md))>"Open"</a>
+                                    )
+                                </div>
+                                <div id="button_group-dropdown" data-example="Dropdown menu" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Message actions",
+                                        button(variant: ButtonVariant::Outline, "Reply")
+                                        dropdown_menu_trigger(
+                                            target: "message-actions",
+                                            attrs: attributes! { class=(button_variants(ButtonVariant::Outline, ButtonSize::Md)) },
+                                            "More"
+                                            icon(data: iconify_icon!("lucide:chevron-down"))
+                                        )
+                                    )
+                                    dropdown_menu_content(
+                                        id: "message-actions", align: FloatingAlign::End,
+                                        dropdown_menu_item(close: Some("message-actions"), "Forward")
+                                        dropdown_menu_item(close: Some("message-actions"), "Archive")
+                                    )
+                                </div>
+                                <div id="button_group-select" data-example="Export format" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Export data",
+                                        select(
+                                            attrs: attributes! { aria-label="Export format" },
+                                            <option>"CSV"</option>
+                                            <option>"JSON"</option>
+                                        )
+                                        button(attrs: attributes! { data-export="" }, "Export")
+                                    )
+                                </div>
+                                <div id="button_group-popover" data-example="Filter popover" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Project filters",
+                                        popover_trigger(
+                                            target: "project-filters",
+                                            attrs: attributes! { class=(button_variants(ButtonVariant::Outline, ButtonSize::Md)) },
+                                            "Filters"
+                                        )
+                                        button(variant: ButtonVariant::Outline, attrs: attributes! { data-reset-filter="" }, "Reset")
+                                    )
+                                    popover_content(
+                                        id: "project-filters",
+                                        <label class="flex items-center gap-2">
+                                            checkbox()
+                                            "Active projects only"
+                                        </label>
+                                    )
+                                </div>
+                                <div id="button_group-disabled" data-example="Disabled action" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "Pages",
+                                        button(variant: ButtonVariant::Outline, attrs: attributes! { disabled=(true) }, "Previous")
+                                        button(variant: ButtonVariant::Outline, "Next")
+                                    )
+                                </div>
+                                <div id="button_group-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
+                                    button_group(
+                                        label: "التنقل",
+                                        attrs: attributes! { dir="rtl" lang="ar" },
+                                        button(variant: ButtonVariant::Outline, "السابق")
+                                        button(variant: ButtonVariant::Outline, "التالي")
+                                    )
+                                </div>
+                            )
+                            sample(
+                                name: "toggle_group",
+                                <div id="toggle_group-alignment" data-example="Text alignment" class="min-w-0 max-w-full">
+                                    toggle_group(
+                                        label: "Text alignment",
+                                        required: true,
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="alignment" value="left" checked=(true) }, "Left")
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="alignment" value="center" }, "Center")
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="alignment" value="right" }, "Right")
+                                    )
+                                </div>
+                                <div id="toggle_group-optional" data-example="Single · optional" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Time range",
+                                        toggle(attrs: attributes! { name="optional" value="day" }, "Day")
+                                        toggle(attrs: attributes! { name="optional" value="week" }, "Week")
+                                        toggle(attrs: attributes! { name="optional" value="month" }, "Month")
+                                    )
+                                </div>
+                                <div id="toggle_group-multiple" data-example="Multiple" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Formatting",
+                                        mode: ToggleGroupMode::Multiple,
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="multiple" value="bold" checked=(true) aria-label="Bold" }, icon(data: iconify_icon!("lucide:bold")))
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="multiple" value="italic" aria-label="Italic" }, icon(data: iconify_icon!("lucide:italic")))
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="multiple" value="underline" aria-label="Underline" }, icon(data: iconify_icon!("lucide:underline")))
+                                    )
+                                </div>
+                                <div id="toggle_group-required-many" data-example="Multiple · required" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Channels",
+                                        mode: ToggleGroupMode::Multiple, required: true,
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="required-many" value="email" checked=(true) }, "Email")
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="required-many" value="sms" }, "SMS")
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="required-many" value="push" }, "Push")
+                                    )
+                                </div>
+                                <div id="toggle_group-vertical" data-example="Vertical" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "View",
+                                        vertical: true,
+                                        toggle(attrs: attributes! { name="vertical" value="list" checked=(true) }, "List")
+                                        toggle(attrs: attributes! { name="vertical" value="grid" }, "Grid")
+                                        toggle(attrs: attributes! { name="vertical" value="board" }, "Board")
+                                    )
+                                </div>
+                                <div id="toggle_group-disabled" data-example="Disabled option" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "Theme",
+                                        required: true,
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="disabled" value="light" checked=(true) }, "Light")
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="disabled" value="dark" disabled=(true) }, "Dark")
+                                        toggle(size: ToggleSize::Sm, attrs: attributes! { name="disabled" value="auto" }, "Auto")
+                                    )
+                                </div>
+                                <div id="toggle_group-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
+                                    toggle_group(
+                                        label: "الفترة",
+                                        attrs: attributes! { dir="rtl" lang="ar" },
+                                        toggle(attrs: attributes! { name="rtl" value="يوم" checked=(true) }, "يوم")
+                                        toggle(attrs: attributes! { name="rtl" value="أسبوع" }, "أسبوع")
+                                        toggle(attrs: attributes! { name="rtl" value="شهر" }, "شهر")
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "input_otp",
@@ -734,7 +991,88 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         </div>
                                     </div>
                                 )
-                                sample(core: true, name: "button", button("Save changes"))
+                                sample(
+                                    core: true,
+                                    name: "button",
+                                    <div id="button-primary" data-example="Primary" class="min-w-0 max-w-full">
+                                        button("Save changes")
+                                    </div>
+                                    <div id="button-secondary" data-example="Secondary" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(variant: ButtonVariant::Secondary, "Duplicate")
+                                    </div>
+                                    <div id="button-outline" data-example="Outline" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(variant: ButtonVariant::Outline, "Preview")
+                                    </div>
+                                    <div id="button-ghost" data-example="Ghost" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(variant: ButtonVariant::Ghost, "More options")
+                                    </div>
+                                    <div id="button-destructive" data-example="Destructive" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(variant: ButtonVariant::Destructive, "Delete draft")
+                                    </div>
+                                    <div id="button-link" data-example="Link" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(variant: ButtonVariant::Link, "View details")
+                                    </div>
+                                    <div id="button-sizes" data-example="Sizes" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="flex flex-wrap items-center justify-center gap-2">
+                                            button(size: ButtonSize::Xs, "XS")
+                                            button(size: ButtonSize::Sm, "Small")
+                                            button("Default")
+                                            button(size: ButtonSize::Lg, "Large")
+                                        </div>
+                                    </div>
+                                    <div id="button-icons" data-example="Icon sizes" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="flex items-center gap-2">
+                                            for (size, label) in [
+                                                (ButtonSize::IconXs, "Extra small"), (ButtonSize::IconSm, "Small"),
+                                                (ButtonSize::Icon, "Default"), (ButtonSize::IconLg, "Large"),
+                                            ] {
+                                                button(
+                                                    variant: ButtonVariant::Outline, size: size,
+                                                    attrs: attributes! { aria-label=(format!("Add · {label}")) },
+                                                    icon(data: iconify_icon!("lucide:plus"))
+                                                )
+                                            }
+                                        </div>
+                                    </div>
+                                    <div id="button-leading" data-example="Leading icon" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(
+                                            icon(data: iconify_icon!("lucide:plus"), attrs: attributes! { data-icon="inline-start" })
+                                            "New project"
+                                        )
+                                    </div>
+                                    <div id="button-trailing" data-example="Trailing icon" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(
+                                            "Continue"
+                                            icon(data: iconify_icon!("lucide:arrow-right"), attrs: attributes! { data-icon="inline-end" })
+                                        )
+                                    </div>
+                                    <div id="button-pill" data-example="Rounded" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(attrs: attributes! { style="border-radius:9999px" }, "Follow")
+                                    </div>
+                                    <div id="button-loading" data-example="Loading" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(
+                                            attrs: attributes! { data-save="" class="min-w-28" },
+                                            <span hidden=(true) data-icon="inline-start">spinner(label: "Saving")</span>
+                                            <span>"Save draft"</span>
+                                        )
+                                    </div>
+                                    <div id="button-disabled" data-example="Disabled" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(attrs: attributes! { disabled=(true) }, "Unavailable")
+                                    </div>
+                                    <div id="button-anchor" data-example="Link styled as a button" class="min-w-0 max-w-full" hidden=(true)>
+                                        <a href="/docs/start" target="_blank" rel="noopener"
+                                            class=(button_variants(ButtonVariant::Outline, ButtonSize::Md))>
+                                            "Open docs"
+                                        </a>
+                                    </div>
+                                    <div id="button-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
+                                        button(
+                                            attrs: attributes! { dir="rtl" lang="ar" },
+                                            "التالي"
+                                            icon(data: iconify_icon!("lucide:arrow-left"), attrs: attributes! { data-icon="inline-end" })
+                                        )
+                                    </div>
+                                )
                                 sample(
                                     core: true,
                                     name: "card",

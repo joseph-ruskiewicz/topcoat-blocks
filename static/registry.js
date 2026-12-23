@@ -74,6 +74,7 @@ const registry = {
     "input_otp",
     "input_group",
     "button_group",
+    "toggle_group",
     "empty",
     "item",
     "collapsible",

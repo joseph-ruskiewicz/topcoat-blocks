@@ -11,7 +11,7 @@ const assert = require("node:assert/strict");
     const $ = selector => page.locator(selector);
     await page.goto(process.argv[2] || "https://topcoat-blocks.dev/foundations");
     assert.equal(await $("#built-ins .fb-sample").count(),34);
-    assert.equal(await $("#extensions .fb-sample").count(),15);
+    assert.equal(await $("#extensions .fb-sample").count(),16);
     assert.deepEqual(await $("#spinner .fb-preview svg").evaluateAll(nodes =>
       nodes.map(node => [node.clientWidth, node.clientHeight])), [[16,16],[24,24],[32,32],[48,48]]);
     assert.equal(await $("#table tbody tr").count(), 3);
@@ -194,13 +194,12 @@ const assert = require("node:assert/strict");
     await workspace.fill("studio");
     assert.equal(await workspace.inputValue(), "studio");
     await workspace.fill("");
-    const segments = $("#button_group .tf-button_group > button");
-    assert.deepEqual(await segments.evaluateAll(nodes => nodes.map(el => {
-      const style = getComputedStyle(el);
-      return [style.borderRadius, style.borderTopWidth, style.borderInlineStartWidth];
-    })), [["0px","0px","0px"],["0px","0px","1px"],["0px","0px","1px"]]);
-    await segments.nth(1).click();
-    assert.deepEqual(await segments.evaluateAll(nodes => nodes.map(el => el.ariaPressed)), ["false","true","false"]);
+    const pages = $("#button_group-basic");
+    await pages.getByText("Next").click();
+    assert.equal(await pages.locator("output").innerText(), "3 / 5");
+    const alignment = $("#toggle_group-alignment");
+    await alignment.locator("label").nth(1).click();
+    assert.deepEqual(await alignment.locator("input").evaluateAll(items => items.map(el => el.checked)), [false,true,false]);
     const avatar = $("#avatar .fb-preview");
     const examples = avatar.locator('[role="img"]');
     assert.deepEqual(await examples.evaluateAll(nodes => nodes.map(el => el.offsetWidth)), [32,32,40,40,48,48,64,64]);
@@ -404,7 +403,7 @@ const assert = require("node:assert/strict");
     }
     await page.goto(new URL("/docs?library=foundations", page.url()).href);
     await $("#guide").waitFor();
-    assert.equal(await $("#modules button").count(),49);
+    assert.equal(await $("#modules button").count(),50);
     await $("#modules button").filter({hasText:/^button$/}).click();
     assert.equal(await $("#commands").innerText(),"topcoat-blocks add button");
     await $("#modules button").filter({hasText:/^button_group$/}).click();

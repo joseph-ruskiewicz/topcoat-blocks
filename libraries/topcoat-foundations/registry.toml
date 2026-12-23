@@ -15,6 +15,10 @@ source = "components/input_group.rs"
 [components.button_group]
 source = "components/button_group.rs"
 
+[components.toggle_group]
+source = "components/toggle_group.rs"
+dependencies = ["toggle"]
+
 [components.empty]
 source = "components/empty.rs"
 

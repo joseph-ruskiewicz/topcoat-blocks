@@ -5,8 +5,10 @@ cd "$(dirname "$0")/.."
 root=$PWD
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
-cargo install --locked --path crates/topcoat-blocks --root "$temp" --debug
-export PATH="$temp/bin:$PATH"
+cargo install --locked --path crates/topcoat-blocks --root "$temp" --target-dir "$temp/build" --debug
+# Keep the CLI's automatic shared skill refresh inside the test directory.
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+export PATH="$temp/bin:$PATH" HOME="$temp"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/target/registry-test}"
 cd "$temp"
 topcoat new demo --minimal --ui --interaction topcoat --tailwind --icons iconify --no-git
@@ -29,7 +31,15 @@ test -f src/components/dialog.rs
 topcoat-blocks remove sheet input
 cmp ../original.rs src/components/input.rs
 test ! -f src/components/dialog.rs
+topcoat-blocks add toggle_group
+test -f src/components/toggle.rs
+grep -q ToggleGroupMode src/components/toggle_group.rs
+grep -q tf-toggle_group src/components/topcoat_foundations/foundations.js
+topcoat-blocks remove toggle_group
+test ! -f src/components/toggle.rs
 topcoat-blocks add topcoat-foundations
+grep -q IconXs src/components/button.rs
+grep -q button_group_separator src/components/button_group.rs
 test -f src/components/foundation_select.rs
 grep -q input_group_password_toggle src/components/input_group.rs
 grep -q input_group_copy_button src/components/input_group.rs
@@ -60,7 +70,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 state = json.loads(Path('topcoat-blocks.json').read_text())
-assert len(state["requested"]) == 141
+assert len(state["requested"]) == 142
 for name in state["hashes"]:
     assert (Path("src/components") / name).is_file(), name
 manifest = Path("Cargo.toml").read_text()

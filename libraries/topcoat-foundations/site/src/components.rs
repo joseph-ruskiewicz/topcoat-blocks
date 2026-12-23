@@ -42,6 +42,8 @@ pub mod input_otp;
 pub mod input_group;
 #[path = "../../components/button_group.rs"]
 pub mod button_group;
+#[path = "../../components/toggle_group.rs"]
+pub mod toggle_group;
 #[path = "../../components/empty.rs"]
 pub mod empty;
 #[path = "../../components/item.rs"]

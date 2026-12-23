@@ -1,5 +1,34 @@
 (() => {
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+  for (const group of all(".tf-toggle_group")) {
+    const items = () => all('input[type="checkbox"]', group)
+      .filter(el => el.closest(".tf-toggle_group") === group);
+    const required = group.dataset.required === "true";
+    const multiple = group.dataset.multiple === "true";
+    function sync(changed) {
+      const inputs = items();
+      const selected = changed?.checked ? changed : inputs.find(el => el.checked && !el.disabled);
+      if (!multiple && selected) {
+        for (const el of inputs) if (el !== selected && !el.disabled) el.checked = false;
+      }
+      if (required) {
+        const first = inputs.find(el => !el.disabled);
+        for (const el of inputs) {
+          el.setCustomValidity(!selected && el === first ? "Select at least one option." : "");
+        }
+      }
+    }
+    group.addEventListener("click", event => {
+      const el = event.target;
+      if (required && items().includes(el) && !el.checked && !items().some(i => i.checked && !i.disabled))
+        event.preventDefault();
+    });
+    group.addEventListener("input", event => {
+      if (items().includes(event.target)) sync(event.target);
+    });
+    items()[0]?.form?.addEventListener("reset", () => queueMicrotask(() => sync()));
+    sync();
+  }
   for (const root of all(".tf-toast")) {
     const panel = root.querySelector("[role=status] > div");
     const trigger = root.querySelector("[data-show-toast]");

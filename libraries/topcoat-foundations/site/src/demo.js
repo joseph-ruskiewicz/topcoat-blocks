@@ -1,6 +1,6 @@
 (() => {
   const gallery = document.querySelector(".fb-gallery");
-  const search = gallery.querySelector("input[type=search]");
+  const search = gallery.querySelector(".fb-tools input[type=search]");
   if (search) {
     search.oninput = () => {
       const q = search.value.trim().toLowerCase().replace(/[ _-]+/g,"");
@@ -70,13 +70,85 @@ for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
   });
 }
 
+// Source: button
+for (const save of document.querySelectorAll("button[data-save]")) {
+  save.onclick = () => {
+    save.disabled = true;
+    save.setAttribute("aria-busy", "true");
+    save.firstElementChild.hidden = false;
+    save.lastElementChild.textContent = "Saving…";
+    setTimeout(() => {
+      save.firstElementChild.hidden = true;
+      save.lastElementChild.textContent = "Saved";
+      save.removeAttribute("aria-busy");
+      setTimeout(() => {
+        save.lastElementChild.textContent = "Save draft";
+        save.disabled = false;
+      }, 900);
+    }, 1200);
+  };
+}
+
 // Source: button_group
-document.addEventListener("click", e => {
-  const segment = e.target.closest(".tf-button_group > button");
-  if (segment)
-    for (const b of segment.parentElement.querySelectorAll(":scope > button"))
-      b.setAttribute("aria-pressed",String(b === segment));
-});
+for (const group of document.querySelectorAll(".tf-button_group")) {
+  const output = group.querySelector("output");
+  const zoom = group.querySelector('[data-zoom="0"]');
+  // Keep clipboard actions inside the sample.
+  let clipboard = "Sample text";
+  group.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button || button.closest(".tf-button_group") !== group) return;
+    if (button.hasAttribute("data-page-step")) {
+      const page = parseInt(output.value, 10) + Number(button.dataset.pageStep);
+      output.value = page + " / 5";
+      group.firstElementChild.disabled = page === 1;
+      group.lastElementChild.disabled = page === 5;
+    }
+    if (button.hasAttribute("data-zoom")) {
+      const step = Number(button.dataset.zoom);
+      const value = step ? parseInt(zoom.textContent, 10) + step : 100;
+      zoom.textContent = value + "%";
+      group.firstElementChild.disabled = value >= 200;
+      group.lastElementChild.disabled = value <= 10;
+    }
+    if (button.dataset.edit) {
+      const text = group.parentElement.querySelector("[data-clip]");
+      if (button.dataset.edit === "paste") text.value = clipboard;
+      else if (text.value) {
+        clipboard = text.value;
+        if (button.dataset.edit === "cut") text.value = "";
+      }
+    }
+    if (button.hasAttribute("data-export")) {
+      const json = group.querySelector("select").value === "JSON";
+      const link = document.createElement("a");
+      link.download = json ? "projects.json" : "projects.csv";
+      link.href = URL.createObjectURL(new Blob([json ? JSON.stringify([{project:"Atlas"}]) : "project\nAtlas\n"],
+        {type:json ? "application/json" : "text/csv"}));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    if (button.hasAttribute("data-reset-filter")) {
+      const checkbox = document.querySelector("#project-filters input");
+      checkbox.checked = false;
+      checkbox.dispatchEvent(new Event("change", {bubbles:true}));
+    }
+  });
+}
+for (const form of document.querySelectorAll("[data-project-search]")) {
+  form.onsubmit = event => {
+    event.preventDefault();
+    const query = form.querySelector("input").value.trim().toLowerCase();
+    const matches = ["Atlas", "Studio", "North"].filter(name => name.toLowerCase().includes(query));
+    form.querySelector("output").value = matches.join(", ") || "No matches";
+  };
+}
+for (const filter of document.querySelectorAll("#project-filters input")) {
+  filter.onchange = () => {
+    document.querySelector('[popovertarget="project-filters"]').textContent =
+      filter.checked ? "Filters (1)" : "Filters";
+  };
+}
 
 // Source: menubar context_menu
 document.addEventListener("menuaction", e => {

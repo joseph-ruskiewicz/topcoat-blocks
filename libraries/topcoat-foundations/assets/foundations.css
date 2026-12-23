@@ -1,4 +1,4 @@
-:where(.tf-toast,.tf-button_group,.tf-context_menu,.tf-menubar,.tf-carousel,.tf-item,.tf-empty,.tf-input_group,.tf-otp,.tf-input_otp,.tf-scroll_area,.tf-collapsible,.tf-typography) {
+:where(.tf-toast,.tf-button_group,.tf-toggle_group,.tf-context_menu,.tf-menubar,.tf-carousel,.tf-item,.tf-empty,.tf-input_group,.tf-otp,.tf-input_otp,.tf-scroll_area,.tf-collapsible,.tf-typography) {
   --tf-line:color-mix(in srgb,currentColor 22%,transparent);
   --tf-soft:color-mix(in srgb,currentColor 7%,transparent);
   --tf-bg:var(--background,Canvas);
@@ -53,19 +53,48 @@
 .tf-otp:not([data-ready]) .tf-input_otp[aria-invalid="true"] {border-color:var(--destructive,#bc3434)}
 .tf-input_otp:disabled + .tf-otp-boxes {opacity:.5}
 .tf-otp[data-ready] .tf-input_otp:disabled {cursor:not-allowed}
-.tf-button_group {
-  display:inline-flex; align-items:stretch; border:1px solid var(--tf-line); border-radius:.55rem;
-  max-width:100%;
+.tf-button_group,.tf-toggle_group {
+  display:inline-flex; max-width:100%; min-width:0; align-items:stretch; vertical-align:middle;
 }
-.tf-button_group {display:inline-grid; grid-auto-flow:column; grid-auto-columns:1fr; overflow:hidden}
-.tf-button_group > button {
-  font:inherit; color:inherit; cursor:pointer; background:transparent;
-  border:0; border-radius:0; padding:.45rem .8rem; min-height:2.25rem;
+.tf-button_group[data-orientation=vertical],.tf-toggle_group[data-vertical=true] {flex-direction:column}
+.tf-button_group[data-orientation=vertical] > :is(button,a) {width:auto}
+.tf-button_group > button:not([class]) {
+  font:inherit; cursor:pointer; background:transparent; border:1px solid var(--tf-line);
+  border-radius:.5rem; padding:.4rem .7rem;
 }
-.tf-button_group > button+button {border-inline-start:1px solid var(--tf-line)}
-.tf-button_group > button:hover {background:var(--tf-soft)}
-.tf-button_group > button[aria-pressed=true] {background:var(--foreground,CanvasText); color:var(--tf-bg)}
-.tf-button_group > button:focus-visible {outline:2px solid currentColor; outline-offset:-4px}
+.tf-button_group > button:not([class]):hover {background:var(--tf-soft)}
+.tf-button_group > * {position:relative; min-width:0}
+.tf-button_group > :focus-within {z-index:1}
+.tf-button_group > [data-button-text] {
+  display:inline-flex; align-items:center; justify-content:center; padding-inline:.65rem;
+  font-size:.875rem; border:1px solid var(--border,var(--tf-line)); border-radius:.5rem;
+}
+.tf-button_group > [data-group-separator] {flex:none; background:var(--tf-line)}
+.tf-button_group[data-orientation=horizontal] > [data-group-separator] {width:1px}
+.tf-button_group[data-orientation=vertical] > [data-group-separator] {height:1px}
+.tf-button_group[data-orientation=horizontal] > :not(:first-child),
+.tf-button_group[data-orientation=horizontal] > span:not(:first-child) > select {
+  border-start-start-radius:0; border-end-start-radius:0;
+}
+.tf-button_group[data-orientation=horizontal] > :not(:last-child),
+.tf-button_group[data-orientation=horizontal] > span:not(:last-child) > select {
+  border-start-end-radius:0; border-end-end-radius:0;
+}
+.tf-button_group[data-orientation=vertical] > :not(:first-child),
+.tf-button_group[data-orientation=vertical] > span:not(:first-child) > select {
+  border-start-start-radius:0; border-start-end-radius:0;
+}
+.tf-button_group[data-orientation=vertical] > :not(:last-child),
+.tf-button_group[data-orientation=vertical] > span:not(:last-child) > select {
+  border-end-start-radius:0; border-end-end-radius:0;
+}
+.tf-button_group[data-orientation=horizontal] > :not([data-group-separator]) + :not([data-group-separator]) {margin-inline-start:-1px}
+.tf-button_group[data-orientation=vertical] > :not([data-group-separator]) + :not([data-group-separator]) {margin-block-start:-1px}
+.tf-button_group:has(> .tf-button_group) {gap:.5rem; flex-wrap:wrap}
+.tf-button_group[data-orientation] > .tf-button_group + .tf-button_group {margin:0}
+.tf-toggle_group {gap:.125rem; padding:.1875rem; border:1px solid var(--border,var(--tf-line)); border-radius:.65rem}
+.tf-toggle_group > label:has(:checked) {background:var(--foreground,CanvasText); color:var(--tf-bg)}
+.tf-toggle_group > label:has(:focus-visible) {outline:2px solid var(--ring,Highlight); outline-offset:1px}
 .tf-input_group {
   display:inline-flex; align-items:center; gap:.375rem; min-width:0; max-width:100%;
   margin:0; padding:0 .75rem; border:1px solid var(--border,var(--tf-line)); border-radius:.5rem;

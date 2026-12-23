@@ -21,6 +21,8 @@ pub enum ButtonVariant {
     Ghost,
     /// A destructive-filled button for actions such as deleting data.
     Destructive,
+    /// An action styled like a text link.
+    Link,
 }
 
 impl ButtonVariant {
@@ -46,6 +48,7 @@ impl ButtonVariant {
             Self::Ghost => class!(
                 "border-transparent text-foreground hover:bg-foreground/5 active:bg-foreground/10",
             ),
+            Self::Link => class!("border-transparent text-primary underline-offset-4 hover:underline"),
             Self::Destructive => class!(
                 "border-transparent bg-destructive text-destructive-foreground shadow-xs",
                 "focus-visible:inset-ring-1 focus-visible:inset-ring-destructive-foreground",
@@ -61,6 +64,7 @@ impl ButtonVariant {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[allow(dead_code)]
 pub enum ButtonSize {
+    Xs,
     /// A compact button.
     Sm,
     /// The standard button size.
@@ -70,15 +74,22 @@ pub enum ButtonSize {
     Lg,
     /// A square button sized for a single icon.
     Icon,
+    IconXs,
+    IconSm,
+    IconLg,
 }
 
 impl ButtonSize {
     /// Classes for the button dimensions. Text size stays the same across sizes.
     fn classes(self) -> StaticClass {
         match self {
-            Self::Sm => class!("h-8 gap-1.5 rounded-md px-3"),
-            Self::Md => class!("h-9 gap-2 rounded-lg px-4"),
-            Self::Lg => class!("h-10 gap-2 rounded-lg px-5"),
+            Self::Xs => class!("h-6 gap-1 rounded-md px-2 has-[[data-icon=inline-start]]:ps-1.5 has-[[data-icon=inline-end]]:pe-1.5"),
+            Self::Sm => class!("h-8 gap-1.5 rounded-md px-3 has-[[data-icon=inline-start]]:ps-2 has-[[data-icon=inline-end]]:pe-2"),
+            Self::Md => class!("h-9 gap-2 rounded-lg px-4 has-[[data-icon=inline-start]]:ps-3 has-[[data-icon=inline-end]]:pe-3"),
+            Self::Lg => class!("h-10 gap-2 rounded-lg px-5 has-[[data-icon=inline-start]]:ps-4 has-[[data-icon=inline-end]]:pe-4"),
+            Self::IconXs => class!("size-6 rounded-md"),
+            Self::IconSm => class!("size-8 rounded-md"),
+            Self::IconLg => class!("size-10 rounded-lg"),
             Self::Icon => class!("size-9 rounded-lg"),
         }
     }
@@ -117,6 +128,7 @@ pub fn button_variants(
 ///
 /// `variant` defaults to `Primary` and `size` to `Md`. Pass the content as children.
 /// `attrs` are forwarded to the `<button>`, with extra classes added to its classes.
+/// Mark an icon with data-icon="inline-start" or "inline-end" for logical spacing.
 /// Use [`button_variants`] to apply the same styling to another element.
 ///
 /// ```ignore

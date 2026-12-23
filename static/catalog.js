@@ -199,6 +199,9 @@
       case "attachment":
         return `<div class="mini-drop">${glyph('<path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/>')}Drop files here</div>`;
       case "button_group":
+        return plate('<b class="mini-action">Previous</b>　 2 / 5　 Next');
+      case "toggle_group":
+        return plate('Left　 <b class="mini-action">Center</b>　 Right');
       case "tabs":
       case "tab_group":
       case "navigation_menu":
@@ -1024,8 +1027,15 @@
       case "menubar": case "context_menu":
         listen("menuaction", "[role=menubar], .tf-context_menu", (_, e) => e.detail.action);
         break;
+      case "toggle_group":
+        listen("change", "input", el =>
+          [...el.closest(".tf-toggle_group").querySelectorAll("input:checked")]
+            .map(item => item.getAttribute("aria-label") || item.value).join(", ") || "None");
+        break;
       case "button": case "button_group": case "tabs": case "pagination":
-        listen("click", "button, a", el => el.textContent);
+        listen("click", "button, a", el => el.getAttribute("aria-label") || el.textContent.trim());
+        if (id === "button_group")
+          listen("change", "select, input[type=checkbox]", el => el.type === "checkbox" ? (el.checked ? "On" : "Off") : el.value);
         break;
       case "carousel": {
         const position = sample.querySelector("[data-controls] span");
@@ -1069,11 +1079,6 @@
         const label = button.getAttribute("aria-label") || button.textContent.trim();
         if (label) log("click", label);
       }, true);
-      const picker = frame.parentElement.querySelector('select[aria-label="Example"]');
-      picker?.addEventListener("change", () => {
-        count = 0;
-        list.replaceChildren();
-      });
     } else {
       const events = previewEvents[row.lib];
       if (!events) return;
@@ -1086,6 +1091,11 @@
         if (e.target.matches("select")) log("change", e.target.selectedOptions[0].textContent);
       });
     }
+    const picker = frame.parentElement.querySelector('select[aria-label="Example"]');
+    picker?.addEventListener("change", () => {
+      count = 0;
+      list.replaceChildren();
+    });
     frame.after(box);
   }
 
@@ -1166,6 +1176,25 @@
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
     panel.append(heading);
+    const buttonExamples = row.lib === "foundations" && ["button", "button_group", "toggle_group"].includes(row.id);
+    if (buttonExamples) {
+      const [guide, imports] = {
+        button: [
+          'Choose a variant and size, then pass text or an icon as children. Give icon-only buttons an <code>aria-label</code>. Use <code>type="button"</code> for actions inside forms and <code>type="submit"</code> to submit. Use an anchor with <code>button_variants</code> for navigation.',
+          "button::*, spinner::spinner",
+        ],
+        button_group: [
+          'Give related actions a shared label. Set the size on each button. Place menu and popover triggers inside the group and their panels outside it. Nest groups to separate sets of actions. For persistent selections, use Toggle Group.',
+          "button::*, button_group::*, checkbox::checkbox, dropdown_menu::*, floating::FloatingAlign, foundation_popover::*, foundation_select::select, input::input, input_group::*",
+        ],
+        toggle_group: [
+          'Give each toggle the same name and a distinct value. Use <code>checked</code> for the initial selection. Read the checked inputs on <code>change</code> or use <code>FormData.getAll(name)</code> when submitting. Import the group explicitly to avoid the older layout helper in <code>toggle</code>.',
+          "toggle::{toggle, ToggleSize}, toggle_group::{toggle_group, ToggleGroupMode}",
+        ],
+      }[row.id];
+      panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Keep the imports your example uses. Place the example inside <code>view!</code>.</p>");
+      panel.append(copyable(`use crate::components::{${imports}};\nuse topcoat::{icon::{icon, iconify::iconify_icon}, view::{attributes, view}};`, "rust"));
+    }
     if (row.lib === "foundations" && row.id === "field")
       panel.insertAdjacentHTML("beforeend",
         "<p>Choose one example below. Match each label’s <code>for</code> to the control’s <code>id</code> and link supporting text with <code>aria-describedby</code>. Responsive fields switch to a row when their <code>field_group</code> has enough space.</p>");
@@ -1216,7 +1245,20 @@
       panel.append(copyable(ref.usage, "rust"));
       return;
     }
-    if (ref.usage) panel.append(copyable(ref.usage, "rust"));
+    if (buttonExamples) {
+      for (const example of ref.usage.split(/^\/\/ /m).filter(Boolean)) {
+        const title = document.createElement("h3");
+        const [name, ...code] = example.split("\n");
+        title.textContent = name;
+        panel.append(title, copyable(code.join("\n").trim(), "rust"));
+      }
+      if (row.id !== "toggle_group" && ref.assets?.javascript) {
+        panel.insertAdjacentHTML("beforeend", "<h2>Example interactions</h2><p>" +
+          (row.id === "button" ? "The loading example disables the button while saving. Replace the timer with your save operation." :
+          "The clipboard example uses local sample text. Export downloads a sample project. Connect the menu actions to your app.") + "</p>");
+        panel.append(copyable(ref.assets.javascript, "js"));
+      }
+    } else if (ref.usage) panel.append(copyable(ref.usage, "rust"));
     if (row.lib === "foundations" && row.id === "input_group" && ref.assets?.javascript) {
       panel.insertAdjacentHTML("beforeend",
         "<h2>Example interactions</h2><p>These handlers format US phone numbers as you type and USD amounts on blur. The username check simulates a response. Try <code>admin</code> to see a taken name.</p>");
@@ -1228,7 +1270,11 @@
     }
     if (row.lib === "foundations" && !row.builtin && !row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
-      if (row.id === "input_group") {
+      if (row.id === "button_group") {
+        panel.append(copyable(row.command + " button", "sh"));
+        panel.insertAdjacentHTML("beforeend", "<p>For the mixed examples, add the controls you use.</p>");
+        panel.append(copyable("topcoat-blocks add input input_group dropdown_menu foundation_select foundation_popover checkbox", "sh"));
+      } else if (row.id === "input_group") {
         panel.insertAdjacentHTML("beforeend",
           "<p>The examples also use Input, Textarea, Kbd and Spinner. Install the controls you need.</p>");
         panel.append(copyable(row.command + " input\ntopcoat ui add textarea kbd spinner", "sh"));
@@ -1247,6 +1293,12 @@
       if (row.id === "field") {
         panel.insertAdjacentHTML("beforeend", "<p>Install only the controls your example uses. The password example combines Input with the visibility toggle from Input Group. For the Select example, import <code>foundation_select::select</code>. For Slider and Input Group, load the Foundations stylesheet and script once.</p>");
         panel.append(copyable(row.command + " textarea checkbox radio_group switch\ntopcoat-blocks add input foundation_select slider input_group", "sh"));
+        return;
+      }
+      if (row.id === "button") {
+        panel.append(copyable(row.command));
+        panel.insertAdjacentHTML("beforeend", "<p>The loading example also uses Spinner.</p>");
+        panel.append(copyable("topcoat-blocks add spinner"));
         return;
       }
       if (row.command.endsWith(" foundation_" + row.id))
@@ -1347,7 +1399,12 @@
     "textarea mention_input",
     "checkbox radio_group switch",
     "switch toggle",
-    "button button_group toggle",
+    "button button_group toggle toggle_group",
+    "button spinner",
+    "button_group dropdown_menu",
+    "button_group input_group",
+    "toggle_group radio_group",
+    "toggle_group checkbox",
     "button copy_button",
     "button dropdown_menu",
     "foundation_select select search_select",
@@ -1528,6 +1585,20 @@
       if (tab === "api") {
         panel.innerHTML =
           "<h2>Public Rust functions</h2><p>Arguments marked <code>#[default]</code> are optional.</p>";
+        if (row.lib === "foundations" && row.id === "button")
+          panel.insertAdjacentHTML("beforeend",
+            '<p><code>ButtonVariant</code> defaults to <code>Primary</code>. Other styles are Secondary, Outline, Ghost, Destructive and Link.</p>' +
+            '<p><code>ButtonSize</code> supports Xs, Sm, Md (default), Lg, IconXs, IconSm, Icon and IconLg. The square sizes match the four text heights.</p>' +
+            '<p><code>child</code> holds the label and icons. Mark icons with <code>data-icon="inline-start"</code> or <code>data-icon="inline-end"</code> for direction-aware padding. Pass native attributes such as type, disabled and aria-busy through <code>attrs</code>. Add <code>style="border-radius:9999px"</code> for a pill.</p>' +
+            '<p><code>button_variants(variant, size)</code> returns the same classes for links and other controls. Link changes appearance only.</p>');
+        if (row.lib === "foundations" && row.id === "button_group")
+          panel.insertAdjacentHTML("beforeend",
+            '<p><code>label</code> names the group. <code>orientation</code> accepts <code>ButtonGroupOrientation::Horizontal</code> (default) or <code>Vertical</code>. Pass <code>dir="rtl"</code> through <code>attrs</code> or inherit direction.</p>' +
+            '<p>Direct children share edges. Each control owns its size, disabled state and events. <code>button_group_text</code> wraps a label or value. <code>button_group_separator</code> draws a decorative divider across the group. Nested groups keep their own corners.</p>');
+        if (row.lib === "foundations" && row.id === "toggle_group")
+          panel.insertAdjacentHTML("beforeend",
+            '<p><code>label</code> names the group. <code>ToggleGroupMode::Single</code> (default) permits one checked option. <code>Multiple</code> permits any number. Set <code>required: true</code> to prevent clearing the last option and reject an empty selection on submit. <code>vertical</code> and <code>required</code> default to false.</p>' +
+            '<p>Use checkbox-based <code>toggle</code> children. Pass name, value, checked and disabled to each toggle through <code>attrs</code>. The group forwards its own attributes to the wrapper. Selection rules require the shared Foundations script.</p>');
         if (row.lib === "foundations" && row.id === "input_group")
           panel.insertAdjacentHTML("beforeend",
             "<p><code>InputGroupAlign</code> supports <code>InlineStart</code> (default), <code>InlineEnd</code>, <code>BlockStart</code> and <code>BlockEnd</code>.</p>" +

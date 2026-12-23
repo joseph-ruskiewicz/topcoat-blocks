@@ -30,7 +30,7 @@ topcoat-blocks add dialog alert_dialog sheet foundation_select
 topcoat-blocks add dropdown_menu foundation_popover
 ```
 
-Choose individual names or run `topcoat-blocks add topcoat-foundations` for all 40 modules. Alert Dialog and Sheet include Dialog automatically. Import the customized native Select as `crate::components::foundation_select::select`. The separate `select` block keeps its existing name. Use `topcoat-sheet` for the spreadsheet library.
+Choose individual names or run `topcoat-blocks add topcoat-foundations` for all 41 modules. Alert Dialog and Sheet include Dialog automatically. Import the customized native Select as `crate::components::foundation_select::select`. The separate `select` block keeps its existing name. Use `topcoat-sheet` for the spreadsheet library.
 
 Run `topcoat-blocks update input` to refresh Input after upgrading the CLI. The installer recognizes pristine Topcoat UI 0.12.1 files and exact copies of the bundled source. It saves the original in `topcoat-blocks.json` and restores it on removal. It stops on conflicting edits. Keep that file in version control.
 
@@ -70,7 +70,7 @@ The CLI recognizes unmodified shared releases from 0.1.5 onward, including match
 
 Install one Topcoat Blocks skill for Codex, Claude Code and Antigravity CLI (`agy`). Codex and Antigravity read `~/.agents/skills/topcoat-blocks/` directly. The installer links `~/.claude/skills/topcoat-blocks` to that directory. If Claude Code already has a separate copy, move it aside and save any edits first.
 
-Version 0.1.7 gives Button Group equal-width buttons, a single outline and a distinct pressed state. Run `topcoat-blocks update button_group` to refresh an existing installation.
+CLI 0.3.0 adds Toggle Group and expands Button and Button Group. Use `button_group` to join independent actions and `toggle_group` for single or multiple selections. If you match on `ButtonSize` or `ButtonVariant` exhaustively, handle the new sizes and Link variant.
 
 Version 0.1.6 added 15 [Foundations blocks](https://topcoat-blocks.dev/#category/foundations), improved toast dismissal and updated the styling of 41 blocks. Run `topcoat-blocks add topcoat-foundations` for the full set or choose individual blocks such as `toast` and `slider`.
 

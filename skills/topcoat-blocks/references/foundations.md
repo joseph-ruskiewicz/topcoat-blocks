@@ -4,7 +4,7 @@ description: "Browse Topcoat UI controls and add grouped inputs, menus, a slider
 
 # Foundations
 
-The local CLI includes 25 customized controls and 15 extensions. Check `topcoat-blocks list` for the installed catalog. Choose individual modules or use `topcoat-blocks add topcoat-foundations` for all 40.
+The local CLI includes 25 customized controls and 16 extensions. Check `topcoat-blocks list` for the installed catalog. Choose individual modules or use `topcoat-blocks add topcoat-foundations` for all 40.
 
 ```sh
 topcoat-blocks add input button checkbox radio_group switch toggle textarea
@@ -37,3 +37,5 @@ view! {
 ```
 
 Use input_group and button_group with labeled children. Use input_otp for codes of 1–12 characters. OtpPattern defaults to Digits and also accepts Letters or Alphanumeric. Set group_size and separator for visual grouping. Validate the unformatted code on the server. Context_menu and menubar dispatch a bubbling `menuaction` event with `detail.menu` and `detail.action`. Use one child element per carousel slide. See the [gallery](https://topcoat-blocks.dev/foundations) for install commands and live examples.
+
+Use `button_group` for related actions like Previous and Next. Use `toggle_group` for persistent choices like text alignment. Installing `toggle_group` includes `toggle`. Import `toggle_group::toggle_group` explicitly because `toggle::toggle_group` is the legacy layout helper.

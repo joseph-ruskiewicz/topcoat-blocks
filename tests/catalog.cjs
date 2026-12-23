@@ -55,7 +55,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     assert(await backToTop.isHidden());
     assert.equal(await el("#next-page").count(), 0);
     const initial = await samples.count();
-    assert(initial < 150);
+    assert(initial < 151);
     await samples.first().focus();
     await samples.last().scrollIntoViewIfNeeded();
     await samples.nth(initial).waitFor();
@@ -102,10 +102,10 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     await page.goBack();
     await page.waitForURL(base + "/components");
     await el("#cards .sample").first().waitFor();
-    assert.equal(await count(), "150 components");
+    assert.equal(await count(), "151 components");
     await expand();
     const all = await commands();
-    assert.equal(new Set(all).size, 150);
+    assert.equal(new Set(all).size, 151);
     const links = await el("#cards .catalog-caption a:first-child").evaluateAll(
       (nodes) => nodes.map((n) => n.pathname),
     );
@@ -122,7 +122,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
         const { css, javascript } = reference.assets;
         if (id === "button_group") {
           assert(css.includes(".tf-button_group > button"));
-          assert(javascript.includes("aria-pressed"));
+          assert(javascript.includes("data-page-step"));
           assert(!javascript.includes(".fb-copy"));
         }
         if (["slider", "toast", "carousel", "input_otp", "menubar", "context_menu"].includes(id)) {
@@ -254,9 +254,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     await find.fill("not-a-real-component");
     await el("#no-match button").click();
     await el("#no-match").waitFor({ state: "hidden" });
-    assert.equal(await count(), "150 components");
+    assert.equal(await count(), "151 components");
     await category("foundations");
-    assert.equal(await count(), "49 components");
+    assert.equal(await count(), "50 components");
     await el("#cli summary").click();
     await checkCopy("#cli");
     assert.equal(
