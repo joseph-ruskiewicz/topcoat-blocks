@@ -41,7 +41,17 @@ async fn main() {
     if std::env::var_os("TOPCOAT_EXPORT").is_none() {
         return local::serve().await;
     }
-    topcoat::start(site(AssetBundle::load().unwrap())).await.unwrap();
+    let router = site(AssetBundle::load().unwrap());
+    if let Some(path) = std::env::var_os("TOPCOAT_FONT_MANIFEST") {
+        // The combined router knows the distinct hashed stylesheets of every demo.
+        let fonts = router
+            .routes()
+            .map(|route| route.path().as_str())
+            .filter(|path| path.starts_with("/_topcoat/fonts/") && path.ends_with(".css"))
+            .collect::<Vec<_>>();
+        std::fs::write(path, fonts.join("\n") + "\n").unwrap();
+    }
+    topcoat::start(router).await.unwrap();
 }
 
 fn site(assets: AssetBundle) -> topcoat::router::Router {

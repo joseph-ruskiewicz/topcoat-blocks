@@ -252,8 +252,7 @@ Flow serves the workflow editor and docs under /flow. The gallery loads /flow?em
 
 Calendar serves the date range picker and traffic report under /calendar. The homepage gallery submits the selected dates to this route.
 Grid serves its documentation, scripts, CSS and CSV downloads under /grid.
-The Build Output API routes in `vercel/config.json` send /prompt and /prompt/actions to the Prompt function. The chat demos at `/prompt/full/chat-app` and `/prompt/full/live` use the Prompt function for WebSocket rendering and actions. Reloads and disconnects reset each session. Graph pages, generated
-font CSS and Topcoat runtime requests go to the Graph function. The homepage and
+The Build Output API routes in `vercel/config.json` send /prompt and /prompt/actions to the Prompt function. The chat demos at `/prompt/full/chat-app` and `/prompt/full/live` use the Prompt function for WebSocket rendering and actions. Reloads and disconnects reset each session. Graph pages and Topcoat runtime requests go to the Graph function. The site export saves each registered font stylesheet at its hashed URL so Prompt and Graph can serve different versions. The homepage and
 hashed assets are static. `sh export-demos.sh` renders Sheet, Map, Notify, Dock, Filters, Tour, Terminal, Code, Files, Pivot, Metrics, Report, Gantt, Whiteboard, Media, PDF, Image, Signature, Comments, Presence, Activity, Markdown, Slides, Canvas, Databuilder, Query, Inspector, Heatmap, Gauge, Sparkline, Select, Datepicker, Color, Auth, Settings, Onboarding, Layout, Diff and Timeline with and without the docs so they use no serverless functions. Upload validates files on the server and discards the contents. Use `--assemble-only` to repackage existing builds
 when only the routes have changed.
 
