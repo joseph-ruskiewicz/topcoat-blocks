@@ -39,10 +39,16 @@ const CARD: StaticClass = class!(
 #[component]
 pub async fn card(
     cx: &Cx,
+    #[default] compact: bool,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
-    Ok(view! { <div class=(class!(CARD, attrs.remove("class"))) (attrs)>(child)</div> })
+    let spacing = if compact {
+        class!("gap-3! py-4! [&>div]:px-4!")
+    } else {
+        class!("gap-5")
+    };
+    Ok(view! { <div class=(class!(CARD, spacing, attrs.remove("class"))) (attrs)>(child)</div> })
 }
 
 /// The opening section of a [`card`], stacking a [`card_title`] and an
@@ -55,7 +61,7 @@ pub async fn card_header(
 ) -> Result<impl View> {
     Ok(view! {
         <div
-            class=(class!("flex flex-col gap-1.5 px-6", attrs.remove("class")))
+            class=(class!("grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 px-6 [&>h3]:col-start-1 [&>p]:col-start-1", attrs.remove("class")))
             (attrs)
         >
             (child)
@@ -122,4 +128,15 @@ pub async fn card_footer(
             (child)
         </div>
     })
+}
+
+#[component]
+pub async fn card_action(
+    cx: &Cx,
+    #[default] mut attrs: Attributes,
+    #[default] child: Child<'_>,
+) -> Result<impl View> {
+    Ok(
+        view! { <div class=(class!("col-start-2 row-start-1 row-span-2 self-start", attrs.remove("class"))) (attrs)>(child)</div> },
+    )
 }

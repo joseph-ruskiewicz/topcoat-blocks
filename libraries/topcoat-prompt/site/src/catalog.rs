@@ -466,17 +466,17 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 reasoning_basic,
                 "Reasoning",
-                "While `streaming`, the section is open and shimmers. Afterwards it is closed and shows `duration_secs`."
+                "While `streaming`, the section is open and shimmers. Afterwards it shows `duration_secs` and defaults to closed."
             ),
             example!(
                 reasoning_run,
                 "While it streams",
-                "Re-render as thoughts arrive with `streaming: true`, then once more with `false`: the section closes itself. If the reader opens or closes it meanwhile, that choice is kept."
+                "Re-render as thoughts arrive with `streaming: true`, then once more with `false`: the section closes by default. If the reader opens or closes it meanwhile, that choice is kept."
             ),
             example!(
                 reasoning_open,
                 "Open after it finishes",
-                "`reasoning` closes once `streaming` ends. To keep it open, put `reasoning_trigger` and the content in a `<details>` of your own."
+                "Set `open: true` to expand the finished summary when streaming ends."
             ),
         ],
     },
@@ -511,7 +511,7 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 sources_open,
                 "Open from the start",
-                "For a list that starts open, put `sources_trigger` and the content in a `<details>` of your own."
+                "Set `open: true` to show the references initially."
             ),
         ],
     },
@@ -669,7 +669,7 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 tool_call_open,
                 "Open from the start",
-                "For a card that starts open, build it around `tool_call_header`, which shows the name and status badge."
+                "Set `open: true` to show input and output immediately when a call needs attention."
             ),
         ],
     },

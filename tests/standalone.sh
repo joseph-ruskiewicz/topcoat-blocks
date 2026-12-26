@@ -46,6 +46,13 @@ grep -q ToggleGroupMode src/components/toggle_group.rs
 grep -q tf-toggle_group src/components/topcoat_foundations/foundations.js
 topcoat-blocks remove toggle_group
 test ! -f src/components/toggle.rs
+topcoat-blocks add calendar combobox
+test -f src/components/foundation_select.rs
+grep -q tf-picker src/components/topcoat_foundations/foundations.js
+grep -q tf-calendar src/components/topcoat_foundations/foundations.js
+cargo check --quiet
+topcoat-blocks remove calendar combobox
+test ! -f src/components/foundation_select.rs
 topcoat-blocks add topcoat-foundations
 grep -q IconXs src/components/button.rs
 grep -q button_group_separator src/components/button_group.rs
@@ -79,7 +86,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 state = json.loads(Path('topcoat-blocks.json').read_text())
-assert len(state["requested"]) == 144
+assert len(state["requested"]) == 148
 for name in state["hashes"]:
     assert (Path("src/components") / name).is_file(), name
 manifest = Path("Cargo.toml").read_text()

@@ -8,6 +8,7 @@ use topcoat::{
 
 /// A row of site navigation links, some of which open a panel of further links.
 ///
+/// Load the Foundations script for Escape dismissal and expanded state.
 /// Panels open without JavaScript. A panel opens while the pointer rests on its
 /// item or while keyboard focus is inside it. On touch screens, tapping the trigger
 /// opens the panel and tapping elsewhere closes it. Pressing Escape does not close a
@@ -92,7 +93,7 @@ pub async fn navigation_menu_item(
         <li
             tabindex="-1"
             class=(class!(
-                "group/navigation-item relative outline-none",
+                "tf-navigation_menu group/navigation-item relative outline-none",
                 attrs.remove("class"),
             ))
             (attrs)
@@ -177,7 +178,7 @@ pub async fn navigation_menu_content(
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
     Ok(view! {
-        <div class=(LAYER)>
+        <div data-floating-panel="" class=(LAYER)>
             <div
                 class=(class!(
                     "rounded-xl border border-border bg-popover p-1.5 text-popover-foreground",

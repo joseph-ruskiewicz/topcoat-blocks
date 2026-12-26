@@ -19,6 +19,11 @@ class Handler(SimpleHTTPRequestHandler):
         request = urlsplit(self.path)
         params = parse_qs(request.query)
         for rule in routes:
+            if rule.get("status") == 307 and re.fullmatch(rule["src"], request.path):
+                self.send_response(307)
+                self.send_header("Location", rule["headers"]["Location"])
+                self.end_headers()
+                return
             if not rule.get("dest", "").endswith(".html"):
                 continue
             if not re.fullmatch(rule["src"], request.path):

@@ -33,6 +33,7 @@ fn sample(date: Date) -> Sample {
 #[page]
 async fn home(cx: &Cx) -> Result<impl View> {
     let params = parse_query_params::<HashMap<String, String>>(cx).unwrap_or_default();
+    let embedded = params.get("embed").is_some_and(|value| value == "1");
     let picker = Picker::from_query(OffsetDateTime::now_utc().date(), &params, 366);
     let range = picker.range;
     let previous = range.previous().filter(|_| picker.compare);
@@ -97,26 +98,30 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 <title>"Topcoat Calendar · Date ranges"</title>
                 <link rel="stylesheet" href=(tailwind::stylesheet!())>
                 topcoat::runtime::script()
-                if cfg!(feature = "local-catalog") || std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some() {
+                if !embedded && (cfg!(feature = "local-catalog") || std::env::var_os("RUST_BLOCKS_EXPORT").is_some() || std::env::var_os("VERCEL_IPC_PATH").is_some() || std::env::var_os("VERCEL_DEV_PORT").is_some()) {
                     <script defer=(true) src="/example-tabs.js"></script>
                 }
             </head>
-            <body>
-                <header>
-                    <div class="wrap">
-                        <a href="/calendar" class="brand">
-                            <i aria-hidden="true"></i>
-                            "Topcoat Calendar"
-                        </a>
-                        <a href="#report">"Report"</a>
-                        <a href="#install">"Install"</a>
-                    </div>
-                </header>
+            <body class=(if embedded { "embed" } else { "" })>
+                if !embedded {
+                    <header>
+                        <div class="wrap">
+                            <a href="/calendar" class="brand">
+                                <i aria-hidden="true"></i>
+                                "Topcoat Calendar"
+                            </a>
+                            <a href="#report">"Report"</a>
+                            <a href="#install">"Install"</a>
+                        </div>
+                    </header>
+                }
                 <main class="wrap">
-                    <h1>"Date range picker"</h1>
-                    <p class="intro">
-                        "Choose a preset or select two dates to update the traffic report."
-                    </p>
+                    if !embedded {
+                        <h1>"Date range picker"</h1>
+                        <p class="intro">
+                            "Choose a preset or select two dates to update the traffic report."
+                        </p>
+                    }
                     <div class="workspace">
                         <section class="picker">
                             date_range_picker(state: picker)
@@ -152,62 +157,64 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             range: query
                         )
                     </section>
-                    <article id="install">
-                        <h2>"Installation"</h2>
-                        <p><a href="https://topcoat-blocks.dev/skills/topcoat-blocks.zip">"Topcoat Blocks skill (ZIP)"</a>" · Extract into "<code>".agents/skills/"</code>" in your project."</p>
-                        <p>
-                            "Install " <a href="https://crates.io/crates/topcoat-blocks-cli">"topcoat-blocks-cli"</a> ", then run this command in your themed Topcoat UI app."
-                        </p>
-                        <pre>
-                            <code>
-                                "topcoat-blocks add date_range_picker"
-                            </code>
-                        </pre>
-                        <h2 id="usage">"Use the picker in a page"</h2>
-                        <p>
-                            "The picker submits a GET form. Supply today’s date in your user’s time zone and a limit for the number of days in a report. This demo uses UTC and allows up to 366 days."
-                        </p>
-                        <pre><code>(include_str!("usage.txt").trim())</code></pre>
-                        <h2 id="ranges">"Date ranges and comparisons"</h2>
-                        <p>
-                            "Both endpoints count. Select two dates in either order, or enter them and choose Apply. The first click leaves the report unchanged until you choose the second date."
-                        </p>
-                        <p>
-                            "Last 7 days and Last 30 days include today. Last month covers the previous calendar month. Month to date starts on the first of this month."
-                        </p>
-                        <p>
-                            "Use "
-                            <code>"picker.range.previous()"</code>
-                            " to compare equal periods. For example, "
-                            <a href="/calendar?start=2024-02-24&end=2024-03-01">
-                                "February 24 through March 1, 2024"
-                            </a>
-                            " includes leap day and compares with February 17 through 23."
-                        </p>
-                        <h2 id="integration">"Connect Graph and Grid"</h2>
-                        <p>
-                            "Use the selected dates to build the chart series and table rows. Preserve "
-                            <code>"start"</code>
-                            ", "
-                            <code>"end"</code>
-                            " and "
-                            <code>"compare"</code>
-                            " as hidden fields in the table form so paging and sorting keep the selected dates."
-                        </p>
-                        <p>
-                            <a
-                                href="https://github.com/joseph-ruskiewicz/topcoat-blocks/blob/main/libraries/topcoat-calendar/site/src/calendar.rs"
-                            >
-                                "View this example on GitHub"
-                            </a>
-                            " · "
-                            <a href="/graph">"Graph docs"</a>
-                            " · "
-                            <a href="/grid">"Grid docs"</a>
-                            " · "
-                            <a href="/">"Topcoat Blocks"</a>
-                        </p>
-                    </article>
+                    if !embedded {
+                        <article id="install">
+                            <h2>"Installation"</h2>
+                            <p><a href="https://topcoat-blocks.dev/skills/topcoat-blocks.zip">"Topcoat Blocks skill (ZIP)"</a>" · Extract into "<code>".agents/skills/"</code>" in your project."</p>
+                            <p>
+                                "Install " <a href="https://crates.io/crates/topcoat-blocks-cli">"topcoat-blocks-cli"</a> ", then run this command in your themed Topcoat UI app."
+                            </p>
+                            <pre>
+                                <code>
+                                    "topcoat-blocks add date_range_picker"
+                                </code>
+                            </pre>
+                            <h2 id="usage">"Use the picker in a page"</h2>
+                            <p>
+                                "The picker submits a GET form. Supply today’s date in your user’s time zone and a limit for the number of days in a report. This demo uses UTC and allows up to 366 days."
+                            </p>
+                            <pre><code>(include_str!("usage.txt").trim())</code></pre>
+                            <h2 id="ranges">"Date ranges and comparisons"</h2>
+                            <p>
+                                "Both endpoints count. Select two dates in either order, or enter them and choose Apply. The first click leaves the report unchanged until you choose the second date."
+                            </p>
+                            <p>
+                                "Last 7 days and Last 30 days include today. Last month covers the previous calendar month. Month to date starts on the first of this month."
+                            </p>
+                            <p>
+                                "Use "
+                                <code>"picker.range.previous()"</code>
+                                " to compare equal periods. For example, "
+                                <a href="/calendar?start=2024-02-24&end=2024-03-01">
+                                    "February 24 through March 1, 2024"
+                                </a>
+                                " includes leap day and compares with February 17 through 23."
+                            </p>
+                            <h2 id="integration">"Connect Graph and Grid"</h2>
+                            <p>
+                                "Use the selected dates to build the chart series and table rows. Preserve "
+                                <code>"start"</code>
+                                ", "
+                                <code>"end"</code>
+                                " and "
+                                <code>"compare"</code>
+                                " as hidden fields in the table form so paging and sorting keep the selected dates."
+                            </p>
+                            <p>
+                                <a
+                                    href="https://github.com/joseph-ruskiewicz/topcoat-blocks/blob/main/libraries/topcoat-calendar/site/src/calendar.rs"
+                                >
+                                    "View this example on GitHub"
+                                </a>
+                                " · "
+                                <a href="/graph">"Graph docs"</a>
+                                " · "
+                                <a href="/grid">"Grid docs"</a>
+                                " · "
+                                <a href="/">"Topcoat Blocks"</a>
+                            </p>
+                        </article>
+                    }
                 </main>
             </body>
         </html>

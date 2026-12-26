@@ -31,7 +31,7 @@ impl AvatarSize {
 }
 
 /// Classes that clip the avatar to a circle and position its image over the fallback.
-const AVATAR: StaticClass = class!("relative flex shrink-0 overflow-hidden rounded-full");
+const AVATAR: StaticClass = class!("tf-avatar relative flex shrink-0 rounded-full");
 
 /// A circular image with optional fallback content.
 ///
@@ -91,7 +91,7 @@ pub async fn avatar_image(
         <img
             alt=(alt)
             class=(class!(
-                "absolute inset-0 size-full object-cover",
+                "absolute inset-0 size-full rounded-full object-cover",
                 attrs.remove("class"),
             ))
             (attrs)
@@ -112,7 +112,7 @@ pub async fn avatar_fallback(
     Ok(view! {
         <span
             class=(class!(
-                "flex size-full items-center justify-center bg-foreground/10 font-medium",
+                "flex size-full rounded-full items-center justify-center bg-foreground/10 font-medium",
                 "text-foreground select-none",
                 attrs.remove("class"),
             ))
@@ -121,4 +121,28 @@ pub async fn avatar_fallback(
             (child)
         </span>
     })
+}
+
+#[component]
+pub async fn avatar_group(cx: &Cx, label: &str, #[default] child: Child<'_>) -> Result<impl View> {
+    Ok(
+        view! { <span role="group" aria-label=(label) class="inline-flex items-center -space-x-2 [&>span]:ring-2 [&>span]:ring-background">(child)</span> },
+    )
+}
+#[component]
+pub async fn avatar_count(cx: &Cx, count: usize) -> Result<impl View> {
+    Ok(
+        view! { <span class="grid size-10 place-items-center rounded-full bg-muted text-sm" role="img" aria-label=(format!("{count} more people"))>"+"(count)</span> },
+    )
+}
+#[component]
+pub async fn avatar_status(cx: &Cx, label: &str, #[default] away: bool) -> Result<impl View> {
+    let color = if away {
+        "bg-amber-500"
+    } else {
+        "bg-emerald-600"
+    };
+    Ok(
+        view! { <span class=(class!("absolute bottom-0 end-0 size-3 rounded-full ring-2 ring-background", color)) role="img" aria-label=(label)></span> },
+    )
 }

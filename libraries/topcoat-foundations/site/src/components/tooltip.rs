@@ -9,6 +9,7 @@ use super::floating::{
 };
 
 /// A short hint shown when its trigger is hovered or focused.
+/// Load the shared Foundations script for Escape dismissal without losing focus.
 ///
 /// Add the trigger and a [`tooltip_content`] as children.
 ///
@@ -37,7 +38,7 @@ pub async fn tooltip(
 ) -> Result<impl View> {
     Ok(view! {
         <span
-            class=(class!("group inline-flex", FLOATING_SCOPE, attrs.remove("class")))
+            class=(class!("tf-tooltip group inline-flex", FLOATING_SCOPE, attrs.remove("class")))
             (attrs)
         >
             (child)
@@ -81,6 +82,7 @@ pub async fn tooltip_content(
 ) -> Result<impl View> {
     Ok(view! {
         <span
+            data-floating-panel=""
             role="tooltip"
             class=(class!(
                 floating_variants(FloatingAnchor::Scope, side, align),

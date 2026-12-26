@@ -11,6 +11,16 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     const catalog = await context.newPage();
     const templates = process.argv.includes("--templates");
     await catalog.goto(base + (templates ? "/templates" : "/components"), { waitUntil: "domcontentloaded" });
+    if (templates && new URL(catalog.url()).pathname === "/components") {
+      assert.equal(await catalog.locator('a[href*="/templates"], [data-category="templates"]').count(), 0);
+      for (const path of ["/templates/studio-ide", "/docs/templates", "/category/templates", "/#templates"]) {
+        await catalog.goto(base + path);
+        await catalog.waitForURL(base + "/components");
+        await catalog.locator("#cards .sample").first().waitFor();
+      }
+      console.log("Template browsing is paused. All template routes tested returned to Components.");
+      return;
+    }
     const routes = templates
       ? await catalog.locator("#cards .catalog-caption a:first-child").evaluateAll(links => links.map(a => a.pathname))
       : await catalog.evaluate(() => {
@@ -27,6 +37,15 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       const count = parseInt(await catalog.locator(".catalog-info h2").innerText(), 10);
       assert.equal(new Set(routes).size, count);
     }
+    if (!templates && process.argv.includes("--tabs")) {
+      for (const lib of new Set(routes.map(route => route.split("/")[0]))) {
+        const response = await context.request.get(base + "/" + lib, { maxRedirects: 0 });
+        assert.equal(response.status(), 307, lib);
+        const target = response.headers().location;
+        if (lib === "foundations") assert.equal(target, "/category/foundations");
+        else assert(routes.some(route => route.startsWith(lib + "/") && target === "/components/" + route + "/preview"), target);
+      }
+    }
     await catalog.close();
     const queue = [...routes];
     const failures = [];
@@ -39,6 +58,8 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       const reference = page.waitForResponse(base + "/modules/" + path + ".json");
       await page.goto(base + "/components/" + path + "/source", { waitUntil: "domcontentloaded" });
       const ref = await (await reference).json();
+      const demo = page.locator("#reader .view-tabs .open-original");
+      assert.equal(await demo.count(), 0, "Open demo visibility for " + path);
       const name = id === "prompt_file_upload" ? "file_upload" : id;
       const panel = tab => page.locator('#reader [data-view="' + tab + '"]');
       const snippets = tab => panel(tab).locator("[data-slot=code-block] code:visible");
@@ -62,10 +83,24 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
             languageViews++;
           }
         } else if (tab === "usage") {
+          const examples = [ref.usage, ...(ref.usageExamples || []).map(([, code]) => code)];
+          for (const code of examples)
+            assert.doesNotMatch(code, /(?:^|\s)(?:autofocus|checked|disabled|hidden|inert|open|required)=""/m);
           const content = blocks.join("\n").toLowerCase();
           assert(content.includes(name) && /\w+\s*\(/.test(content), "Missing usage for " + name);
 
           const text = await panel(tab).innerText();
+          const intro = await panel(tab).locator(":scope > h2:first-child + p").innerText();
+          assert(intro.trim().length > 25, "Missing usage introduction for " + path);
+          assert.doesNotMatch(intro, /^(Installation|Load crate|Keep the imports|undefined)/);
+          assert.doesNotMatch(text, /Check the integration|^description: |^# topcoat-/m);
+          if (ref.install) {
+            assert(blocks.includes(ref.usage) && blocks.includes(ref.install), "Wrong guide for " + path);
+          }
+          if (lib === "foundations" && ref.examples?.length)
+            assert.deepEqual(await panel(tab).locator("h3").allTextContents(), ref.examples.map(example => example[1]));
+          if (path === "foundations/floating") assert.match(text, /topcoat-blocks add foundation_popover/);
+          if (path === "checkout/checkout_review") assert.match(intro, /checkoutpreview/);
           assert.doesNotMatch(text, /Use conversation and message for history|Use bars for categories|Compose a report|Collaborate on a board|Review documents/);
           if (lib !== "foundations") {
             const commands = content.split("\n").filter(line => line.startsWith("topcoat-blocks add "));
@@ -74,9 +109,26 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
           }
           if (["graph", "prompt", "select"].includes(lib)) {
             assert(blocks.includes(ref.usage), "Missing component example");
-            assert.doesNotMatch(text, /Check the integration/);
+            if (lib !== "select") assert.equal(ref.usageExamples.length + 1, ref.examples.length);
+            for (const [title, code] of ref.usageExamples || [])
+              assert(text.includes(title) && blocks.includes(code), "Missing example " + title);
           }
         } else {
+          const api = panel(tab);
+          const intro = await api.locator(":scope > h2 + p:not(.api-signature-help)").textContent();
+          assert(intro.trim().length > 35, "Missing component API notes for " + path);
+          assert.doesNotMatch(intro, /undefined|Arguments marked|Check the integration|`/);
+          if (ref.apiNote) assert.equal(intro, ref.apiNote.replaceAll("`", ""));
+          const help = await api.locator(".api-signature-help").allTextContents();
+          assert.equal(help.join("").includes("#[default"), ref.api.some(fn => fn.includes("#[default")));
+          assert.equal(help.join("").includes("view!"), ref.api.some(fn => fn.includes("cx: &Cx")));
+          if (path === "foundations/tabs") assert.match(intro, /event\.target/);
+          if (path === "tabs/tab_group") assert.match(intro, /event\.detail/);
+          if (path === "checkout/checkout_review") assert.match(intro, /checkoutpreview/);
+          const declarations = /^pub (?:async )?fn (\w+)/gm;
+          const names = [...ref.source.matchAll(declarations)].map(match => match[1]);
+          assert.deepEqual(blocks.map(block => block.match(/^pub (?:async )?fn (\w+)/)[1]), names,
+            "API must list every public function in " + path);
           assert.deepEqual(blocks, ref.api);
           assert(blocks.every(s => /^pub (async )?fn /.test(s)), "Missing API signatures");
         }
@@ -86,6 +138,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     async function checkPreview(page, path) {
       await page.goto(base + "/components/" + path + "/preview", { waitUntil: "domcontentloaded" });
       const panel = page.locator('#reader [data-view="preview"]');
+      assert.equal(await page.getByRole("link", { name: "Open demo" }).count(), 0);
       const frame = panel.locator("iframe");
       await frame.waitFor();
       const nav = page.getByRole("navigation", {name:"See also"});
@@ -125,14 +178,36 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
           });
         });
         assert(rendered, "Blank preview " + (key || doc.url()));
+        if (["accordion-open", "reasoning_open", "sources_open", "tool_call_open"].includes(key)) {
+          const details = content.locator("details").first();
+          const expanded = () => details.evaluate(node => node.open);
+          assert(await expanded(), key + " should start open");
+          if (key === "accordion-open") assert.equal(await content.locator("details[open]").count(), 1);
+          const trigger = details.locator("summary").first();
+          await trigger.click();
+          assert.equal(await expanded(), false, key + " should close");
+          await trigger.click();
+          assert(await expanded(), key + " should reopen");
+        }
+        if (key === "textarea-disabled") assert(await content.locator("textarea").isDisabled());
+        if (key === "textarea-submit")
+          assert(await content.locator("textarea").evaluate(el => el.required && el.validity.valueMissing));
         views++;
+      }
+      if (path === "grid/data_grid" || path === "calendar/date_range_picker") {
+        const grid = path === "grid/data_grid";
+        if (grid) await doc.locator('input[name=q]').fill("Atlas");
+        else await doc.locator('button[name=preset]').first().click();
+        await doc.waitForURL(url => url.searchParams.has(grid ? "q" : "preset"));
+        assert.equal(new URL(doc.url()).searchParams.get("embed"), "1");
+        await doc.locator("body.embed").waitFor();
+        assert.equal(await doc.locator("body > header, main > article").count(), 0);
       }
     }
     let files = 0;
     async function checkTemplate(page, path) {
       const target = base + path;
       await page.goto(target + "/preview", { waitUntil: "domcontentloaded" });
-      const demo = await page.locator("#reader .open-original").getAttribute("href");
       const frame = tab => page.locator('#reader [data-view="' + tab + '"] iframe');
       const switchTo = async tab => {
         const link = page.locator('#reader .view-tabs a[href$="/' + tab + '"]');
@@ -143,7 +218,8 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       };
       const preview = frame("preview");
       await preview.waitFor();
-      assert.equal(await preview.getAttribute("src"), demo);
+      const demo = await preview.getAttribute("src");
+      assert(demo);
       const app = page.frameLocator('#reader [data-view="preview"] iframe');
       await app.locator("body").filter({ hasText: /\S/ }).waitFor();
       const body = await app.locator("body").innerText();

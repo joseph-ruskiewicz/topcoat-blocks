@@ -61,7 +61,7 @@ const ANIMATION: StaticClass = class!(
 /// A collapsible card for one tool call: the tool's name and status, and when opened,
 /// its input and output.
 ///
-/// Uses a native `<details>` element and starts closed. Pass a [`tool_call_input`] and
+/// Uses a native `<details>` element and starts closed unless `open: true` is set. Pass a [`tool_call_input`] and
 /// a [`tool_call_output`] as children. With the browser runtime, the reader's choice
 /// to open or close the card survives the page or a live region rendering it again, so
 /// a streaming status update does not close it.
@@ -87,6 +87,9 @@ pub async fn tool_call(
     /// The progress of the call.
     #[default]
     status: ToolStatus,
+    /// Start expanded. Readers can still close the section.
+    #[default]
+    open: bool,
     /// Extra attributes for the `<details>` element.
     #[default]
     mut attrs: Attributes,
@@ -95,7 +98,7 @@ pub async fn tool_call(
     child: Child<'_>,
 ) -> Result<impl View> {
     let id = element_id(cx);
-    let open = signal(cx, || false);
+    let open = signal(cx, || open);
 
     Ok(view! {
         <details

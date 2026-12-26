@@ -15,7 +15,6 @@ test -s dist/index.html
 python3 package-skills.py
 python3 scripts/build-docs.py
 for demo in foundations layout diff sheet map notify dock filters tour terminal code files pivot metrics report gantt whiteboard media pdf image signature comments presence activity sidebar tabs breadcrumbs agent artifacts reasoning pricing cart checkout inbox mentions reactions modal drawer popover markdown slides canvas databuilder query inspector heatmap gauge sparkline select datepicker color auth settings onboarding timeline; do
-    test -s "dist/$demo.html"
     test -s "dist/$demo-embed.html"
     test -s "dist/$demo/$demo.js"
     test -s "dist/$demo/$demo.css"
@@ -43,7 +42,16 @@ mkdir -p .vercel
 out=$(mktemp -d .vercel/build.XXXXXX)
 mkdir -p "$out/static/_topcoat/assets"
 cp vercel/config.json "$out/config.json"
-cp -R dist/. "$out/static/"
+# Exclude the gallery build input and any standalone pages from older exports.
+python3 - "$out/static" <<'PYTHON'
+import json, shutil, sys
+from pathlib import Path
+
+libraries = json.loads(Path("dist/registry.js").read_text().split(" = ", 1)[1].strip().rstrip(";"))
+retired = {name + ".html" for name in libraries}
+shutil.copytree("dist", sys.argv[1], dirs_exist_ok=True,
+                ignore=lambda directory, names: retired if directory == "dist" else set())
+PYTHON
 cp libraries/topcoat-graph/docs/images/social-preview.png "$out/static/graph-social-preview.png"
 for app in $apps dashboard; do
     executable="$app-demo"

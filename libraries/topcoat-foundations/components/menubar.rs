@@ -1,13 +1,14 @@
 use topcoat::{
     Result,
     context::Cx,
-    view::{Attributes, View, class, component, view},
+    view::{Attributes, Child, View, class, component, view},
 };
 #[component]
 pub async fn menubar(
     cx: &Cx,
     label: &str,
-    menus: &[(&str, &[&str])],
+    #[default(&[])] menus: &[(&str, &[&str])],
+    #[default] child: Child<'_>,
     #[default] mut attrs: Attributes,
 ) -> Result<impl View> {
     Ok(view! {
@@ -37,6 +38,18 @@ pub async fn menubar(
                     </div>
                 </div>
             }
+            (child)
+        </div>
+    })
+}
+
+/// Compose with menu_action, menu_group and menu_submenu from context_menu.
+#[component]
+pub async fn menubar_menu(cx: &Cx, label: &str, #[default] child: Child<'_>) -> Result<impl View> {
+    Ok(view! {
+        <div>
+            <button type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">(label)</button>
+            <div role="menu" aria-label=(label) popover="auto">(child)</div>
         </div>
     })
 }

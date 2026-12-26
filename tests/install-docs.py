@@ -45,7 +45,7 @@ for key, components in catalog.items():
 for path in [root / "README.md", *root.glob("crates/*/README.md"),
              root / "static/docs.html", root / "static/topcoat-blocks.html", root / "src/main.rs"]:
     assert cli in check(path), path
-for page in ["src/main.rs", "static/docs.html", "static/templates.html", "static/topcoat-blocks.html"]:
+for page in ["src/main.rs", "static/docs.html", "templates/catalog.html", "static/topcoat-blocks.html"]:
     assert f'href="{repo}"' in check(root / page), page
 check(root / "static/book.js")
 print(f"Checked installation docs for {len(catalog)} libraries")

@@ -1,5 +1,12 @@
 version = 1
 
+[components.calendar]
+source = "components/calendar.rs"
+
+[components.combobox]
+source = "components/combobox.rs"
+dependencies = ["foundation_select"]
+
 [components.toast]
 source = "components/toast.rs"
 
@@ -47,7 +54,15 @@ source = "components/carousel.rs"
 source = "components/context_menu.rs"
 
 [components.menubar]
+dependencies = ["context_menu"]
 source = "components/menubar.rs"
+
+[components.avatar]
+source = "site/src/components/avatar.rs"
+shared_assets = true
+
+[components.card]
+source = "site/src/components/card.rs"
 
 [components.alert_dialog]
 source = "site/src/components/alert_dialog.rs"
@@ -79,6 +94,7 @@ shared_assets = true
 source = "site/src/components/radio_group.rs"
 
 [components.foundation_select]
+shared_assets = true
 source = "site/src/components/select.rs"
 
 [components.sheet]
@@ -101,6 +117,7 @@ source = "site/src/components/accordion.rs"
 source = "site/src/components/breadcrumb.rs"
 
 [components.dropdown_menu]
+shared_assets = true
 source = "site/src/components/dropdown_menu.rs"
 dependencies = ["floating"]
 
@@ -108,10 +125,12 @@ dependencies = ["floating"]
 source = "site/src/components/floating.rs"
 
 [components.hover_card]
+shared_assets = true
 source = "site/src/components/hover_card.rs"
 dependencies = ["floating"]
 
 [components.navigation_menu]
+shared_assets = true
 source = "site/src/components/navigation_menu.rs"
 
 [components.foundation_popover]
@@ -135,8 +154,10 @@ source = "site/src/components/spinner.rs"
 source = "site/src/components/table.rs"
 
 [components.foundation_tabs]
+shared_assets = true
 source = "site/src/components/tabs.rs"
 
 [components.tooltip]
+shared_assets = true
 source = "site/src/components/tooltip.rs"
 dependencies = ["floating"]

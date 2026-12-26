@@ -30,7 +30,7 @@ topcoat-blocks add dialog alert_dialog sheet foundation_select
 topcoat-blocks add dropdown_menu foundation_popover
 ```
 
-Choose individual names or run `topcoat-blocks add topcoat-foundations` for all 43 modules. Alert Dialog and Sheet include Dialog automatically. Import the customized native Select as `crate::components::foundation_select::select`. The separate `select` block keeps its existing name. Use `topcoat-sheet` for the spreadsheet library.
+Choose individual names or run `topcoat-blocks add topcoat-foundations` for all 47 modules. Alert Dialog and Sheet include Dialog automatically. Import the customized native Select as `crate::components::foundation_select::select`. The separate `select` block keeps its existing name. Use `topcoat-sheet` for the spreadsheet library.
 
 Run `topcoat-blocks update input` to refresh Input after upgrading the CLI. The installer recognizes pristine Topcoat UI 0.12.1 files and exact copies of the bundled source. It saves the original in `topcoat-blocks.json` and restores it on removal. It stops on conflicting edits. Keep that file in version control.
 
@@ -69,6 +69,8 @@ The CLI recognizes unmodified shared releases from 0.1.5 onward, including match
 `topcoat-blocks template dashboard` creates a dashboard directory. Use `topcoat-blocks template data-lab my-lab` to choose another destination. Follow the generated README to run the app. Some templates customize installed components, such as the dashboard grid. The update command protects those edits too. The destination must be new.
 
 Install one Topcoat Blocks skill for Codex, Claude Code and Antigravity CLI (`agy`). Codex and Antigravity read `~/.agents/skills/topcoat-blocks/` directly. The installer links `~/.claude/skills/topcoat-blocks` to that directory. If Claude Code already has a separate copy, move it aside and save any edits first.
+
+CLI 0.3.3 adds Calendar and Combobox, expands Select and Carousel, and improves keyboard navigation. Pass `open: true` to `accordion_item`, `sources`, `tool_call` or `reasoning` to start expanded. Textarea accepts `disabled` and `required`, and `tabs_content` accepts `hidden`.
 
 CLI 0.3.2 adds Checkbox Group, clickable Field choice cards, mixed checkboxes, Radio Group defaults and Switch sizes. Load `topcoat_foundations::JS` once as a deferred script for mixed states, selection limits and radio group defaults.
 

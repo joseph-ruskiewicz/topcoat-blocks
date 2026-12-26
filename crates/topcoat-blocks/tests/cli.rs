@@ -211,7 +211,7 @@ fn customized_controls_preserve_user_edits_and_share_dialog() {
             .contains("close_on_backdrop: bool")
     );
     assert!(
-        !components
+        components
             .join("topcoat_foundations/foundations.js")
             .exists()
     );

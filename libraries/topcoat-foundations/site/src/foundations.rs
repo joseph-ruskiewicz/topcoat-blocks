@@ -31,6 +31,8 @@ use crate::components::breadcrumb::*;
 use crate::components::button::*;
 use crate::components::button_group::*;
 use crate::components::card::*;
+use crate::components::calendar::*;
+use crate::components::combobox::*;
 use crate::components::carousel::*;
 use crate::components::checkbox::*;
 use crate::components::checkbox_group::*;
@@ -165,7 +167,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 aria-label="Find a component"
                             >
                             <a href="#built-ins">"Topcoat UI · 34"</a>
-                            <a href="#extensions">"Blocks · 17"</a>
+                            <a href="#extensions">"Blocks · 19"</a>
                         </div>
                         <p hidden=(true) data-no-results="">
                             "No matching components."
@@ -176,20 +178,65 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         <div class="fb-grid">
                             sample(
                                 name: "toast",
-                                toast(trigger: "Show toast", message: "Draft saved")
+                                <div id="toast-default" data-example="Default" class="w-full min-w-0">
+                                    toast(trigger: "Show toast", message: "Draft saved")
+                                </div>
+                                <div id="toast-success" data-example="Success" class="w-full min-w-0" hidden=(true)>
+                                    toast(trigger: "Show success", message: "Changes saved", kind: ToastKind::Success)
+                                </div>
+                                <div id="toast-error" data-example="Error" class="w-full min-w-0" hidden=(true)>
+                                    toast(trigger: "Show error", message: "Save failed", kind: ToastKind::Error)
+                                </div>
+                                <div id="toast-undo" data-example="Undo action" class="w-full min-w-0" hidden=(true)>
+                                    toast(trigger: "Archive draft", message: "Draft archived", action: "Undo", duration_ms: 8000)
+                                    <output class="block mt-2"></output>
+                                </div>
+                                <div id="toast-external" data-example="Separate trigger" class="w-full min-w-0" hidden=(true)>
+                                    toast_trigger(target: "export-status", label: "Show notification")
+                                    toast(message: "Report ready", attrs: attributes! { id="export-status" })
+                                </div>
+                                <div id="toast-async" data-example="Async success or failure" class="w-full min-w-0" hidden=(true)>
+                                    <div class="flex gap-3">
+                                        <button type="button" data-save-demo="success">"Save draft"</button>
+                                        <button type="button" data-save-demo="error">"Simulate error"</button>
+                                    </div>
+                                    toast(attrs: attributes! { id="save-result" })
+                                </div>
                             )
                             sample(
                                 name: "slider",
-                                <div class="grid w-full gap-5">
-                                    slider(label: "Default slider", name: "default_slider", value: 65)
-                                    slider(
-                                        label: "Step slider", name: "stepped", value: 40,
-                                        step: 20, show_labels: true,
-                                    )
-                                    slider(
-                                        label: "Labeled slider", name: "labeled", value: 72,
-                                        step: 1, show_labels: true, label_step: 25,
-                                    )
+                                <div id="slider-default" data-example="Steps and labels" class="w-full min-w-0">
+                                    <div class="grid w-full gap-5">
+                                        slider(label: "Default slider", name: "default_slider", value: 65)
+                                        slider(
+                                            label: "Step slider", name: "stepped", value: 40,
+                                            step: 20, show_labels: true,
+                                        )
+                                        slider(
+                                            label: "Labeled slider", name: "labeled", value: 72,
+                                            step: 1, show_labels: true, label_step: 25,
+                                        )
+                                    </div>
+                                </div>
+                                <div id="slider-range" data-example="Range" class="w-full min-w-0" hidden=(true)>
+                                    range_slider(label: "Price", names: ("low","high"), values: (20,80), step: 5)
+                                </div>
+                                <div id="slider-vertical" data-example="Vertical" class="w-full min-w-0" hidden=(true)>
+                                    slider(label: "Volume", name: "volume", value: 60, vertical: true)
+                                </div>
+                                <div id="slider-dual" data-example="Vertical range" class="w-full min-w-0" hidden=(true)>
+                                    range_slider(label: "Temperature", names: ("min_temp","max_temp"), values: (10,25), min: -10, max: 40, vertical: true)
+                                </div>
+                                <div id="slider-disabled" data-example="Disabled" class="w-full min-w-0" hidden=(true)>
+                                    slider(label: "Volume", name: "locked", value: 40, disabled: true)
+                                </div>
+                                <div id="slider-form" data-example="Range in a form" class="w-full min-w-0" hidden=(true)>
+                                    <form data-range-form="">
+                                        range_slider(label: "Budget", names: ("low","high"), values: (25,75))
+                                        <button type="submit" class="border rounded px-2">"Apply"</button>
+                                        <button type="reset">"Reset"</button>
+                                        <output aria-live="polite"></output>
+                                    </form>
                                 </div>
                             )
                             sample(
@@ -597,6 +644,251 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         attrs: attributes! { dir="rtl" lang="ar" },
                                         button(variant: ButtonVariant::Outline, "السابق")
                                         button(variant: ButtonVariant::Outline, "التالي")
+                                    )
+                                </div>
+                            )
+                            sample(
+                                name: "calendar",
+                                <div id="calendar-single" data-example="Single date" class="min-w-0 w-full">
+                                    calendar(name: "date", label: "Choose a date", show_today: true)
+                                </div>
+                                <div id="calendar-multiple" data-example="Multiple dates" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(mode: CalendarMode::Multiple, name: "dates", selected: "2027-03-04,2027-03-12,2027-03-18")
+                                </div>
+                                <div id="calendar-range" data-example="Date range" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(mode: CalendarMode::Range, name: "stay", selected: "2027-03-09,2027-03-14")
+                                </div>
+                                <div id="calendar-months" data-example="Two months" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(mode: CalendarMode::Range, months: 2, selected: "2027-03-27,2027-04-03")
+                                </div>
+                                <div id="calendar-dropdown" data-example="Month and year" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(dropdown: true, show_today: true, week_start: 1)
+                                </div>
+                                <div id="calendar-bounds" data-example="Min and max dates" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(min: "2027-03-08", max: "2027-03-24", selected: "2027-03-12")
+                                </div>
+                                <div id="calendar-weekdays" data-example="Weekdays only" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(disable_weekends: true, week_start: 1, label: "Work days")
+                                </div>
+                                <div id="calendar-booked" data-example="Booked dates" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(
+                                        mode: CalendarMode::Range, month: "2027-03",
+                                        disabled_dates: "2027-03-05,2027-03-06,2027-03-18,2027-03-19",
+                                        label: "Available nights"
+                                    )
+                                </div>
+                                <div id="calendar-custom" data-example="Custom day content" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(
+                                        month: "2027-03", label: "Nightly rates",
+                                        calendar_day(date: "2027-03-08", label: "85 dollars", "$85")
+                                        calendar_day(date: "2027-03-09", label: "95 dollars", "$95")
+                                        calendar_day(date: "2027-03-10", label: "89 dollars", "$89")
+                                    )
+                                </div>
+                                <div id="calendar-time" data-example="Date and time" class="min-w-0 w-full" hidden=(true)>
+                                    <div class="grid justify-items-center gap-3">
+                                        calendar(name: "appointment", label: "Appointment date")
+                                        <label class="flex items-center gap-3">"Time" <input type="time" name="time" value="09:30"></label>
+                                    </div>
+                                </div>
+                                <div id="calendar-locale" data-example="Localized weekdays" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(locale: "fr-FR", week_start: 1, label: "Date de départ", month: "2027-03")
+                                </div>
+                                <div id="calendar-disabled" data-example="Disabled" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(disabled: true, selected: "2027-03-13")
+                                </div>
+                                <div id="calendar-rtl" data-example="Right to left" class="min-w-0 w-full" hidden=(true)>
+                                    calendar(locale: "ar", week_start: 6, attrs: attributes! { dir="rtl" lang="ar" }, label: "التاريخ")
+                                </div>
+                                <div id="calendar-presets" data-example="Quick dates" class="w-full min-w-0" hidden=(true)>
+                                    calendar(
+                                        label: "Due date", name: "due", show_today: true,
+                                        calendar_preset(label: "Tomorrow", start: 1)
+                                        calendar_preset(label: "In a week", start: 7)
+                                    )
+                                </div>
+                                <div id="calendar-periods" data-example="Range presets" class="w-full min-w-0" hidden=(true)>
+                                    calendar(
+                                        label: "Reporting period", mode: CalendarMode::Range, name: "period",
+                                        calendar_preset(label: "Last 7 days", start: -6, end: Some(0))
+                                        calendar_preset(label: "Next 14 days", start: 1, end: Some(14))
+                                    )
+                                </div>
+                                <div id="calendar-zone" data-example="Time zone" class="w-full min-w-0" hidden=(true)>
+                                    <p class="text-sm mb-2">"Tokyo · Japan Standard Time"</p>
+                                    calendar(time_zone: "Asia/Tokyo", name: "arrival", show_today: true)
+                                </div>
+                            )
+                            sample(
+                                name: "combobox",
+                                <div id="combobox-default" data-example="Searchable popup" class="min-w-0 w-full max-w-72">
+                                    combobox(
+                                        label: "Fruit", name: "fruit", placeholder: "Find a fruit…",
+                                        select_option(value: "apple", label: "Apple")
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                        select_option(value: "mango", label: "Mango")
+                                    )
+                                </div>
+                                <div id="combobox-inline" data-example="Inline list" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Fruit", inline: true,
+                                        select_option(value: "apple", label: "Apple")
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                        select_option(value: "mango", label: "Mango")
+                                    )
+                                </div>
+                                <div id="combobox-multi" data-example="Multiple selection" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Fruit", multiple: true, name: "fruit",
+                                        select_option(value: "apple", label: "Apple", selected: true)
+                                        select_option(value: "mango", label: "Mango", selected: true)
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                    )
+                                </div>
+                                <div id="combobox-clear" data-example="Clear button" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Fruit", selected: "banana", clearable: true,
+                                        select_option(value: "apple", label: "Apple")
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                        select_option(value: "mango", label: "Mango")
+                                    )
+                                </div>
+                                <div id="combobox-groups" data-example="Grouped results" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Produce",
+                                        select_group(
+                                            label: "Fruit",
+                                            select_option(value: "apple", label: "Apple")
+                                            select_option(value: "banana", label: "Banana")
+                                            select_option(value: "mango", label: "Mango")
+                                        )
+                                        select_group(
+                                            label: "Vegetables",
+                                            select_option(value: "carrot", label: "Carrot")
+                                            select_option(value: "kale", label: "Kale")
+                                            select_option(value: "onion", label: "Onion")
+                                        )
+                                    )
+                                </div>
+                                <div id="combobox-rich" data-example="Custom rows and keywords" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Assignee", placeholder: "Search name or team…",
+                                        select_option(value: "avery", label: "Avery", keywords: "Design",
+                                            <span class="grid"><strong>"Avery"</strong><span class="text-xs text-muted-foreground">"Design"</span></span>
+                                        )
+                                        select_option(value: "sam", label: "Sam", keywords: "Engineering",
+                                            <span class="grid"><strong>"Sam"</strong><span class="text-xs text-muted-foreground">"Engineering"</span></span>
+                                        )
+                                        select_option(value: "cleo", label: "Cleo", keywords: "Research",
+                                            <span class="grid"><strong>"Cleo"</strong><span class="text-xs text-muted-foreground">"Research"</span></span>
+                                        )
+                                    )
+                                </div>
+                                <div id="combobox-icons" data-example="Options with icons" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Folder",
+                                        select_option(value: "inbox", label: "Inbox", icon(data: iconify_icon!("lucide:inbox")) "Inbox")
+                                        select_option(value: "archive", label: "Archive", icon(data: iconify_icon!("lucide:archive")) "Archive")
+                                        select_option(value: "trash", label: "Trash", icon(data: iconify_icon!("lucide:trash-2")) "Trash")
+                                    )
+                                </div>
+                                <div id="combobox-auto" data-example="Auto highlight" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Fruit", auto_highlight: true, inline: true,
+                                        select_option(value: "apple", label: "Apple")
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                        select_option(value: "mango", label: "Mango")
+                                    )
+                                </div>
+                                <div id="combobox-manual" data-example="Manual highlight" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Fruit", auto_highlight: false,
+                                        select_option(value: "apple", label: "Apple")
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                        select_option(value: "mango", label: "Mango")
+                                    )
+                                </div>
+                                <div id="combobox-empty" data-example="Empty results" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Fruit", empty: "No matching fruit", placeholder: "Try pear…", inline: true,
+                                        select_option(value: "apple", label: "Apple")
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                        select_option(value: "mango", label: "Mango")
+                                    )
+                                </div>
+                                <div id="combobox-input" data-example="Input Group" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    input_group(
+                                        label: "Project lookup",
+                                        input_group_control(
+                                            combobox(
+                                                label: "Project", placeholder: "Find a project…",
+                                                select_option(value: "atlas", label: "Atlas")
+                                                select_option(value: "north", label: "North")
+                                                select_option(value: "studio", label: "Studio")
+                                            )
+                                        )
+                                        input_group_addon(
+                                            align: InputGroupAlign::InlineStart,
+                                            icon(data: iconify_icon!("lucide:search"))
+                                        )
+                                    )
+                                </div>
+                                <div id="combobox-option" data-example="Disabled option" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Plan",
+                                        select_option(value: "starter", label: "Starter")
+                                        select_option(value: "team", label: "Team", disabled: true)
+                                        select_option(value: "pro", label: "Pro")
+                                    )
+                                </div>
+                                <div id="combobox-disabled" data-example="Disabled" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Fruit", disabled: true, selected: "cherry",
+                                        select_option(value: "apple", label: "Apple")
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                        select_option(value: "mango", label: "Mango")
+                                    )
+                                </div>
+                                <div id="combobox-invalid" data-example="Invalid" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "Fruit", invalid: true,
+                                        select_option(value: "apple", label: "Apple")
+                                        select_option(value: "banana", label: "Banana")
+                                        select_option(value: "cherry", label: "Cherry")
+                                        select_option(value: "mango", label: "Mango")
+                                    )
+                                    <p class="mt-2 text-sm text-destructive">"Select a result from the list."</p>
+                                </div>
+                                <div id="combobox-form" data-example="Required form" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    <form class="grid gap-3" onsubmit="event.preventDefault(); this.querySelector('output').value = new FormData(this).get('fruit')">
+                                        combobox(
+                                            label: "Fruit", name: "fruit", required: true,
+                                            select_option(value: "apple", label: "Apple")
+                                            select_option(value: "banana", label: "Banana")
+                                            select_option(value: "cherry", label: "Cherry")
+                                            select_option(value: "mango", label: "Mango")
+                                        )
+                                        <div class="flex gap-3">
+                                            <button type="submit" class="rounded-md border border-border px-3 py-1">"Confirm"</button>
+                                            <button type="reset">"Reset"</button>
+                                        </div>
+                                        <output></output>
+                                    </form>
+                                </div>
+                                <div id="combobox-rtl" data-example="Right to left" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                    combobox(
+                                        label: "فاكهة", attrs: attributes! { dir="rtl" lang="ar" }, placeholder: "بحث…",
+                                        select_option(value: "تفاح", label: "تفاح")
+                                        select_option(value: "موز", label: "موز")
+                                        select_option(value: "كرز", label: "كرز")
                                     )
                                 </div>
                             )
@@ -1010,125 +1302,548 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             )
                             sample(
                                 name: "collapsible",
-                                collapsible(
-                                    title: "Shipping options",
-                                    open: true,
-                                    <dl class="grid gap-3 py-3 text-sm">
-                                        for (method, time, price) in [
-                                            ("Standard", "3–5 business days", "Free"),
-                                            ("Express", "1–2 business days", "$12"),
-                                            ("Overnight", "Next business day", "$24"),
-                                        ] {
-                                            <div class="flex items-center justify-between gap-4">
-                                                <dt>
-                                                    <strong>(method)</strong>
-                                                    <span class="block text-muted-foreground">(time)</span>
-                                                </dt>
-                                                <dd>(price)</dd>
-                                            </div>
-                                        }
-                                    </dl>
-                                )
+                                <div id="collapsible-default" data-example="Shipping options" class="w-full min-w-0">
+                                    collapsible(
+                                        title: "Shipping options",
+                                        open: true,
+                                        <dl class="grid gap-3 py-3 text-sm">
+                                            for (method, time, price) in [
+                                                ("Standard", "3–5 business days", "Free"),
+                                                ("Express", "1–2 business days", "$12"),
+                                                ("Overnight", "Next business day", "$24"),
+                                            ] {
+                                                <div class="flex items-center justify-between gap-4">
+                                                    <dt>
+                                                        <strong>(method)</strong>
+                                                        <span class="block text-muted-foreground">(time)</span>
+                                                    </dt>
+                                                    <dd>(price)</dd>
+                                                </div>
+                                            }
+                                        </dl>
+                                    )
+                                </div>
+                                <div id="collapsible-controlled" data-example="Controlled settings" class="w-full min-w-0" hidden=(true)>
+                                    <div data-settings="">
+                                        <button type="button" aria-controls="preferences" aria-expanded="false" class="rounded border px-3 py-1">"Show settings"</button>
+                                        collapsible(
+                                            title: "Notifications", attrs: attributes! { id="preferences" },
+                                            <label><input type="checkbox" checked=(true)>" Email updates"</label>
+                                        )
+                                    </div>
+                                </div>
+                                <div id="collapsible-tree" data-example="Nested file tree" class="w-full min-w-0" hidden=(true)>
+                                    collapsible(
+                                        title: "Project", open: true,
+                                        <div class="ps-4">
+                                            collapsible(title: "src", <p class="ps-4">"main.rs"</p> <p class="ps-4">"lib.rs"</p>)
+                                            <p>"Cargo.toml"</p>
+                                        </div>
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "context_menu",
-                                context_menu(
-                                    label: "Right-click or tap",
-                                    actions: &["Open", "Duplicate", "Archive"]
-                                )
+                                <div id="context_menu-default" data-example="Default" class="w-full min-w-0">
+                                    context_menu(
+                                        label: "Right-click or tap",
+                                        actions: &["Open", "Duplicate", "Archive"]
+                                    )
+                                </div>
+                                <div id="context_menu-shortcuts" data-example="Icons and shortcuts" class="w-full min-w-0" hidden=(true)>
+                                    context_menu(
+                                        label: "Right-click or tap",
+                                        menu_action(value: "new", label: "New", shortcut: "Alt+N", icon(data: iconify_icon!("lucide:plus")))
+                                        menu_action(value: "save", label: "Save", shortcut: "Alt+S", icon(data: iconify_icon!("lucide:save")))
+                                    )
+                                </div>
+                                <div id="context_menu-groups" data-example="Groups and disabled actions" class="w-full min-w-0" hidden=(true)>
+                                    context_menu(
+                                        label: "Right-click or tap",
+                                        menu_group(label: "Document",
+                                            menu_action(value: "open", label: "Open")
+                                            menu_action(value: "lock", label: "Locked", disabled: true)
+                                        )
+                                        menu_group(label: "Manage",
+                                            menu_action(value: "delete", label: "Delete", destructive: true)
+                                        )
+                                    )
+                                </div>
+                                <div id="context_menu-submenu" data-example="Submenu" class="w-full min-w-0" hidden=(true)>
+                                    context_menu(
+                                        label: "Right-click or tap",
+                                        menu_submenu(label: "Export",
+                                            menu_action(value: "pdf", label: "PDF")
+                                            menu_action(value: "png", label: "PNG")
+                                        )
+                                        menu_action(value: "print", label: "Print")
+                                    )
+                                </div>
+                                <div id="context_menu-checks" data-example="Checkboxes" class="w-full min-w-0" hidden=(true)>
+                                    context_menu(
+                                        label: "Right-click or tap",
+                                        menu_action(value: "grid", label: "Grid", checked: Some(true))
+                                        menu_action(value: "guides", label: "Guides", checked: Some(false))
+                                    )
+                                </div>
+                                <div id="context_menu-radio" data-example="Radio group" class="w-full min-w-0" hidden=(true)>
+                                    context_menu(
+                                        label: "Right-click or tap",
+                                        menu_action(value: "list", label: "List", radio_group: "layout", checked: Some(true))
+                                        menu_action(value: "tiles", label: "Tiles", radio_group: "layout")
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "menubar",
-                                menubar(
-                                    label: "Document",
-                                    menus: &[
-                                        ("File", &["New", "Open", "Save"]),
-                                        ("Edit", &["Cut", "Copy", "Paste"]),
-                                        ("View", &["Zoom in", "Zoom out", "Actual size"]),
-                                        ("Help", &["Keyboard shortcuts", "About"]),
-                                    ]
-                                )
+                                <div id="menubar-default" data-example="Default" class="w-full min-w-0">
+                                    menubar(
+                                        label: "Document",
+                                        menus: &[
+                                            ("File", &["New", "Open", "Save"]),
+                                            ("Edit", &["Cut", "Copy", "Paste"]),
+                                            ("View", &["Zoom in", "Zoom out", "Actual size"]),
+                                            ("Help", &["Keyboard shortcuts", "About"]),
+                                        ]
+                                    )
+                                </div>
+                                <div id="menubar-shortcuts" data-example="Icons and shortcuts" class="w-full min-w-0" hidden=(true)>
+                                    menubar(
+                                        label: "Workspace",
+                                        menubar_menu(label: "View",
+                                            menu_action(value: "new", label: "New", shortcut: "Alt+N", icon(data: iconify_icon!("lucide:plus")))
+                                            menu_action(value: "save", label: "Save", shortcut: "Alt+S", icon(data: iconify_icon!("lucide:save")))
+                                        )
+                                        menubar_menu(label: "Help", menu_action(value: "help", label: "Documentation"))
+                                    )
+                                </div>
+                                <div id="menubar-groups" data-example="Groups and disabled actions" class="w-full min-w-0" hidden=(true)>
+                                    menubar(
+                                        label: "Workspace",
+                                        menubar_menu(label: "View",
+                                            menu_group(label: "Document",
+                                                menu_action(value: "open", label: "Open")
+                                                menu_action(value: "lock", label: "Locked", disabled: true)
+                                            )
+                                            menu_group(label: "Manage",
+                                                menu_action(value: "delete", label: "Delete", destructive: true)
+                                            )
+                                        )
+                                        menubar_menu(label: "Help", menu_action(value: "help", label: "Documentation"))
+                                    )
+                                </div>
+                                <div id="menubar-submenu" data-example="Submenu" class="w-full min-w-0" hidden=(true)>
+                                    menubar(
+                                        label: "Workspace",
+                                        menubar_menu(label: "View",
+                                            menu_submenu(label: "Export",
+                                                menu_action(value: "pdf", label: "PDF")
+                                                menu_action(value: "png", label: "PNG")
+                                            )
+                                            menu_action(value: "print", label: "Print")
+                                        )
+                                        menubar_menu(label: "Help", menu_action(value: "help", label: "Documentation"))
+                                    )
+                                </div>
+                                <div id="menubar-checks" data-example="Checkboxes" class="w-full min-w-0" hidden=(true)>
+                                    menubar(
+                                        label: "Workspace",
+                                        menubar_menu(label: "View",
+                                            menu_action(value: "grid", label: "Grid", checked: Some(true))
+                                            menu_action(value: "guides", label: "Guides", checked: Some(false))
+                                        )
+                                        menubar_menu(label: "Help", menu_action(value: "help", label: "Documentation"))
+                                    )
+                                </div>
+                                <div id="menubar-radio" data-example="Radio group" class="w-full min-w-0" hidden=(true)>
+                                    menubar(
+                                        label: "Workspace",
+                                        menubar_menu(label: "View",
+                                            menu_action(value: "list", label: "List", radio_group: "layout", checked: Some(true))
+                                            menu_action(value: "tiles", label: "Tiles", radio_group: "layout")
+                                        )
+                                        menubar_menu(label: "Help", menu_action(value: "help", label: "Documentation"))
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "empty",
-                                empty(
-                                    title: "No drafts",
-                                    description: "New drafts will appear here."
-                                )
+                                <div id="empty-default" data-example="Default" class="w-full min-w-0">
+                                    empty(
+                                        title: "No drafts",
+                                        description: "New drafts will appear here."
+                                    )
+                                </div>
+                                <div id="empty-search" data-example="Reset search" class="w-full min-w-0" hidden=(true)>
+                                    <div data-project-results="">
+                                        <input type="search" aria-label="Search projects" class="border p-2 w-full mb-2 rounded" value="Atlas">
+                                        empty(
+                                            empty_media(icon(data: iconify_icon!("lucide:search")))
+                                            empty_header(<strong>"No matching projects"</strong><p>"Try a different name."</p>)
+                                            empty_actions(<button type="button" data-reset-search="">"Clear search"</button>)
+                                        )
+                                        <output hidden=(true)>"All projects · Meadow, Horizon"</output>
+                                    </div>
+                                </div>
+                                <div id="empty-upload" data-example="File upload" class="w-full min-w-0" hidden=(true)>
+                                    empty(
+                                        empty_media(icon(data: iconify_icon!("lucide:upload")))
+                                        empty_header(<strong>"No files yet"</strong><p>"Select a local file to preview its name."</p>)
+                                        empty_actions(<input class="max-w-full text-sm" type="file" aria-label="Choose a file">)
+                                    )
+                                </div>
+                                <div id="empty-team" data-example="Team with avatar" class="w-full min-w-0" hidden=(true)>
+                                    empty(
+                                        empty_media(avatar(avatar_fallback("AK")))
+                                        empty_header(<strong>"Only you are here"</strong><p>"Share the project with your team."</p>)
+                                        empty_actions(<button type="button" data-invite="">"Invite teammate"</button>)
+                                        <output class="block"></output>
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "item",
-                                item(
-                                    title: "Design brief",
-                                    description: "Updated yesterday",
-                                    <span>"PDF"</span>
-                                )
+                                <div id="item-default" data-example="Default" class="w-full min-w-0">
+                                    item(
+                                        title: "Design brief",
+                                        description: "Updated yesterday",
+                                        <span>"PDF"</span>
+                                    )
+                                </div>
+                                <div id="item-sizes" data-example="Sizes and variants" class="w-full min-w-0" hidden=(true)>
+                                    <div class="grid gap-2">
+                                        item(title: "Small", size: ItemSize::Sm, variant: ItemVariant::Plain)
+                                        item(title: "Medium", variant: ItemVariant::Outline)
+                                        item(title: "Large", size: ItemSize::Lg, variant: ItemVariant::Muted)
+                                    </div>
+                                </div>
+                                <div id="item-media" data-example="Media and actions" class="w-full min-w-0" hidden=(true)>
+                                    item(
+                                        item_media(avatar(avatar_fallback("AK")))
+                                        item_content(<strong>"Ali Kay"</strong><p>"Project owner"</p>)
+                                        item_actions(<button type="button" data-follow="" aria-pressed="false">"Follow"</button>)
+                                    )
+                                </div>
+                                <div id="item-group" data-example="Grouped items" class="w-full min-w-0" hidden=(true)>
+                                    item_group(
+                                        item(title: "Design brief", description: "PDF · 2 MB")
+                                        item(title: "Roadmap", description: "Document · Yesterday")
+                                    )
+                                </div>
+                                <div id="item-link" data-example="Link with separate action" class="w-full min-w-0" hidden=(true)>
+                                    item(
+                                        item_content(<a href="/docs/start" target="_top" class="underline">"Getting started"</a>)
+                                        item_actions(<button type="button" data-pin="" aria-pressed="false">"Pin"</button>)
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "scroll_area",
-                                scroll_area(
-                                    label: "Recent versions",
-                                    for i in (1..=12).rev() {
-                                        <p>
-                                            "Version "
-                                            (i)
-                                        </p>
-                                    }
-                                )
+                                <div id="scroll_area-default" data-example="Vertical" class="w-full min-w-0">
+                                    scroll_area(
+                                        label: "Recent versions",
+                                        for i in (1..=12).rev() {
+                                            <p>
+                                                "Version "
+                                                (i)
+                                            </p>
+                                        }
+                                    )
+                                </div>
+                                <div id="scroll_area-horizontal" data-example="Horizontal" class="w-full min-w-0" hidden=(true)>
+                                    scroll_area(
+                                        label: "Recent projects",
+                                        <div class="flex w-max gap-3">
+                                            for name in ["Alpine", "Bay", "Cedar", "Dune", "Evergreen"] {
+                                                <div class="w-28 rounded-lg bg-muted p-3">(name)</div>
+                                            }
+                                        </div>
+                                    )
+                                </div>
+                                <div id="scroll_area-both" data-example="Both axes" class="w-full min-w-0" hidden=(true)>
+                                    scroll_area(
+                                        label: "Delivery schedule",
+                                        <div class="w-[36rem]">
+                                            for n in 1..=12 {
+                                                <div class="flex justify-between border-b py-2">
+                                                    <strong>(format!("Shipment {n}"))</strong><span>"In transit"</span><span>"Portland, OR"</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "carousel",
-                                carousel(
-                                    label: "Field journal",
-                                    // You can replace the article below with a view! like this.
-                                    // Keep one root element per slide.
-                                    // (view! {
-                                    //     <div class="grid gap-2">
-                                    //         <div>badge("Spring")</div>
-                                    //         <strong>"Wildflower walk"</strong>
-                                    //         <p>"Meet at the trailhead at 9 am."</p>
-                                    //     </div>
-                                    // })
-                                    <article class="grid gap-2">
-                                        <div>badge("Spring")</div>
-                                        <strong>"Wildflower walk"</strong>
-                                        <p>"Meet at the trailhead at 9 am."</p>
-                                    </article>
-                                    <section class="grid gap-2">
-                                        <strong>"Summer hiking goal"</strong>
-                                        <p>"12 of 20 miles"</p>
-                                        progress(
-                                            value: 12.0,
-                                            max: 20.0,
-                                            attrs: attributes! { aria-label="Miles hiked" }
-                                        )
-                                    </section>
-                                    <blockquote>
-                                        "In autumn, follow the yellow maples down to the lake."
-                                    </blockquote>
-                                )
+                                <div id="carousel-default" data-example="Trail guide · save a hike" class="w-full min-w-0">
+                                    carousel(
+                                        label: "Weekend hikes",
+                                        for (title, image, difficulty, distance, time) in [
+                                            ("Coastal bluffs", "/trail-coast.svg", "Easy", "2.4 mi", "55 min"),
+                                            ("Valley overlook", "/trail-valley.svg", "Moderate", "4.6 mi", "2 hr"),
+                                            ("Forest ridge", "/trail-forest.svg", "Hard", "7.2 mi", "4 hr"),
+                                        ] {
+                                            <article class="overflow-hidden rounded-xl border bg-card text-card-foreground">
+                                                <img class="w-full aspect-[5/2] object-cover" src=(image) alt="">
+                                                <div class="flex items-center justify-between gap-2 p-4">
+                                                    <div class="grid gap-1.5">
+                                                        <h3 class="text-lg font-semibold tracking-tight">(title)</h3>
+                                                        <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                                            badge(variant: BadgeVariant::Secondary, (difficulty))
+                                                            <span>(distance)" · "(time)</span>
+                                                        </div>
+                                                    </div>
+                                                    toggle(
+                                                        variant: ToggleVariant::Outline,
+                                                        attrs: attributes! {
+                                                            aria-label=(format!("Save {title}"))
+                                                            name="saved-trails" value=(title)
+                                                        },
+                                                        icon(data: iconify_icon!("lucide:bookmark"), attrs: attributes! { class="peer-checked:fill-current" })
+                                                    )
+                                                </div>
+                                            </article>
+                                        }
+                                    )
+                                </div>
+                                <div id="carousel-vertical" data-example="Vertical" class="w-full min-w-0" hidden=(true)>
+                                    carousel(
+                                        label: "Hikes", vertical: true,
+                                        for (title, image, distance) in [
+                                            ("Coast", "/trail-coast.svg", "2.4 mi"),
+                                            ("Valley", "/trail-valley.svg", "4.6 mi"),
+                                            ("Forest", "/trail-forest.svg", "7.2 mi"),
+                                        ] {
+                                            <article class="min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground">
+                                                <img class="w-full h-28 object-cover" src=(image) alt="">
+                                                <div class="grid gap-1 p-3">
+                                                    <strong>(title)</strong>
+                                                    <span class="text-muted-foreground" dir="ltr">(distance)</span>
+                                                </div>
+                                            </article>
+                                        }
+                                    )
+                                </div>
+                                <div id="carousel-multi" data-example="Two visible slides" class="w-full min-w-0" hidden=(true)>
+                                    carousel(
+                                        label: "Hikes", per_view: 2,
+                                        for (title, image, distance) in [
+                                            ("Coast", "/trail-coast.svg", "2.4 mi"),
+                                            ("Valley", "/trail-valley.svg", "4.6 mi"),
+                                            ("Forest", "/trail-forest.svg", "7.2 mi"),
+                                        ] {
+                                            <article class="min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground">
+                                                <img class="w-full h-28 object-cover" src=(image) alt="">
+                                                <div class="grid gap-1 p-3">
+                                                    <strong>(title)</strong>
+                                                    <span class="text-muted-foreground" dir="ltr">(distance)</span>
+                                                </div>
+                                            </article>
+                                        }
+                                    )
+                                </div>
+                                <div id="carousel-bounded" data-example="Stop at the ends" class="w-full min-w-0" hidden=(true)>
+                                    carousel(
+                                        label: "Hikes", wrap: false,
+                                        for (title, image, distance) in [
+                                            ("Coast", "/trail-coast.svg", "2.4 mi"),
+                                            ("Valley", "/trail-valley.svg", "4.6 mi"),
+                                            ("Forest", "/trail-forest.svg", "7.2 mi"),
+                                        ] {
+                                            <article class="min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground">
+                                                <img class="w-full h-28 object-cover" src=(image) alt="">
+                                                <div class="grid gap-1 p-3">
+                                                    <strong>(title)</strong>
+                                                    <span class="text-muted-foreground" dir="ltr">(distance)</span>
+                                                </div>
+                                            </article>
+                                        }
+                                    )
+                                </div>
+                                <div id="carousel-swipe" data-example="Swipe · right to left" class="w-full min-w-0" hidden=(true)>
+                                    carousel(
+                                        label: "Hikes", attrs: attributes! { dir="rtl" },
+                                        for (title, image, distance) in [
+                                            ("Coast", "/trail-coast.svg", "2.4 mi"),
+                                            ("Valley", "/trail-valley.svg", "4.6 mi"),
+                                            ("Forest", "/trail-forest.svg", "7.2 mi"),
+                                        ] {
+                                            <article class="min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground">
+                                                <img class="w-full h-28 object-cover" src=(image) alt="">
+                                                <div class="grid gap-1 p-3">
+                                                    <strong>(title)</strong>
+                                                    <span class="text-muted-foreground" dir="ltr">(distance)</span>
+                                                </div>
+                                            </article>
+                                        }
+                                    )
+                                </div>
+                                <div id="carousel-mixed" data-example="Mixed views" class="w-full min-w-0" hidden=(true)>
+                                    carousel(
+                                        label: "Field journal",
+                                        // You can replace the article below with a view! like this.
+                                        // Keep one root element per slide.
+                                        // (view! {
+                                        //     <div class="grid gap-2">
+                                        //         <div>badge("Spring")</div>
+                                        //         <strong>"Wildflower walk"</strong>
+                                        //         <p>"Meet at the trailhead at 9 am."</p>
+                                        //     </div>
+                                        // })
+                                        <article class="grid gap-2">
+                                            <div>badge("Spring")</div>
+                                            <strong>"Wildflower walk"</strong>
+                                            <p>"Meet at the trailhead at 9 am."</p>
+                                        </article>
+                                        <section class="grid gap-2">
+                                            <strong>"Summer hiking goal"</strong>
+                                            <p>"12 of 20 miles"</p>
+                                            progress(
+                                                value: 12.0,
+                                                max: 20.0,
+                                                attrs: attributes! { aria-label="Miles hiked" }
+                                            )
+                                        </section>
+                                        <blockquote>
+                                            "In autumn, follow the yellow maples down to the lake."
+                                        </blockquote>
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "aspect_ratio",
-                                aspect_ratio(<span>"16 / 9"</span>)
+                                <div id="aspect_ratio-wide" data-example="Widescreen · 16:9" class="min-w-0 w-full">
+                                    <div class="mx-auto w-full max-w-64">
+                                        aspect_ratio(
+                                            width: 16, height: 9,
+                                            attrs: attributes! { class="rounded-lg" },
+                                            <img src="/media/dunes.png" alt="Sun over dunes">
+                                        )
+                                    </div>
+                                </div>
+                                <div id="aspect_ratio-standard" data-example="Standard · 4:3" class="min-w-0 w-full" hidden=(true)>
+                                    <div class="mx-auto w-full max-w-64">
+                                        aspect_ratio(
+                                            width: 4, height: 3,
+                                            attrs: attributes! { class="rounded-lg" },
+                                            <img src="/media/dunes.png" alt="Sun over dunes">
+                                        )
+                                    </div>
+                                </div>
+                                <div id="aspect_ratio-square" data-example="Square · 1:1" class="min-w-0 w-full" hidden=(true)>
+                                    <div class="mx-auto w-full max-w-64">
+                                        aspect_ratio(
+                                            width: 1, height: 1,
+                                            attrs: attributes! { class="rounded-lg" },
+                                            <img src="/media/dunes.png" alt="Sun over dunes">
+                                        )
+                                    </div>
+                                </div>
+                                <div id="aspect_ratio-portrait" data-example="Portrait · 3:4" class="w-full min-w-0" hidden=(true)>
+                                    <div class="mx-auto max-w-44">
+                                        aspect_ratio(
+                                            width: 3, height: 4, attrs: attributes! { class="rounded-lg overflow-hidden" },
+                                            <img class="size-full object-cover" src="/media/dunes.png" alt="Sun rising over layers of sand dunes">
+                                        )
+                                    </div>
+                                </div>
+                                <div id="aspect_ratio-decorative" data-example="Decorative cover" class="w-full min-w-0" hidden=(true)>
+                                    <article class="grid gap-2">
+                                        aspect_ratio(
+                                            width: 3, height: 1, attrs: attributes! { class="rounded-lg overflow-hidden" },
+                                            <img class="size-full object-cover" src="/media/dunes.png" alt="">
+                                        )
+                                        <h3 class="font-semibold">"Desert hiking guide"</h3>
+                                    </article>
+                                </div>
                             )
                             sample(
                                 name: "direction",
-                                direction(
-                                    rtl: true,
-                                    <p lang="ar">"مرحباً بكم في توب كوت"</p>
-                                )
+                                <div id="direction-default" data-example="Arabic text" class="w-full min-w-0">
+                                    direction(
+                                        rtl: true,
+                                        <p lang="ar">"مرحباً بكم في توب كوت"</p>
+                                    )
+                                </div>
+                                <div id="direction-ltr" data-example="Left to right" class="w-full min-w-0" hidden=(true)>
+                                    direction(
+                                        rtl: false,
+                                        <div class="grid gap-2 rounded-lg border p-3">
+                                            <label class="grid gap-1">"Search"<input class="min-w-0 rounded border p-2" type="search" value="Topcoat"></label>
+                                            <div class="flex justify-between">
+                                                <span><span aria-hidden="true">"←"</span>" Previous"</span>
+                                                <span>"Next "<span aria-hidden="true">"→"</span></span>
+                                            </div>
+                                        </div>
+                                    )
+                                </div>
+                                <div id="direction-rtl" data-example="Right to left" class="w-full min-w-0" hidden=(true)>
+                                    direction(
+                                        rtl: true,
+                                        <div class="grid gap-2 rounded-lg border p-3">
+                                            <label class="grid gap-1">"Search"<input class="min-w-0 rounded border p-2" type="search" value="Topcoat"></label>
+                                            <div class="flex justify-between">
+                                                <span><span aria-hidden="true">"→"</span>" Previous"</span>
+                                                <span>"Next "<span aria-hidden="true">"←"</span></span>
+                                            </div>
+                                        </div>
+                                    )
+                                </div>
+                                <div id="direction-override" data-example="Nested override" class="w-full min-w-0" hidden=(true)>
+                                    direction(
+                                        rtl: true,
+                                        <p lang="ar">"رقم الطلب"</p>
+                                        direction(rtl: false, <code>"INV-2048 / US"</code>)
+                                    )
+                                </div>
                             )
                             sample(
                                 name: "typography",
-                                typography(
-                                    <h3>"Release notes"</h3>
-                                    <p>
-                                        "Use "
-                                        <code>"add"</code>
-                                        " to install a component."
-                                    </p>
-                                )
+                                <div id="typography-default" data-example="Inline code" class="w-full min-w-0">
+                                    typography(
+                                        <h3>"Release notes"</h3>
+                                        <p>
+                                            "Use "
+                                            <code>"add"</code>
+                                            " to install a component."
+                                        </p>
+                                    )
+                                </div>
+                                <div id="typography-article" data-example="Article and lists" class="w-full min-w-0" hidden=(true)>
+                                    typography(
+                                        <h2>"Trail notes"</h2>
+                                        <p>"Pack for cool mornings and warmer afternoons."</p>
+                                        <h3>"What to bring"</h3>
+                                        <ul class="list-disc ps-5"><li>"Water"</li><li>"Rain jacket"</li></ul>
+                                        <h3>"Before departure"</h3>
+                                        <ol class="list-decimal ps-5"><li>"Check the forecast."</li><li>"Share your route."</li></ol>
+                                    )
+                                </div>
+                                <div id="typography-quote" data-example="Block quote" class="w-full min-w-0" hidden=(true)>
+                                    typography(
+                                        <h2>"Field notes"</h2>
+                                        <blockquote>"The path follows the river to the old bridge."</blockquote>
+                                        <p>"From the October trail report"</p>
+                                    )
+                                </div>
+                                <div id="typography-code" data-example="Code block and long text" class="w-full min-w-0" hidden=(true)>
+                                    typography(
+                                        <h2>"Build the guide"</h2>
+                                        <pre tabindex="0" class="overflow-auto rounded-md bg-muted p-3"><code>"cargo run --example trail_guide --offline"</code></pre>
+                                        <p>"Reference: guide_2026_northern_mountain_trail_observation_report_archive"</p>
+                                    )
+                                </div>
+                                <div id="typography-table" data-example="Responsive table" class="w-full min-w-0" hidden=(true)>
+                                    typography(
+                                        <h2>"Stage distances"</h2>
+                                        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Trail stages">
+                                            <table class="min-w-[28rem] text-start">
+                                                <thead><tr><th scope="col">"Route"</th><th scope="col">"Distance"</th><th scope="col">"Duration"</th></tr></thead>
+                                                <tbody><tr><th scope="row">"Forest loop"</th><td>"8 km"</td><td>"2 hours"</td></tr></tbody>
+                                            </table>
+                                        </div>
+                                    )
+                                </div>
                             )
                         </div>
                     </div>
@@ -1139,133 +1854,322 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "accordion",
-                                    accordion(
-                                        for (question, answer) in [
-                                            ("When will my order ship?", "We ship orders within two business days. Orders placed on Friday ship by Tuesday."),
-                                            ("Can I change my address?", "Open your order and choose Edit address before the shipping label is printed."),
-                                            ("How do I track a package?", "Follow the tracking link in your shipping email. The first scan can take up to 24 hours."),
-                                            ("Can I return an item?", "Start a return from your order history within 30 days of delivery. We’ll email you a prepaid label."),
-                                        ] {
+                                    <div id="accordion-default" data-example="Multiple open" class="w-full min-w-0">
+                                        accordion(
+                                            for (question, answer) in [
+                                                ("When will my order ship?", "We ship orders within two business days. Orders placed on Friday ship by Tuesday."),
+                                                ("Can I change my address?", "Open your order and choose Edit address before the shipping label is printed."),
+                                                ("How do I track a package?", "Follow the tracking link in your shipping email. The first scan can take up to 24 hours."),
+                                                ("Can I return an item?", "Start a return from your order history within 30 days of delivery. We’ll email you a prepaid label."),
+                                            ] {
+                                                accordion_item(
+                                                    accordion_trigger((question))
+                                                    accordion_content((answer))
+                                                )
+                                            }
+                                        )
+                                    </div>
+                                    <div id="accordion-single" data-example="Single open" class="w-full min-w-0" hidden=(true)>
+                                        accordion(
+                                            for (title, text) in [("Personal", "For one creator."), ("Team", "Invite up to eight editors."), ("Studio", "Unlimited collaborators.")] {
+                                                accordion_item(
+                                                    attrs: attributes! { name="plan-options" },
+                                                    accordion_trigger((title))
+                                                    accordion_content((text))
+                                                )
+                                            }
+                                        )
+                                    </div>
+                                    <div id="accordion-open" data-example="Initially open" class="w-full min-w-0" hidden=(true)>
+                                        accordion(
                                             accordion_item(
-                                                accordion_trigger((question))
-                                                accordion_content((answer))
+                                                open: true,
+                                                accordion_trigger("Delivery")
+                                                accordion_content("Free shipping on orders over $50.")
                                             )
-                                        }
-                                    )
+                                            accordion_item(
+                                                accordion_trigger("Returns")
+                                                accordion_content("Send items back within 30 days.")
+                                            )
+                                        )
+                                    </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "alert",
-                                    <div class="flex w-full flex-col items-center gap-3">
-                                        button(
-                                            variant: ButtonVariant::Outline,
-                                            attrs: attributes! {
-                                                type="button" aria-expanded="true" aria-controls="save-alert"
-                                            },
-                                            "Hide alert"
-                                        )
+                                    <div id="alert-default" data-example="Show and hide" class="w-full min-w-0">
+                                        <div class="flex w-full flex-col items-center gap-3">
+                                            button(
+                                                variant: ButtonVariant::Outline,
+                                                attrs: attributes! {
+                                                    type="button" aria-expanded="true" aria-controls="save-alert"
+                                                },
+                                                "Hide alert"
+                                            )
+                                            alert(
+                                                attrs: attributes! {
+                                                    id="save-alert" role="status"
+                                                    class="motion-safe:[transition:opacity_200ms_ease,visibility_200ms]"
+                                                },
+                                                alert_title("All changes saved")
+                                                alert_description("Your workspace is up to date.")
+                                            )
+                                        </div>
+                                    </div>
+                                    <div id="alert-error" data-example="Destructive" class="w-full min-w-0" hidden=(true)>
                                         alert(
-                                            attrs: attributes! {
-                                                id="save-alert" role="status"
-                                                class="motion-safe:[transition:opacity_200ms_ease,visibility_200ms]"
-                                            },
-                                            alert_title("All changes saved")
-                                            alert_description("Your workspace is up to date.")
+                                            variant: AlertVariant::Destructive,
+                                            icon(data: iconify_icon!("lucide:circle-alert"))
+                                            alert_title("Upload failed")
+                                            alert_description("Choose a file smaller than 5 MB.")
+                                        )
+                                    </div>
+                                    <div id="alert-dismiss" data-example="Dismiss action" class="w-full min-w-0" hidden=(true)>
+                                        <div data-notice="">
+                                            <button type="button" class="rounded border px-3 py-1.5" aria-expanded="false" aria-controls="draft-notice">"Save draft"</button>
+                                            <div role="status" class="mt-2" aria-atomic="true">
+                                                alert(
+                                                    attrs: attributes! { id="draft-notice" hidden=(true) },
+                                                    alert_title("Draft saved")
+                                                    alert_description("Your changes are ready for review.")
+                                                    <button type="button" class="col-start-2 justify-self-start underline">"Dismiss"</button>
+                                                )
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="alert-color" data-example="Custom color" class="w-full min-w-0" hidden=(true)>
+                                        alert(
+                                            attrs: attributes! { class="border-emerald-600! bg-emerald-500/10! text-emerald-800! dark:text-emerald-300!" },
+                                            icon(data: iconify_icon!("lucide:circle-check"))
+                                            alert_title("Import complete")
+                                            alert_description("All 24 files are ready.")
                                         )
                                     </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "alert_dialog",
-                                    <button type="button" data-open="">
-                                        "Open alert dialog"
-                                    </button>
-                                    alert_dialog(
-                                        open: false,
-                                        close_on_backdrop: true,
-                                        attrs: attributes! { aria-label="Preview" },
-                                        dialog_content(
-                                            <p>"Preview"</p>
-                                            <form method="dialog"><button>"Close"</button></form>
+                                    <div id="alert_dialog-default" data-example="Backdrop dismissal" class="w-full min-w-0">
+                                        <button type="button" data-open="">
+                                            "Open alert dialog"
+                                        </button>
+                                        alert_dialog(
+                                            open: false,
+                                            close_on_backdrop: true,
+                                            attrs: attributes! { aria-label="Preview" },
+                                            dialog_content(
+                                                <p>"Preview"</p>
+                                                <form method="dialog"><button>"Close"</button></form>
+                                            )
                                         )
-                                    )
+                                    </div>
+                                    <div id="alert_dialog-small" data-example="Compact" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="" class="rounded-md border px-3 py-2">"Publish"</button>
+                                        alert_dialog(
+                                            open: false, compact: true,
+                                            attrs: attributes! { aria-label="Publish draft?" },
+                                            dialog_content(
+
+                                                dialog_header(dialog_title("Publish draft?") dialog_description("Your team will see this version."))
+                                                alert_dialog_actions(confirm: "Publish", destructive: false)
+                                            )
+                                        )
+                                        <output class="block mt-2 text-sm" aria-live="polite"></output>
+                                    </div>
+                                    <div id="alert_dialog-media" data-example="With media" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="" class="rounded-md border px-3 py-2">"Archive"</button>
+                                        alert_dialog(
+                                            open: false, compact: false,
+                                            attrs: attributes! { aria-label="Archive this project?" },
+                                            dialog_content(
+                                                alert_dialog_media(icon(data: iconify_icon!("lucide:archive")))
+                                                dialog_header(dialog_title("Archive this project?") dialog_description("You can restore it from the archive."))
+                                                alert_dialog_actions(confirm: "Archive", destructive: false)
+                                            )
+                                        )
+                                        <output class="block mt-2 text-sm" aria-live="polite"></output>
+                                    </div>
+                                    <div id="alert_dialog-destructive" data-example="Destructive action" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="" class="rounded-md border px-3 py-2">"Delete draft"</button>
+                                        alert_dialog(
+                                            open: false, compact: true,
+                                            attrs: attributes! { aria-label="Delete draft?" },
+                                            dialog_content(
+                                                alert_dialog_media(icon(data: iconify_icon!("lucide:trash-2")))
+                                                dialog_header(dialog_title("Delete draft?") dialog_description("This action cannot be undone."))
+                                                alert_dialog_actions(confirm: "Delete draft", destructive: true)
+                                            )
+                                        )
+                                        <output class="block mt-2 text-sm" aria-live="polite"></output>
+                                    </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "avatar",
-                                    <div class="grid grid-flow-col auto-cols-max gap-3">
-                                        for (size, label, extra_class) in [
-                                            (AvatarSize::Sm, "Small", ""),
-                                            (AvatarSize::Md, "Medium", ""),
-                                            (AvatarSize::Lg, "Large", ""),
-                                            (AvatarSize::Md, "Custom", "profile-avatar"),
-                                        ] {
-                                            <div class="grid grid-rows-[4rem_4rem_auto] place-items-center gap-2">
-                                                avatar(
-                                                    size: size,
-                                                    attrs: attributes! {
-                                                        class=(extra_class)
-                                                        role="img" aria-label="Joseph Ruskiewicz"
-                                                    },
-                                                    avatar_image(
+                                    <div id="avatar-default" data-example="Sizes and initials" class="w-full min-w-0">
+                                        <div class="grid grid-flow-col auto-cols-max gap-3">
+                                            for (size, label, extra_class) in [
+                                                (AvatarSize::Sm, "Small", ""),
+                                                (AvatarSize::Md, "Medium", ""),
+                                                (AvatarSize::Lg, "Large", ""),
+                                                (AvatarSize::Md, "Custom", "profile-avatar"),
+                                            ] {
+                                                <div class="grid grid-rows-[4rem_4rem_auto] place-items-center gap-2">
+                                                    avatar(
+                                                        size: size,
                                                         attrs: attributes! {
-                                                            data-avatar-image=""
-                                                            src="https://avatars.githubusercontent.com/u/5123574?s=160"
-                                                        }
+                                                            class=(extra_class)
+                                                            role="img" aria-label="Joseph Ruskiewicz"
+                                                        },
+                                                        avatar_image(
+                                                            attrs: attributes! {
+                                                                data-avatar-image=""
+                                                                src="https://avatars.githubusercontent.com/u/5123574?s=160"
+                                                            }
+                                                        )
+                                                        avatar_fallback("JR")
                                                     )
-                                                    avatar_fallback("JR")
-                                                )
-                                                avatar(
-                                                    size: size,
-                                                    attrs: attributes! {
-                                                        class=(extra_class)
-                                                        role="img" aria-label="Joseph Ruskiewicz"
-                                                    },
-                                                    avatar_fallback("JR")
-                                                )
-                                                <span class="text-xs text-muted-foreground">(label)</span>
-                                            </div>
-                                        }
+                                                    avatar(
+                                                        size: size,
+                                                        attrs: attributes! {
+                                                            class=(extra_class)
+                                                            role="img" aria-label="Joseph Ruskiewicz"
+                                                        },
+                                                        avatar_fallback("JR")
+                                                    )
+                                                    <span class="text-xs text-muted-foreground">(label)</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div id="avatar-status" data-example="Status badges" class="w-full min-w-0" hidden=(true)>
+                                        <div class="flex gap-3">
+                                            avatar(avatar_fallback("AK") avatar_status(label: "Online"))
+                                            avatar(avatar_fallback("ML") avatar_status(label: "Away", away: true))
+                                        </div>
+                                    </div>
+                                    <div id="avatar-group" data-example="Group" class="w-full min-w-0" hidden=(true)>
+                                        avatar_group(label: "Editors",
+                                            avatar(attrs: attributes! { role="img" aria-label="Ali Kay" }, avatar_fallback("AK"))
+                                            avatar(attrs: attributes! { role="img" aria-label="Morgan Lee" }, avatar_fallback("ML"))
+                                        )
+                                    </div>
+                                    <div id="avatar-count" data-example="Group with overflow" class="w-full min-w-0" hidden=(true)>
+                                        avatar_group(label: "Project members",
+                                            avatar(attrs: attributes! { role="img" aria-label="Ali Kay" }, avatar_fallback("AK"))
+                                            avatar(attrs: attributes! { role="img" aria-label="Morgan Lee" }, avatar_fallback("ML"))
+                                            avatar_count(count: 4)
+                                        )
+                                    </div>
+                                    <div id="avatar-fallback" data-example="Unavailable image" class="w-full min-w-0" hidden=(true)>
+                                        avatar(
+                                            attrs: attributes! { role="img" aria-label="Ali Kay" },
+                                            avatar_image(attrs: attributes! { src="data:," })
+                                            avatar_fallback("AK")
+                                        )
                                     </div>
                                 )
-                                sample(core: true, name: "badge", badge("Published"))
+                                sample(
+                                    core: true,
+                                    name: "badge",
+                                    <div id="badge-default" data-example="Default" class="w-full min-w-0">
+                                        badge("Published")
+                                    </div>
+                                    <div id="badge-variants" data-example="Variants" class="w-full min-w-0" hidden=(true)>
+                                        <div class="flex flex-wrap gap-2">
+                                            badge("Primary")
+                                            badge(variant: BadgeVariant::Secondary, "Secondary")
+                                            badge(variant: BadgeVariant::Outline, "Outline")
+                                            badge(variant: BadgeVariant::Destructive, "Failed")
+                                        </div>
+                                    </div>
+                                    <div id="badge-icon" data-example="With icon" class="w-full min-w-0" hidden=(true)>
+                                        badge(
+                                            icon(data: iconify_icon!("lucide:check"), attrs: attributes! { aria-hidden="true" })
+                                            "Verified"
+                                        )
+                                    </div>
+                                    <div id="badge-loading" data-example="Loading" class="w-full min-w-0" hidden=(true)>
+                                        <span role="status">
+                                            badge(variant: BadgeVariant::Secondary, spinner(attrs: attributes! { aria-hidden="true" }) "Syncing")
+                                        </span>
+                                    </div>
+                                    <div id="badge-link" data-example="Link" class="w-full min-w-0" hidden=(true)>
+                                        <a class=(badge_variants(BadgeVariant::Outline)) href="/docs/start" target="_top">
+                                            "Read the guide"
+                                            icon(data: iconify_icon!("lucide:arrow-up-right"), attrs: attributes! { aria-hidden="true" })
+                                        </a>
+                                    </div>
+                                )
                                 sample(
                                     core: true,
                                     name: "breadcrumb",
-                                    <div data-demo-breadcrumb="" class="grid w-full text-sm">
-                                        <div id="breadcrumb-foundations"
-                                            class="col-start-1 row-start-1 [&[inert]]:invisible [&[inert]]:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:[&[inert]]:[transition:opacity_200ms_ease,visibility_0s_200ms]">
-                                            breadcrumb(
-                                                breadcrumb_list(
-                                                    breadcrumb_item(
-                                                        breadcrumb_link(attrs: attributes! { href="#breadcrumb-home" }, "Home")
+                                    <div id="breadcrumb-default" data-example="Page transitions" class="w-full min-w-0">
+                                        <div data-demo-breadcrumb="" class="grid w-full text-sm">
+                                            <div id="breadcrumb-foundations"
+                                                class="col-start-1 row-start-1 [&[inert]]:invisible [&[inert]]:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:[&[inert]]:[transition:opacity_200ms_ease,visibility_0s_200ms]">
+                                                breadcrumb(
+                                                    breadcrumb_list(
+                                                        breadcrumb_item(
+                                                            breadcrumb_link(attrs: attributes! { href="#breadcrumb-home" }, "Home")
+                                                        )
+                                                        breadcrumb_separator()
+                                                        breadcrumb_item(breadcrumb_page("Foundations"))
                                                     )
-                                                    breadcrumb_separator()
-                                                    breadcrumb_item(breadcrumb_page("Foundations"))
                                                 )
-                                            )
-                                            <h2 tabindex="-1" class="mt-4 text-xl font-semibold">"Foundations"</h2>
-                                            <h3 class="mt-2 font-medium">"Spacing and layout"</h3>
-                                            <p class="mt-1 text-muted-foreground">
-                                                "Keep labels close to their inputs. Leave more space between groups of fields so they’re easy to scan."
-                                            </p>
-                                        </div>
-                                        <div id="breadcrumb-home" inert=""
-                                            class="col-start-1 row-start-1 [&[inert]]:invisible [&[inert]]:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:[&[inert]]:[transition:opacity_200ms_ease,visibility_0s_200ms]">
-                                            breadcrumb(
-                                                breadcrumb_list(
-                                                    breadcrumb_item(breadcrumb_page("Home"))
+                                                <h2 tabindex="-1" class="mt-4 text-xl font-semibold">"Foundations"</h2>
+                                                <h3 class="mt-2 font-medium">"Spacing and layout"</h3>
+                                                <p class="mt-1 text-muted-foreground">
+                                                    "Keep labels close to their inputs. Leave more space between groups of fields so they’re easy to scan."
+                                                </p>
+                                            </div>
+                                            <div id="breadcrumb-home" inert=(true)
+                                                class="col-start-1 row-start-1 [&[inert]]:invisible [&[inert]]:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:[&[inert]]:[transition:opacity_200ms_ease,visibility_0s_200ms]">
+                                                breadcrumb(
+                                                    breadcrumb_list(
+                                                        breadcrumb_item(breadcrumb_page("Home"))
+                                                    )
                                                 )
-                                            )
-                                            <h2 tabindex="-1" class="mt-4 text-xl font-semibold">"Home"</h2>
-                                            <h3 class="mt-2 font-medium">"Design guide"</h3>
-                                            <p class="mt-1 text-muted-foreground">
-                                                "Start with the basics of color, typography, and spacing."
-                                            </p>
-                                            <a href="#breadcrumb-foundations" class="inline-block mt-2 underline underline-offset-4">
-                                                "Explore Foundations"
-                                            </a>
+                                                <h2 tabindex="-1" class="mt-4 text-xl font-semibold">"Home"</h2>
+                                                <h3 class="mt-2 font-medium">"Design guide"</h3>
+                                                <p class="mt-1 text-muted-foreground">
+                                                    "Start with the basics of color, typography, and spacing."
+                                                </p>
+                                                <a href="#breadcrumb-foundations" class="inline-block mt-2 underline underline-offset-4">
+                                                    "Explore Foundations"
+                                                </a>
+                                            </div>
                                         </div>
+                                    </div>
+                                    <div id="breadcrumb-collapsed" data-example="Collapsed path" class="w-full min-w-0" hidden=(true)>
+                                        breadcrumb(
+                                            breadcrumb_list(
+                                                breadcrumb_item(breadcrumb_link(attrs: attributes! { href="/components" target="_top" }, "Components"))
+                                                breadcrumb_separator()
+                                                breadcrumb_item(
+                                                    dropdown_menu(
+                                                        dropdown_menu_trigger(target: "crumb-path", attrs: attributes! { aria-label="Show earlier pages" }, breadcrumb_ellipsis())
+                                                        dropdown_menu_content(
+                                                            id: "crumb-path",
+                                                            dropdown_menu_item(close: Some("crumb-path"), attrs: attributes! { data-crumb="Foundations" }, "Foundations")
+                                                            dropdown_menu_item(close: Some("crumb-path"), attrs: attributes! { data-crumb="Navigation" }, "Navigation")
+                                                        )
+                                                    )
+                                                )
+                                                breadcrumb_separator()
+                                                breadcrumb_item(breadcrumb_page("Links"))
+                                            )
+                                        )
+                                        <output class="block mt-3 text-sm">"Viewing Links"</output>
+                                    </div>
+                                    <div id="breadcrumb-separator" data-example="Custom separator" class="w-full min-w-0" hidden=(true)>
+                                        breadcrumb(
+                                            breadcrumb_list(
+                                                breadcrumb_item(breadcrumb_link(attrs: attributes! { href="/docs/start" target="_top" }, "Docs"))
+                                                <li aria-hidden="true">"/"</li>
+                                                breadcrumb_item(breadcrumb_page("Install"))
+                                            )
+                                        )
                                     </div>
                                 )
                                 sample(
@@ -1353,12 +2257,42 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "card",
-                                    card(
-                                        card_header(
-                                            card_title("Team plan")
-                                            card_description("5 seats available")
+                                    <div id="card-default" data-example="Default" class="w-full min-w-0">
+                                        card(
+                                            card_header(
+                                                card_title("Team plan")
+                                                card_description("5 seats available")
+                                            )
                                         )
-                                    )
+                                    </div>
+                                    <div id="card-compact" data-example="Compact" class="w-full min-w-0" hidden=(true)>
+                                        card(compact: true,
+                                            card_header(card_title("Storage") card_description("8 GB of 10 GB used"))
+                                            card_content(<progress class="w-full" aria-label="Storage" value="8" max="10"></progress>)
+                                        )
+                                    </div>
+                                    <div id="card-actions" data-example="Header and footer actions" class="w-full min-w-0" hidden=(true)>
+                                        card(
+                                            attrs: attributes! { data-plan-card="" },
+                                            card_header(
+                                                card_title("Team plan")
+                                                card_description("5 of 8 seats in use")
+                                                card_action(<button type="button" data-plan="details" aria-label="Plan details">"Details"</button>)
+                                            )
+                                            card_content(<output>"$24 per month"</output>)
+                                            card_footer(
+                                                <button type="button" data-plan="monthly" class="rounded border px-2 py-1">"Monthly"</button>
+                                                <button type="button" data-plan="year" class="rounded border px-2 py-1">"Annual"</button>
+                                            )
+                                        )
+                                    </div>
+                                    <div id="card-image" data-example="Image cover" class="w-full min-w-0" hidden=(true)>
+                                        card(
+                                            attrs: attributes! { class="overflow-hidden pt-0!" },
+                                            <img class="w-full h-32 object-cover" src="/media/dunes.png" alt="Layered sand dunes">
+                                            card_header(card_title("Dune walk") card_description("Saturday · 8:30 am"))
+                                        )
+                                    </div>
                                 )
                                 sample(
                                     core: true,
@@ -1510,16 +2444,51 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "dialog",
-                                    <button type="button" data-open="">"Open dialog"</button>
-                                    dialog(
-                                        open: false,
-                                        close_on_backdrop: true,
-                                        attrs: attributes! { aria-label="Preview" },
-                                        dialog_content(
-                                            <p>"Preview"</p>
-                                            <form method="dialog"><button>"Close"</button></form>
+                                    <div id="dialog-default" data-example="Backdrop dismissal" class="w-full min-w-0">
+                                        <button type="button" data-open="">"Open dialog"</button>
+                                        dialog(
+                                            open: false,
+                                            close_on_backdrop: true,
+                                            attrs: attributes! { aria-label="Preview" },
+                                            dialog_content(
+                                                <p>"Preview"</p>
+                                                <form method="dialog"><button>"Close"</button></form>
+                                            )
                                         )
-                                    )
+                                    </div>
+                                    <div id="dialog-form" data-example="Scrollable form · sticky footer" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="">"Edit profile"</button>
+                                        dialog(
+                                            open: false, attrs: attributes! { aria-labelledby="profile-heading" },
+                                            dialog_content(
+                                                attrs: attributes! { class="max-h-[75dvh] overflow-hidden p-0!" },
+                                                <form method="dialog" class="flex min-h-0 flex-col">
+                                                    <h2 id="profile-heading" class="p-4 font-semibold">"Edit profile"</h2>
+                                                    <div class="grid min-h-0 gap-4 overflow-y-auto px-4 pb-4">
+                                                        <label class="grid gap-1">"Name"<input class="rounded border p-2" autofocus=(true) name="name" value="Ali Kay"></label>
+                                                        for field in ["Company", "Role", "City", "Country", "Website", "Time zone"] {
+                                                            <label class="grid gap-1">(field)<input class="rounded border p-2" name=(field)></label>
+                                                        }
+                                                    </div>
+                                                    <footer class="sticky bottom-0 flex justify-end gap-4 border-t bg-card p-3">
+                                                        <button value="cancel">"Cancel"</button>
+                                                        <button value="save">"Save changes"</button>
+                                                    </footer>
+                                                </form>
+                                            )
+                                        )
+                                        <output class="block text-sm"></output>
+                                    </div>
+                                    <div id="dialog-close" data-example="Custom close" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="">"View shortcut"</button>
+                                        dialog(
+                                            open: false, attrs: attributes! { aria-label="Keyboard shortcut" },
+                                            dialog_content(
+                                                <p>"Press / to jump to search."</p>
+                                                <form method="dialog"><button aria-label="Close shortcut" autofocus=(true)>"Got it"</button></form>
+                                            )
+                                        )
+                                    </div>
                                 )
                                 sample(
                                     core: true,
@@ -1843,12 +2812,51 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         </div>
                                     </div>
                                 )
-                                sample(core: true, name: "kbd", kbd(kbd_group("Ctrl + K")))
+                                sample(
+                                    core: true,
+                                    name: "kbd",
+                                    <div id="kbd-default" data-example="Key group" class="w-full min-w-0">
+                                        kbd(kbd_group("Ctrl + K"))
+                                    </div>
+                                    <div id="kbd-button" data-example="Button shortcut" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-command-key="" aria-label="Open search" aria-keyshortcuts="/" class="flex items-center gap-4 rounded-md border p-2">
+                                            "Open search" kbd(attrs: attributes! { aria-hidden="true" }, "/")
+                                        </button>
+                                        <input hidden=(true) aria-label="Search commands" class="mt-2 w-full rounded border p-2" placeholder="Search commands">
+                                    </div>
+                                    <div id="kbd-tooltip" data-example="Tooltip" class="w-full min-w-0" hidden=(true)>
+                                        tooltip(
+                                            <button type="button" aria-describedby="save-keys">"Save draft"</button>
+                                            tooltip_content(attrs: attributes! { id="save-keys" }, "Save " kbd("Ctrl") kbd("S"))
+                                        )
+                                    </div>
+                                    <div id="kbd-group" data-example="Input group" class="w-full min-w-0" hidden=(true)>
+                                        input_group(
+                                            label: "Search commands",
+                                            input(attrs: attributes! { type="search" aria-label="Search commands" data-search-shortcut="" aria-keyshortcuts="/" placeholder="Search" })
+                                            input_group_addon(align: InputGroupAlign::InlineEnd, kbd("/"))
+                                        )
+                                    </div>
+                                )
                                 sample(
                                     core: true,
                                     name: "label",
-                                    label(attrs: attributes! { for="updates" }, "Updates")
-                                    checkbox(attrs: attributes! { id="updates" })
+                                    <div id="label-default" data-example="Checkbox" class="flex items-center justify-center gap-2 min-w-0">
+                                        label(attrs: attributes! { for="updates" }, "Updates")
+                                        checkbox(attrs: attributes! { id="updates" })
+                                    </div>
+                                    <div id="label-explicit" data-example="Explicit association" class="flex items-center justify-center gap-2 min-w-0" hidden=(true)>
+                                        <div class="grid gap-2">
+                                            label(attrs: attributes! { for="display-name" }, "Display name")
+                                            <input type="text" id="display-name" class="rounded border px-3 py-2">
+                                        </div>
+                                    </div>
+                                    <div id="label-wrap" data-example="Wrapping label" class="flex items-center justify-center gap-2 min-w-0" hidden=(true)>
+                                        label(
+                                            <input type="checkbox" name="news">
+                                            "Subscribe to news"
+                                        )
+                                    </div>
                                 )
                                 sample(
                                     core: true,
@@ -1903,8 +2911,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 attrs: attributes! { class="hidden @sm:block" },
                                                 navigation_menu_link(
                                                     variant: NavigationMenuLinkVariant::Trigger,
-                                                    attrs: attributes! { href="/templates" target="_top" },
-                                                    "Templates"
+                                                    attrs: attributes! { href="/docs/themes" target="_top" },
+                                                    "Themes"
                                                 )
                                             )
                                         )
@@ -1913,39 +2921,160 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "pagination",
-                                    pagination(
-                                        pagination_content(
-                                            pagination_item(
-                                                pagination_link(
-                                                    active: true,
-                                                    attrs: attributes! { href="#extensions" },
-                                                    "1"
-                                                )
-                                            )
-                                            pagination_item(
-                                                pagination_link(
-                                                    attrs: attributes! { href="#built-ins" },
-                                                    "2"
-                                                )
+                                    <div id="pagination-default" data-example="Compact" class="w-full min-w-0">
+                                        pagination(
+                                            attrs: attributes! { data-pager="" },
+                                            pagination_content(
+                                                for page in 1..=3 {
+                                                    pagination_item(pagination_link(
+                                                        active: page == 1,
+                                                        attrs: attributes! { href=(format!("#page-{page}")) data-page=(page) },
+                                                        (page)
+                                                    ))
+                                                }
                                             )
                                         )
-                                    )
+                                        <output class="block mt-2 text-center text-sm">"Page 1 of 3"</output>
+                                    </div>
+                                    <div id="pagination-icons" data-example="Icons only" class="w-full min-w-0" hidden=(true)>
+                                        pagination(
+                                            attrs: attributes! { data-pager="" },
+                                            pagination_content(
+                                                pagination_item(pagination_link(attrs: attributes! { aria-label="Previous page" href="#pages" data-move="-1" }, "‹"))
+                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-1" data-page="1" }, "1"))
+                                                pagination_item(pagination_link(active: true, attrs: attributes! { href="#page-2" data-page="2" }, "2"))
+                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-3" data-page="3" }, "3"))
+                                                pagination_item(pagination_link(attrs: attributes! { aria-label="Next page" href="#pages" data-move="1" }, "›"))
+                                            )
+                                        )
+                                        <output class="block mt-2 text-center text-sm">"Page 2 of 3"</output>
+                                    </div>
+                                    <div id="pagination-first" data-example="First page" class="w-full min-w-0" hidden=(true)>
+                                        pagination(
+                                            attrs: attributes! { data-pager="" },
+                                            pagination_content(
+                                                pagination_item(pagination_previous(attrs: attributes! { aria-disabled="true" data-move="-1" }))
+                                                pagination_item(pagination_link(active: true, attrs: attributes! { href="#page-1" data-page="1" }, "1"))
+                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-2" data-page="2" }, "2"))
+                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-3" data-page="3" }, "3"))
+                                                pagination_item(pagination_next(attrs: attributes! { href="#pages" data-move="1" }))
+                                            )
+                                        )
+                                        <output class="block mt-2 text-center text-sm">"Page 1 of 3"</output>
+                                    </div>
+                                    <div id="pagination-last" data-example="Last page" class="w-full min-w-0" hidden=(true)>
+                                        pagination(
+                                            attrs: attributes! { data-pager="" },
+                                            pagination_content(
+                                                pagination_item(pagination_previous(attrs: attributes! { href="#pages" data-move="-1" }))
+                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-1" data-page="1" }, "1"))
+                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-2" data-page="2" }, "2"))
+                                                pagination_item(pagination_link(active: true, attrs: attributes! { href="#page-3" data-page="3" }, "3"))
+                                                pagination_item(pagination_next(attrs: attributes! { aria-disabled="true" data-move="1" }))
+                                            )
+                                        )
+                                        <output class="block mt-2 text-center text-sm">"Page 3 of 3"</output>
+                                    </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "popover",
-                                    popover(
-                                        popover_trigger(target: "help", "Show details")
-                                        popover_content(id: "help", "Saved to your workspace.")
-                                    )
+                                    <div id="popover-default" data-example="Details" class="min-w-0 text-center">
+                                        popover(
+                                            popover_trigger(target: "help", "Show details")
+                                            popover_content(id: "help", "Saved to your workspace.")
+                                        )
+                                    </div>
+                                    <div id="popover-start" data-example="Form · start" class="min-w-0 text-center" hidden=(true)>
+                                        popover(
+                                            popover_trigger(target: "rename-start", "Rename project")
+                                            popover_content(
+                                                id: "rename-start", align: FloatingAlign::Start,
+                                                attrs: attributes! { role="dialog" aria-label="Rename project" class="w-56" },
+                                                <form data-rename="" class="grid gap-3">
+                                                    <label class="grid gap-1">"Project name"
+                                                        <input autofocus=(true) required=(true) name="project" value="Alpine" class="w-full rounded border p-2">
+                                                    </label>
+                                                    <div class="flex justify-end gap-3">
+                                                        <button type="button" popovertarget="rename-start" popovertargetaction="hide">"Cancel"</button>
+                                                        <button type="submit" class="font-semibold">"Save"</button>
+                                                    </div>
+                                                </form>
+                                            )
+                                        )
+                                        <output class="block mt-2">"Alpine"</output>
+                                    </div>
+                                    <div id="popover-center" data-example="Form · center" class="min-w-0 text-center" hidden=(true)>
+                                        popover(
+                                            popover_trigger(target: "rename-center", "Rename project")
+                                            popover_content(
+                                                id: "rename-center", align: FloatingAlign::Center,
+                                                attrs: attributes! { role="dialog" aria-label="Rename project" class="w-56" },
+                                                <form data-rename="" class="grid gap-3">
+                                                    <label class="grid gap-1">"Project name"
+                                                        <input autofocus=(true) required=(true) name="project" value="Alpine" class="w-full rounded border p-2">
+                                                    </label>
+                                                    <div class="flex justify-end gap-3">
+                                                        <button type="button" popovertarget="rename-center" popovertargetaction="hide">"Cancel"</button>
+                                                        <button type="submit" class="font-semibold">"Save"</button>
+                                                    </div>
+                                                </form>
+                                            )
+                                        )
+                                        <output class="block mt-2">"Alpine"</output>
+                                    </div>
+                                    <div id="popover-end" data-example="Form · end" class="min-w-0 text-center" hidden=(true)>
+                                        popover(
+                                            popover_trigger(target: "rename-end", "Rename project")
+                                            popover_content(
+                                                id: "rename-end", align: FloatingAlign::End,
+                                                attrs: attributes! { role="dialog" aria-label="Rename project" class="w-56" },
+                                                <form data-rename="" class="grid gap-3">
+                                                    <label class="grid gap-1">"Project name"
+                                                        <input autofocus=(true) required=(true) name="project" value="Alpine" class="w-full rounded border p-2">
+                                                    </label>
+                                                    <div class="flex justify-end gap-3">
+                                                        <button type="button" popovertarget="rename-end" popovertargetaction="hide">"Cancel"</button>
+                                                        <button type="submit" class="font-semibold">"Save"</button>
+                                                    </div>
+                                                </form>
+                                            )
+                                        )
+                                        <output class="block mt-2">"Alpine"</output>
+                                    </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "progress",
-                                    progress(
-                                        value: 62.0,
-                                        attrs: attributes! { aria-label="Uploading" }
-                                    )
+                                    <div id="progress-default" data-example="Default" class="w-full min-w-0">
+                                        progress(
+                                            value: 62.0,
+                                            attrs: attributes! { aria-label="Uploading" }
+                                        )
+                                    </div>
+                                    <div id="progress-labeled" data-example="Label and value" class="w-full min-w-0" hidden=(true)>
+                                        <label class="grid gap-2">"Library sync · 7 of 10"
+                                            progress(value: 7.0, max: 10.0)
+                                        </label>
+                                    </div>
+                                    <div id="progress-live" data-example="Interactive progress" class="w-full min-w-0" hidden=(true)>
+                                        <div class="grid gap-3" data-transfer="">
+                                            <label for="file-transfer">"File transfer"</label>
+                                            progress(value: 0.0, attrs: attributes! { id="file-transfer" })
+                                            <div class="flex items-center justify-between">
+                                                <output>"0%"</output>
+                                                <button type="button" class="rounded border px-3 py-1">"Advance 25%"</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="progress-complete" data-example="Complete" class="w-full min-w-0" hidden=(true)>
+                                        <label>"Upload complete · 100%" progress(value: 100.0)</label>
+                                    </div>
+                                    <div id="progress-pending" data-example="Indeterminate" class="w-full min-w-0" hidden=(true)>
+                                        <label class="grid gap-2">"Checking files…"
+                                            progress(attrs: attributes! { class="motion-safe:animate-pulse bg-primary/40!" })
+                                        </label>
+                                    </div>
                                 )
                                 sample(
                                     core: true,
@@ -2109,63 +3238,503 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "select",
-                                    select(
-                                        attrs: attributes! { aria-label="Plan" },
-                                        <option>"Starter"</option>
-                                        <option>"Team"</option>
-                                    )
+                                    <div id="select-default" data-example="Custom select" class="min-w-0 w-full max-w-72">
+                                        custom_select(
+                                            label: "Fruit", name: "fruit", placeholder: "Choose a fruit",
+                                            select_option(value: "apple", label: "Apple")
+                                            select_option(value: "banana", label: "Banana")
+                                            select_option(value: "cherry", label: "Cherry")
+                                            select_option(value: "mango", label: "Mango")
+                                        )
+                                    </div>
+                                    <div id="select-initial" data-example="Initial value" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Fruit", selected: "mango",
+                                            select_option(value: "apple", label: "Apple")
+                                            select_option(value: "banana", label: "Banana")
+                                            select_option(value: "cherry", label: "Cherry")
+                                            select_option(value: "mango", label: "Mango")
+                                        )
+                                    </div>
+                                    <div id="select-groups" data-example="Grouped options" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Produce",
+                                            select_group(
+                                                label: "Fruit",
+                                                select_option(value: "apple", label: "Apple")
+                                                select_option(value: "banana", label: "Banana")
+                                                select_option(value: "mango", label: "Mango")
+                                            )
+                                            select_group(
+                                                label: "Vegetables",
+                                                select_option(value: "carrot", label: "Carrot")
+                                                select_option(value: "kale", label: "Kale")
+                                                select_option(value: "onion", label: "Onion")
+                                            )
+                                        )
+                                    </div>
+                                    <div id="select-icons" data-example="Options with icons" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Folder", selected: "inbox",
+                                            select_option(value: "inbox", label: "Inbox", icon(data: iconify_icon!("lucide:inbox")) "Inbox")
+                                            select_option(value: "archive", label: "Archive", icon(data: iconify_icon!("lucide:archive")) "Archive")
+                                            select_option(value: "trash", label: "Trash", icon(data: iconify_icon!("lucide:trash-2")) "Trash")
+                                        )
+                                    </div>
+                                    <div id="select-trigger" data-example="Custom trigger" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Destination", placeholder: "Move to…",
+                                            select_trigger(
+                                                icon(data: iconify_icon!("lucide:folder"))
+                                                <span data-value=""></span>
+                                                icon(data: iconify_icon!("lucide:chevrons-up-down"))
+                                            )
+                                            select_option(value: "inbox", label: "Inbox", icon(data: iconify_icon!("lucide:inbox")) "Inbox")
+                                            select_option(value: "archive", label: "Archive", icon(data: iconify_icon!("lucide:archive")) "Archive")
+                                            select_option(value: "trash", label: "Trash", icon(data: iconify_icon!("lucide:trash-2")) "Trash")
+                                        )
+                                    </div>
+                                    <div id="select-rich" data-example="Custom rows" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Assignee",
+                                            select_option(value: "avery", label: "Avery", keywords: "Design",
+                                                <span class="grid"><strong>"Avery"</strong><span class="text-xs text-muted-foreground">"Design"</span></span>
+                                            )
+                                            select_option(value: "sam", label: "Sam", keywords: "Engineering",
+                                                <span class="grid"><strong>"Sam"</strong><span class="text-xs text-muted-foreground">"Engineering"</span></span>
+                                            )
+                                            select_option(value: "cleo", label: "Cleo", keywords: "Research",
+                                                <span class="grid"><strong>"Cleo"</strong><span class="text-xs text-muted-foreground">"Research"</span></span>
+                                            )
+                                        )
+                                    </div>
+                                    <div id="select-align" data-example="Align selected item" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Fruit", selected: "banana", align_item: true,
+                                            select_option(value: "apple", label: "Apple")
+                                            select_option(value: "banana", label: "Banana")
+                                            select_option(value: "cherry", label: "Cherry")
+                                            select_option(value: "mango", label: "Mango")
+                                        )
+                                    </div>
+                                    <div id="select-scroll" data-example="Scrollable list" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "City",
+                                            for city in ["Athens", "Berlin", "Cairo", "Delhi", "Hanoi", "Lisbon", "Lyon", "Oslo", "Paris", "Rome", "Seoul", "Tokyo"] {
+                                                select_option(value: city, label: city)
+                                            }
+                                        )
+                                    </div>
+                                    <div id="select-clear" data-example="Clear selection" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Fruit", selected: "apple", clearable: true,
+                                            select_option(value: "apple", label: "Apple")
+                                            select_option(value: "banana", label: "Banana")
+                                            select_option(value: "cherry", label: "Cherry")
+                                            select_option(value: "mango", label: "Mango")
+                                        )
+                                    </div>
+                                    <div id="select-option" data-example="Disabled option" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Plan",
+                                            select_option(value: "starter", label: "Starter")
+                                            select_option(value: "team", label: "Team", disabled: true)
+                                            select_option(value: "pro", label: "Pro")
+                                        )
+                                    </div>
+                                    <div id="select-disabled" data-example="Disabled" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Fruit", disabled: true, selected: "cherry",
+                                            select_option(value: "apple", label: "Apple")
+                                            select_option(value: "banana", label: "Banana")
+                                            select_option(value: "cherry", label: "Cherry")
+                                            select_option(value: "mango", label: "Mango")
+                                        )
+                                    </div>
+                                    <div id="select-invalid" data-example="Invalid" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "Fruit", invalid: true,
+                                            select_option(value: "apple", label: "Apple")
+                                            select_option(value: "banana", label: "Banana")
+                                            select_option(value: "cherry", label: "Cherry")
+                                            select_option(value: "mango", label: "Mango")
+                                        )
+                                        <p class="mt-2 text-sm text-destructive">"Choose a fruit to continue."</p>
+                                    </div>
+                                    <div id="select-form" data-example="Required form" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        <form class="grid gap-3" onsubmit="event.preventDefault(); this.querySelector('output').value = new FormData(this).get('fruit')">
+                                            custom_select(
+                                                label: "Fruit", name: "fruit", required: true,
+                                                select_option(value: "apple", label: "Apple")
+                                                select_option(value: "banana", label: "Banana")
+                                                select_option(value: "cherry", label: "Cherry")
+                                                select_option(value: "mango", label: "Mango")
+                                            )
+                                            <div class="flex gap-3">
+                                                <button type="submit" class="rounded-md border border-border px-3 py-1">"Confirm"</button>
+                                                <button type="reset">"Reset"</button>
+                                            </div>
+                                            <output></output>
+                                        </form>
+                                    </div>
+                                    <div id="select-rtl" data-example="Right to left" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        custom_select(
+                                            label: "فاكهة", attrs: attributes! { dir="rtl" lang="ar" }, placeholder: "اختر فاكهة",
+                                            select_option(value: "تفاح", label: "تفاح")
+                                            select_option(value: "موز", label: "موز")
+                                            select_option(value: "كرز", label: "كرز")
+                                        )
+                                    </div>
+                                    <div id="select-native" data-example="Native select" class="min-w-0 w-full max-w-72" hidden=(true)>
+                                        select(
+                                            attrs: attributes! { aria-label="Plan" },
+                                            <option>"Starter"</option>
+                                            <option>"Team"</option>
+                                        )
+                                    </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "separator",
-                                    <div class="w-full">
-                                        "Projects"
-                                        separator()
-                                        "Archive"
+                                    <div id="separator-default" data-example="Horizontal" class="w-full min-w-0">
+                                        <div class="w-full">
+                                            "Projects"
+                                            separator()
+                                            "Archive"
+                                        </div>
+                                    </div>
+                                    <div id="separator-vertical" data-example="Vertical" class="w-full min-w-0" hidden=(true)>
+                                        <div class="flex h-6 items-center justify-center gap-3">
+                                            <span>"Drafts"</span> separator(orientation: SeparatorOrientation::Vertical) <span>"Published"</span>
+                                        </div>
+                                    </div>
+                                    <div id="separator-list" data-example="Decorative list" class="w-full min-w-0" hidden=(true)>
+                                        <div class="grid gap-3">
+                                            <strong>"Team members"</strong>
+                                            <p>"Jules · Editor"</p>
+                                            separator(attrs: attributes! { aria-hidden="true" })
+                                            <p>"Avery · Designer"</p>
+                                        </div>
+                                    </div>
+                                    <div id="separator-menu" data-example="Navigation groups" class="w-full min-w-0" hidden=(true)>
+                                        <nav aria-label="Project links" class="grid gap-2">
+                                            <a href="/components" target="_top">"Components"</a>
+                                            <a href="/docs/start" target="_top">"Docs"</a>
+                                            separator()
+                                            <a href="/docs/themes" target="_top">"Themes"</a>
+                                        </nav>
                                     </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "sheet",
-                                    <button type="button" data-open="">"Open sheet"</button>
-                                    sheet(
-                                        open: false,
-                                        close_on_backdrop: true,
-                                        attrs: attributes! { aria-label="Preview" },
-                                        sheet_content(
-                                            <p>"Preview"</p>
-                                            <form method="dialog"><button>"Close"</button></form>
+                                    <div id="sheet-default" data-example="Right" class="w-full min-w-0">
+                                        <button type="button" data-open="">"Open sheet"</button>
+                                        sheet(
+                                            open: false,
+                                            close_on_backdrop: true,
+                                            attrs: attributes! { aria-label="Preview" },
+                                            sheet_content(
+                                                <p>"Preview"</p>
+                                                <form method="dialog"><button>"Close"</button></form>
+                                            )
                                         )
-                                    )
+                                    </div>
+                                    <div id="sheet-left" data-example="Left" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="">"Open Left sheet"</button>
+                                        sheet(
+                                            open: false, close_on_backdrop: true, attrs: attributes! { aria-label="Reading list" },
+                                            sheet_content(
+                                                side: SheetSide::Left,
+                                                attrs: attributes! { class="max-h-[85dvh]!" },
+                                                <form method="dialog" class="flex items-center justify-between">
+                                                    <h2 class="font-semibold">"Reading list"</h2>
+                                                    <button autofocus=(true)>"Close"</button>
+                                                </form>
+                                                <div class="min-h-0 overflow-y-auto" tabindex="0" role="region" aria-label="Chapters">
+                                                    for chapter in 1..=18 {
+                                                        <p class="border-b py-2">(format!("Chapter {chapter}"))</p>
+                                                    }
+                                                </div>
+                                            )
+                                        )
+                                    </div>
+                                    <div id="sheet-top" data-example="Top" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="">"Open Top sheet"</button>
+                                        sheet(
+                                            open: false, close_on_backdrop: true, attrs: attributes! { aria-label="Reading list" },
+                                            sheet_content(
+                                                side: SheetSide::Top,
+                                                attrs: attributes! { class="max-h-[85dvh]!" },
+                                                <form method="dialog" class="flex items-center justify-between">
+                                                    <h2 class="font-semibold">"Reading list"</h2>
+                                                    <button autofocus=(true)>"Close"</button>
+                                                </form>
+                                                <div class="min-h-0 overflow-y-auto" tabindex="0" role="region" aria-label="Chapters">
+                                                    for chapter in 1..=18 {
+                                                        <p class="border-b py-2">(format!("Chapter {chapter}"))</p>
+                                                    }
+                                                </div>
+                                            )
+                                        )
+                                    </div>
+                                    <div id="sheet-bottom" data-example="Bottom" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="">"Open Bottom sheet"</button>
+                                        sheet(
+                                            open: false, close_on_backdrop: true, attrs: attributes! { aria-label="Reading list" },
+                                            sheet_content(
+                                                side: SheetSide::Bottom,
+                                                attrs: attributes! { class="max-h-[85dvh]!" },
+                                                <form method="dialog" class="flex items-center justify-between">
+                                                    <h2 class="font-semibold">"Reading list"</h2>
+                                                    <button autofocus=(true)>"Close"</button>
+                                                </form>
+                                                <div class="min-h-0 overflow-y-auto" tabindex="0" role="region" aria-label="Chapters">
+                                                    for chapter in 1..=18 {
+                                                        <p class="border-b py-2">(format!("Chapter {chapter}"))</p>
+                                                    }
+                                                </div>
+                                            )
+                                        )
+                                    </div>
+                                    <div id="sheet-custom" data-example="Custom close" class="w-full min-w-0" hidden=(true)>
+                                        <button type="button" data-open="">"Open Right sheet"</button>
+                                        sheet(
+                                            open: false, close_on_backdrop: true, attrs: attributes! { aria-label="Reading list" },
+                                            sheet_content(
+                                                side: SheetSide::Right,
+                                                attrs: attributes! { class="max-h-[85dvh]!" },
+                                                <form method="dialog" class="flex items-center justify-between">
+                                                    <h2 class="font-semibold">"Reading list"</h2>
+                                                    <button aria-label="Close reading list" autofocus=(true)>icon(data: iconify_icon!("lucide:x"))</button>
+                                                </form>
+                                                <div class="min-h-0 overflow-y-auto" tabindex="0" role="region" aria-label="Chapters">
+                                                    for chapter in 1..=18 {
+                                                        <p class="border-b py-2">(format!("Chapter {chapter}"))</p>
+                                                    }
+                                                </div>
+                                            )
+                                        )
+                                    </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "sidebar",
-                                    sidebar_provider(
-                                        sidebar(
-                                            collapsible: SidebarCollapsible::None,
-                                            sidebar_content(
-                                                <a href="/docs">"Documentation"</a>
-                                                <a href="/templates">"Templates"</a>
+                                    <div id="sidebar-default" data-example="Static" class="w-full min-w-0">
+                                        sidebar_provider(
+                                            sidebar(
+                                                collapsible: SidebarCollapsible::None,
+                                                sidebar_content(
+                                                    <a href="/docs">"Documentation"</a>
+                                                    <a href="/docs/themes">"Themes"</a>
+                                                )
                                             )
                                         )
-                                    )
+                                    </div>
+                                    <div id="sidebar-icons" data-example="Collapse to icons" class="w-full min-w-0" hidden=(true)>
+                                        sidebar_provider(
+                                            attrs: attributes! { data-demo-sidebar="icons" },
+                                            sidebar(
+                                                collapsible: SidebarCollapsible::Icon,
+                                                sheet_attrs: attributes! { id="links-icons" },
+                                                sidebar_content(
+
+                                                    sidebar_menu(
+                                                        sidebar_menu_item(
+                                                            sidebar_menu_button(
+                                                                href: Some("/components"), tooltip: Some("Components"),
+                                                                attrs: attributes! { target="_top" aria-label="Components" },
+                                                                icon(data: iconify_icon!("lucide:blocks")) <span>"Components"</span>
+                                                            )
+                                                        )
+                                                        sidebar_menu_item(
+                                                            sidebar_menu_button(
+                                                                href: Some("/docs/start"), tooltip: Some("Docs"),
+                                                                attrs: attributes! { target="_top" aria-label="Docs" },
+                                                                icon(data: iconify_icon!("lucide:book")) <span>"Docs"</span>
+                                                            )
+
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                            <div class="flex flex-1 flex-col items-center justify-center gap-2">
+                                                sidebar_trigger(
+                                                    open: true,
+                                                    attrs: attributes! { aria-controls="links-icons" aria-keyshortcuts="Alt+B" }
+                                                )
+                                                <small>"Alt + B"</small>
+                                            </div>
+                                        )
+                                    </div>
+                                    <div id="sidebar-mobile" data-example="Mobile drawer" class="w-full min-w-0" hidden=(true)>
+                                        sidebar_provider(
+                                            attrs: attributes! { data-demo-sidebar="mobile" },
+                                            sidebar(
+                                                collapsible: SidebarCollapsible::Offcanvas,
+                                                sheet_attrs: attributes! { id="links-mobile" },
+                                                sidebar_content(
+                                                    <form method="dialog"><button autofocus=(true)>"Close sidebar"</button></form>
+                                                    sidebar_menu(
+                                                        sidebar_menu_item(
+                                                            sidebar_menu_button(
+                                                                href: Some("/components"), tooltip: Some("Components"),
+                                                                attrs: attributes! { target="_top" aria-label="Components" },
+                                                                icon(data: iconify_icon!("lucide:blocks")) <span>"Components"</span>
+                                                            )
+                                                        )
+                                                        sidebar_menu_item(
+                                                            sidebar_menu_button(
+                                                                href: Some("/docs/start"), tooltip: Some("Docs"),
+                                                                attrs: attributes! { target="_top" aria-label="Docs" },
+                                                                icon(data: iconify_icon!("lucide:book")) <span>"Docs"</span>
+                                                            )
+
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                            <div class="flex flex-1 flex-col items-center justify-center gap-2">
+                                                sidebar_trigger(
+                                                    open: false,
+                                                    attrs: attributes! { aria-controls="links-mobile" aria-keyshortcuts="Alt+B" }
+                                                )
+                                                <small>"Alt + B"</small>
+                                            </div>
+                                        )
+                                    </div>
+                                    <div id="sidebar-nested" data-example="Nested links and shortcut" class="w-full min-w-0" hidden=(true)>
+                                        sidebar_provider(
+                                            attrs: attributes! { data-demo-sidebar="nested" },
+                                            sidebar(
+                                                collapsible: SidebarCollapsible::Icon,
+                                                sheet_attrs: attributes! { id="links-nested" },
+                                                sidebar_content(
+
+                                                    sidebar_menu(
+                                                        sidebar_menu_item(
+                                                            sidebar_menu_button(
+                                                                href: Some("/components"), tooltip: Some("Components"),
+                                                                attrs: attributes! { target="_top" aria-label="Components" },
+                                                                icon(data: iconify_icon!("lucide:blocks")) <span>"Components"</span>
+                                                            )
+                                                        )
+                                                        sidebar_menu_item(
+                                                            sidebar_menu_button(
+                                                                href: Some("/docs/start"), tooltip: Some("Docs"),
+                                                                attrs: attributes! { target="_top" aria-label="Docs" },
+                                                                icon(data: iconify_icon!("lucide:book")) <span>"Docs"</span>
+                                                            )
+                                                            sidebar_menu_sub(
+                                                                sidebar_menu_sub_item(
+                                                                    sidebar_menu_sub_button(attrs: attributes! { href="/docs/themes" target="_top" }, "Themes")
+                                                                )
+                                                                sidebar_menu_sub_item(
+                                                                    sidebar_menu_sub_button(attrs: attributes! { href="/docs/install" target="_top" }, "Install")
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                            <div class="flex flex-1 flex-col items-center justify-center gap-2">
+                                                sidebar_trigger(
+                                                    open: true,
+                                                    attrs: attributes! { aria-controls="links-nested" aria-keyshortcuts="Alt+B" }
+                                                )
+                                                <small>"Alt + B"</small>
+                                            </div>
+                                        )
+                                    </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "skeleton",
-                                    skeleton(attrs: attributes! { class="h-8 w-40" })
+                                    <div id="skeleton-default" data-example="Text" class="w-full min-w-0">
+                                        <div aria-busy="true" aria-label="Loading preview" role="group">
+                                            <div aria-hidden="true" class="grid gap-3">
+                                                skeleton(attrs: attributes! { class="h-4 w-3/4" })
+                                                skeleton(attrs: attributes! { class="h-4 w-full" })
+                                                skeleton(attrs: attributes! { class="h-4 w-1/2" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="skeleton-avatar" data-example="Avatar" class="w-full min-w-0" hidden=(true)>
+                                        <div aria-busy="true" aria-label="Loading preview" role="group">
+                                            <div aria-hidden="true" class="grid gap-3">
+                                                <div class="flex gap-3 items-center">
+                                                    skeleton(attrs: attributes! { class="size-12 rounded-full!" })
+                                                    skeleton(attrs: attributes! { class="h-4 w-32" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="skeleton-card" data-example="Card" class="w-full min-w-0" hidden=(true)>
+                                        <div aria-busy="true" aria-label="Loading preview" role="group">
+                                            <div aria-hidden="true" class="grid gap-3">
+                                                skeleton(attrs: attributes! { class="h-28 w-full" })
+                                                skeleton(attrs: attributes! { class="h-4 w-3/4" })
+                                                skeleton(attrs: attributes! { class="h-4 w-full" })
+                                                skeleton(attrs: attributes! { class="h-4 w-1/2" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="skeleton-form" data-example="Form" class="w-full min-w-0" hidden=(true)>
+                                        <div aria-busy="true" aria-label="Loading preview" role="group">
+                                            <div aria-hidden="true" class="grid gap-3">
+                                                skeleton(attrs: attributes! { class="h-3 w-20" })
+                                                skeleton(attrs: attributes! { class="h-10 w-full" })
+                                                skeleton(attrs: attributes! { class="h-8 w-24" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="skeleton-table" data-example="Table" class="w-full min-w-0" hidden=(true)>
+                                        <div aria-busy="true" aria-label="Loading preview" role="group">
+                                            <div aria-hidden="true" class="grid gap-3">
+                                                for _ in 0..4 {
+                                                    <div class="grid grid-cols-3 gap-2">
+                                                        for _ in 0..3 { skeleton(attrs: attributes! { class="h-5 w-full" }) }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "spinner",
-                                    <div class="grid grid-cols-4 gap-4">
-                                        for size in [16, 24, 32, 48] {
-                                            <div class="grid grid-rows-[3rem_auto] place-items-center gap-2">
-                                                spinner(size: topcoat::view::Length::px(size as f32))
-                                                <span class="text-xs text-muted-foreground">(size)"px"</span>
-                                            </div>
-                                        }
+                                    <div id="spinner-default" data-example="Sizes" class="w-full min-w-0">
+                                        <div class="grid grid-cols-4 gap-4">
+                                            for size in [16, 24, 32, 48] {
+                                                <div class="grid grid-rows-[3rem_auto] place-items-center gap-2">
+                                                    spinner(size: topcoat::view::Length::px(size as f32))
+                                                    <span class="text-xs text-muted-foreground">(size)"px"</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div id="spinner-button" data-example="Loading button" class="w-full min-w-0" hidden=(true)>
+                                        button(
+                                            attrs: attributes! { type="button" disabled=(true) aria-busy="true" },
+                                            spinner(attrs: attributes! { aria-hidden="true" }) "Saving…"
+                                        )
+                                    </div>
+                                    <div id="spinner-badge" data-example="Status badge" class="w-full min-w-0" hidden=(true)>
+                                        <span role="status">
+                                            badge(variant: BadgeVariant::Outline, spinner(attrs: attributes! { aria-hidden="true" }) "Processing")
+                                        </span>
+                                    </div>
+                                    <div id="spinner-input" data-example="Input group" class="w-full min-w-0" hidden=(true)>
+                                        input_group(
+                                            label: "Project lookup",
+                                            input(attrs: attributes! { type="search" aria-label="Project" value="Alpine" })
+                                            input_group_addon(
+                                                align: InputGroupAlign::InlineEnd,
+                                                <span role="status" class="flex items-center gap-2">
+                                                    spinner(attrs: attributes! { aria-hidden="true" }) "Searching"
+                                                </span>
+                                            )
+                                        )
                                     </div>
                                 )
                                 sample(
@@ -2284,62 +3853,116 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "table",
-                                    <div class="w-full overflow-hidden rounded-lg border border-border">
-                                        table(
-                                            attrs: attributes! {
-                                                aria-label="Recent orders"
-                                                class="tabular-nums [&_td]:px-3! [&_td]:py-2! [&_th]:px-3! [&_th]:py-2!"
-                                            },
-                                            table_header(
-                                                table_row(
-                                                    table_head("Order")
-                                                    table_head("Status")
-                                                    table_head(attrs: attributes! { class="text-right!" }, "Total")
-                                                )
-                                            )
-                                            table_body(
-                                                for (order, method, status, total) in [
-                                                    ("#1048", "Express", "Shipped", 84),
-                                                    ("#1047", "Overnight", "Packing", 128),
-                                                    ("#1046", "Standard", "Delivered", 36),
-                                                ] {
+                                    <div id="table-default" data-example="Orders and totals" class="w-full min-w-0">
+                                        <div class="w-full overflow-hidden rounded-lg border border-border">
+                                            table(
+                                                attrs: attributes! {
+                                                    aria-label="Recent orders"
+                                                    class="tabular-nums [&_td]:px-3! [&_td]:py-2! [&_th]:px-3! [&_th]:py-2!"
+                                                },
+                                                table_header(
                                                     table_row(
-                                                        table_cell(
-                                                            <span class="font-medium">(order)</span>
-                                                            <span class="block text-xs text-muted-foreground">(method)</span>
-                                                        )
-                                                        table_cell(
-                                                            badge(
-                                                                variant: BadgeVariant::Outline,
-                                                                match status {
-                                                                    "Shipped" => <span class="size-2 rounded-full bg-blue-500"></span>,
-                                                                    "Packing" => <span class="size-2 rounded-full bg-amber-500"></span>,
-                                                                    _ => <span class="size-2 rounded-full bg-emerald-500"></span>,
-                                                                }
-                                                                (status)
+                                                        table_head(attrs: attributes! { scope="col" }, "Order")
+                                                        table_head(attrs: attributes! { scope="col" }, "Status")
+                                                        table_head(attrs: attributes! { scope="col" class="text-right!" }, "Total")
+                                                    )
+                                                )
+                                                table_body(
+                                                    for (order, method, status, total) in [
+                                                        ("#1048", "Express", "Shipped", 84),
+                                                        ("#1047", "Overnight", "Packing", 128),
+                                                        ("#1046", "Standard", "Delivered", 36),
+                                                    ] {
+                                                        table_row(
+                                                            table_cell(
+                                                                <span class="font-medium">(order)</span>
+                                                                <span class="block text-xs text-muted-foreground">(method)</span>
+                                                            )
+                                                            table_cell(
+                                                                badge(
+                                                                    variant: BadgeVariant::Outline,
+                                                                    match status {
+                                                                        "Shipped" => <span class="size-2 rounded-full bg-blue-500"></span>,
+                                                                        "Packing" => <span class="size-2 rounded-full bg-amber-500"></span>,
+                                                                        _ => <span class="size-2 rounded-full bg-emerald-500"></span>,
+                                                                    }
+                                                                    (status)
+                                                                )
+                                                            )
+                                                            table_cell(
+                                                                attrs: attributes! { class="text-right" },
+                                                                (format!("${total}.00"))
                                                             )
                                                         )
-                                                        table_cell(
-                                                            attrs: attributes! { class="text-right" },
-                                                            (format!("${total}.00"))
-                                                        )
+                                                    }
+                                                )
+                                                table_footer(
+                                                    table_row(
+                                                        table_cell(attrs: attributes! { colspan="2" }, "3 orders")
+                                                        table_cell(attrs: attributes! { class="text-right" }, "$248.00")
                                                     )
-                                                }
-                                            )
-                                            table_footer(
-                                                table_row(
-                                                    table_cell(attrs: attributes! { colspan="2" }, "3 orders")
-                                                    table_cell(attrs: attributes! { class="text-right" }, "$248.00")
                                                 )
                                             )
-                                        )
+                                        </div>
+                                    </div>
+                                    <div id="table-actions" data-example="Row actions and caption" class="w-full min-w-0" hidden=(true)>
+                                        <div class="w-full overflow-x-auto [&>[data-slot=table]]:overflow-visible" tabindex="0" role="region" aria-label="Invoices">
+                                            table(
+
+                                                table_caption("Invoices · October")
+                                                table_header(
+                                                    table_row(
+                                                        table_head(attrs: attributes! { scope="col" }, "Invoice")
+                                                        table_head(attrs: attributes! { scope="col" }, "Total")
+                                                        table_head(attrs: attributes! { scope="col" }, "Actions")
+                                                    )
+                                                )
+                                                table_body(
+                                                    for (reference, total) in [("INV-12", "$80"), ("INV-13", "$45"), ("INV-14", "$120")] {
+                                                        table_row(
+                                                            table_head(attrs: attributes! { scope="row" }, (reference))
+                                                            table_cell((total))
+                                                            table_cell(
+                                                                <button type="button" class="underline" data-invoice=(reference) aria-label=(format!("View {reference}"))>"View"</button>
+                                                            )
+                                                        )
+                                                    }
+                                                )
+                                            )
+                                        </div>
+                                        <output class="block text-sm"></output>
+                                    </div>
+                                    <div id="table-scroll" data-example="Horizontal overflow" class="w-full min-w-0" hidden=(true)>
+                                        <div class="w-full overflow-x-auto [&>[data-slot=table]]:overflow-visible" tabindex="0" role="region" aria-label="Invoices">
+                                            table(
+                                                attrs: attributes! { class="min-w-[36rem]" },
+                                                table_caption("Invoices · October")
+                                                table_header(
+                                                    table_row(
+                                                        table_head(attrs: attributes! { scope="col" }, "Invoice")
+                                                        table_head(attrs: attributes! { scope="col" }, "Total")
+                                                        table_head(attrs: attributes! { scope="col" }, "Billing period")
+                                                    )
+                                                )
+                                                table_body(
+                                                    for (reference, total) in [("INV-12", "$80"), ("INV-13", "$45"), ("INV-14", "$120")] {
+                                                        table_row(
+                                                            table_head(attrs: attributes! { scope="row" }, (reference))
+                                                            table_cell((total))
+                                                            table_cell("October 1 – October 31")
+                                                        )
+                                                    }
+                                                )
+                                            )
+                                        </div>
+                                        <output class="block text-sm"></output>
                                     </div>
                                 )
                                 sample(
                                     core: true,
                                     name: "tabs",
                                     tabs(
-                                        attrs: attributes! { class="w-full max-w-xs" data-demo-tabs="" },
+                                        attrs: attributes! { class="w-full max-w-xs" },
                                         tabs_list(
                                             attrs: attributes! { role="tablist" aria-label="Component libraries" },
                                             tabs_trigger(
@@ -2368,8 +3991,9 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             </p>
                                         )
                                         tabs_content(
+                                            hidden: true,
                                             attrs: attributes! {
-                                                role="tabpanel" id="ui-panel" aria-labelledby="ui-tab" tabindex="0" hidden=""
+                                                role="tabpanel" id="ui-panel" aria-labelledby="ui-tab" tabindex="0"
                                             },
                                             <strong>"Topcoat UI"</strong>
                                             <p class="mt-1 text-muted-foreground">
@@ -2381,9 +4005,36 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "textarea",
-                                    textarea(
-                                        attrs: attributes! { aria-label="Notes" placeholder="Write a note" }
-                                    )
+                                    <div id="textarea-default" data-example="Default" class="w-full min-w-0">
+                                        textarea(
+                                            attrs: attributes! { aria-label="Notes" placeholder="Write a note" }
+                                        )
+                                    </div>
+                                    <div id="textarea-field" data-example="Field with description" class="w-full min-w-0" hidden=(true)>
+                                        field(
+                                            field_label(attrs: attributes! { for="summary" }, "Summary")
+                                            textarea(attrs: attributes! { id="summary" aria-describedby="summary-help" })
+                                            field_description(attrs: attributes! { id="summary-help" }, "Include the project goal and timeline.")
+                                        )
+                                    </div>
+                                    <div id="textarea-disabled" data-example="Disabled" class="w-full min-w-0" hidden=(true)>
+                                        textarea(disabled: true, attrs: attributes! { aria-label="Archived notes" }, "This record is archived.")
+                                    </div>
+                                    <div id="textarea-invalid" data-example="Invalid" class="w-full min-w-0" hidden=(true)>
+                                        field(
+                                            field_label(attrs: attributes! { for="comment" }, "Comment")
+                                            textarea(attrs: attributes! { id="comment" aria-invalid="true" aria-describedby="comment-error" }, "Hi")
+                                            <p id="comment-error" class="text-sm text-destructive">"Enter at least 10 characters."</p>
+                                        )
+                                    </div>
+                                    <div id="textarea-submit" data-example="Submit a message" class="w-full min-w-0" hidden=(true)>
+                                        <form data-message-form="" class="grid gap-3">
+                                            <label for="message-body">"Message"</label>
+                                            textarea(required: true, attrs: attributes! { id="message-body" name="message" placeholder="Write a message" })
+                                            <button type="submit" class="justify-self-end rounded-md border px-3 py-1">"Preview message"</button>
+                                            <output class="whitespace-pre-wrap break-words"></output>
+                                        </form>
+                                    </div>
                                 )
                                 sample(
                                     core: true,

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#8bc0b6"/><stop offset="1" stop-color="#ffefa5"/>
+    </linearGradient>
+    <path id="fir" d="M0 0l-10 32 5-1-10 21 8-4-13 27 10-3-16 32 10-4-15 27 27-7v18h8v-18l27 7-15-27 10 4-16-32 10 3L7 48l8 4L5 31l5 1Z"/>
+    <g id="grove"><use href="#fir"/><use href="#fir" transform="translate(29 28) scale(.8)"/><use href="#fir" transform="translate(61 -10) scale(1.2)"/><use href="#fir" transform="translate(100 54) scale(.65)"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h800v320H0z"/>
+  <circle cx="353" cy="116" r="60" fill="#fff6bd"/>
+  <path fill="#9eb891" d="M0 74l145 22 96 37 104 30 114-60 122-18 219-60v295H0Z"/>
+  <path fill="#76a08a" d="M0 154l138-30 120 55 119 18 170-66 253-26v215H0Z"/>
+  <g fill="#488375">
+    <use href="#grove" transform="translate(166 103) scale(.8)"/><use href="#grove" transform="translate(253 145) scale(.65)"/>
+    <use href="#grove" transform="translate(332 175) scale(.5)"/><use href="#grove" transform="translate(390 139) scale(.7)"/>
+    <use href="#grove" transform="translate(465 105) scale(.8)"/><use href="#grove" transform="translate(558 65) scale(1.1)"/>
+    <path d="M0 192l193-3 184 32 189-42 234-21v162H0Z"/>
+  </g>
+  <path fill="#a6b563" d="M0 214l411 9 389-40v137H0Z"/>
+  <path fill="#ffdf94" d="M319 320q67-49 144-56t-51-20-5-21q-65 9 41 14t11 36-31 47Z"/>
+  <g fill="#205c53">
+    <use href="#grove" transform="translate(95 46) scale(1.5)"/><use href="#grove" transform="translate(235 145) scale(.92)"/>
+    <use href="#grove" transform="translate(503 130) scale(.94)"/><use href="#grove" transform="translate(604 39) scale(1.55)"/>
+    <path d="M0 155l187 58 153 42L0 290zm800 2-172 39-116 52 288 16Z"/>
+  </g>
+  <g fill="#103c3d">
+    <use href="#grove" transform="translate(23 -67) scale(2.65)"/><use href="#fir" transform="translate(233 80) scale(1.55)"/>
+    <use href="#grove" transform="translate(597 59) scale(1.92)"/><use href="#fir" transform="translate(777 -66) scale(2.8)"/>
+    <path d="M0 205l158 42 131 32 29 41H0zm800 13-175 36-61 31-83 35h319Z"/>
+  </g>
+</svg>

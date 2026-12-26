@@ -42,17 +42,14 @@ for (const trigger of document.querySelectorAll('[aria-controls="save-alert"]'))
   };
 }
 
-// Source: avatar
-for (const avatar of document.querySelectorAll("img[data-avatar-image]")) {
-  const update = () => { avatar.hidden = avatar.complete && !avatar.naturalWidth; };
-  avatar.addEventListener("error", update);
-  avatar.addEventListener("load", update);
-  update();
-}
-
 // Source: alert_dialog dialog sheet
 document.addEventListener("click", e => {
-  if (e.target.matches("[data-open]")) e.target.nextElementSibling.showModal();
+  if (e.target.matches("[data-open]")) {
+    const dialog = e.target.nextElementSibling;
+    if (dialog.nextElementSibling?.matches("output")) dialog.nextElementSibling.value = "";
+    dialog.returnValue = "";
+    dialog.showModal();
+  }
 });
 // Older browsers ignore the native dialog light-dismiss attribute.
 for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
@@ -173,39 +170,6 @@ for (const root of document.querySelectorAll("[data-demo-breadcrumb]")) {
   });
 }
 
-// Source: tabs
-for (const root of document.querySelectorAll("[data-demo-tabs]")) {
-  const tabs = [...root.querySelectorAll('[role="tab"]')];
-  function select(active) {
-    for (const tab of tabs) {
-      const selected = tab === active;
-      tab.setAttribute("aria-selected", String(selected));
-      tab.setAttribute("aria-current", selected ? "page" : "false");
-      tab.tabIndex = selected ? 0 : -1;
-      document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
-    }
-  }
-  for (const [index, tab] of tabs.entries()) {
-    tab.addEventListener("click", event => {
-      event.preventDefault();
-      select(tab);
-    });
-    tab.addEventListener("keydown", event => {
-      const next = {
-        ArrowRight: (index + 1) % tabs.length,
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
-        " ": index,
-      }[event.key];
-      if (next === undefined) return;
-      event.preventDefault();
-      select(tabs[next]);
-      tabs[next].focus();
-    });
-  }
-}
-
 // Source: field
 const website = document.getElementById("field-website");
 const websiteError = document.getElementById("website-error");
@@ -310,4 +274,281 @@ for (const group of document.querySelectorAll(".tf-input_group")) {
     control.addEventListener("input", sync);
     sync();
   }
+}
+
+// Source: alert_dialog
+for (const dialog of document.querySelectorAll('dialog[role="alertdialog"]')) {
+  dialog.addEventListener("cancel", () => dialog.returnValue = "cancel");
+  dialog.addEventListener("close", () => {
+    const result = dialog.nextElementSibling;
+    if (result?.matches("output"))
+      result.value = dialog.returnValue === "confirm" ? "Confirmed" : "Canceled";
+  });
+}
+
+// Source: card
+for (const button of document.querySelectorAll("[data-plan]")) {
+  button.onclick = () => {
+    const amounts = {details:"Includes 8 seats and shared storage.",monthly:"$24 per month",year:"$240 per year"};
+    button.closest("[data-plan-card]").querySelector("output").value = amounts[button.dataset.plan];
+  };
+}
+
+// Source: empty
+for (const button of document.querySelectorAll("[data-reset-search]")) {
+  button.onclick = () => {
+    const root = button.closest("[data-project-results]");
+    const input = root.querySelector("input");
+    input.value = "";
+    input.focus();
+    const update = () => {
+      root.querySelector(".tf-empty").hidden = !input.value;
+      root.querySelector("output").hidden = !!input.value;
+    };
+    input.oninput = update;
+    update();
+  };
+}
+for (const button of document.querySelectorAll("[data-invite]"))
+  button.onclick = () => button.closest(".tf-empty").querySelector("output").value = "Invitation preview ready";
+
+// Source: item
+for (const button of document.querySelectorAll("[data-follow],[data-pin]")) {
+  const initial = button.textContent;
+  button.onclick = () => {
+    const pressed = button.ariaPressed !== "true";
+    button.ariaPressed = String(pressed);
+    button.textContent = pressed ? (button.hasAttribute("data-pin") ? "Pinned" : "Following") : initial;
+  };
+}
+
+// Source: slider
+for (const form of document.querySelectorAll("[data-range-form]")) {
+  const result = form.lastElementChild;
+  form.onsubmit = e => {
+    e.preventDefault();
+    const data = new FormData(form);
+    result.value = "$" + data.get("low") + " – $" + data.get("high");
+  };
+  form.onreset = () => result.value = "";
+}
+
+// Source: toast
+for (const button of document.querySelectorAll("[data-save-demo]")) {
+  const region = document.getElementById("save-result");
+  const show = (kind,message) => region.dispatchEvent(new CustomEvent("toastshow",{detail:{kind,message}}));
+  let timer;
+  region.addEventListener("toastdismiss", () => clearTimeout(timer));
+  button.onclick = () => {
+    show("loading","Saving draft…");
+    const kind = button.dataset.saveDemo;
+    timer = setTimeout(() => show(kind,kind === "success" ? "Draft saved" : "Could not save draft"),1200);
+  };
+}
+document.addEventListener("toastaction", e => {
+  if (e.detail.action === "Undo" && e.target.nextElementSibling?.matches("output")) e.target.nextElementSibling.value = "Draft restored";
+});
+
+// Source: alert
+for (const root of document.querySelectorAll("[data-notice]")) {
+  const show = root.querySelector("[aria-controls]");
+  const notice = document.getElementById(show.getAttribute("aria-controls"));
+  show.onclick = () => {
+    notice.hidden = false;
+    show.ariaExpanded = "true";
+  };
+  notice.querySelector("button").onclick = () => {
+    notice.hidden = true;
+    show.ariaExpanded = "false";
+    show.focus();
+  };
+}
+
+// Source: breadcrumb
+for (const item of document.querySelectorAll("[data-crumb]")) {
+  item.onclick = () => {
+    const nav = item.closest("nav");
+    nav.querySelector("[aria-current]").textContent = item.dataset.crumb;
+    nav.nextElementSibling.value = "Viewing " + item.dataset.crumb;
+  };
+}
+
+// Source: collapsible
+for (const root of document.querySelectorAll("[data-settings]")) {
+  const control = root.querySelector("button"), details = root.querySelector("details");
+  control.onclick = () => details.open = !details.open;
+  details.ontoggle = () => {
+    control.ariaExpanded = String(details.open);
+    control.textContent = details.open ? "Hide settings" : "Show settings";
+  };
+}
+
+// Source: dialog
+for (const name of document.querySelectorAll('dialog input[name="name"]')) {
+  const dialog = name.closest("dialog");
+  // Keep keyboard navigation in the form even when hosted in an iframe.
+  const save = name.form.querySelector('[value="save"]');
+  dialog.addEventListener("keydown", event => {
+    if (event.key !== "Tab") return;
+    const first = event.shiftKey ? save : name;
+    const last = event.shiftKey ? name : save;
+    if (event.target === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "save") {
+      dialog.nextElementSibling.value = "Saved locally for " + name.value;
+      for (const input of name.form.querySelectorAll("input")) input.defaultValue = input.value;
+    } else {
+      name.form.reset();
+      dialog.nextElementSibling.value = "Changes discarded";
+    }
+  });
+}
+
+// Source: kbd
+for (const button of document.querySelectorAll("[data-command-key]")) {
+  const search = button.nextElementSibling;
+  button.onclick = () => {
+    search.hidden = false;
+    search.focus();
+  };
+  document.addEventListener("keydown", e => {
+    if (!button.getClientRects().length || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "/" && !e.target.closest("input,textarea,[contenteditable]")) {
+      e.preventDefault();
+      button.click();
+    } else if (e.key === "Escape" && e.target === search) {
+      search.hidden = true;
+      button.focus();
+    }
+  });
+}
+for (const button of document.querySelectorAll('[aria-describedby="save-keys"]')) {
+  button.onclick = () => button.textContent = "Draft saved";
+  button.onkeydown = e => {
+    if (e.ctrlKey && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      button.click();
+    }
+  };
+}
+
+// Source: pagination
+for (const nav of document.querySelectorAll("[data-pager]")) {
+  const pages = [...nav.querySelectorAll("[data-page]")];
+  nav.addEventListener("click", e => {
+    const link = e.target.closest("a");
+    if (!link) return;
+    e.preventDefault();
+    if (!link.hasAttribute("href")) return;
+    const current = nav.querySelector("[aria-current]");
+    const next = pages[Number(link.dataset.page || Number(current.dataset.page) + Number(link.dataset.move)) - 1];
+    if (!next) return;
+    [current.className,next.className] = [next.className,current.className];
+    current.removeAttribute("aria-current");
+    next.setAttribute("aria-current","page");
+    for (const arrow of nav.querySelectorAll("[data-move]")) {
+      const target = Number(next.dataset.page) + Number(arrow.dataset.move);
+      if (target < 1 || target > pages.length) {
+        arrow.removeAttribute("href");
+        arrow.ariaDisabled = "true";
+        if (arrow === link) next.focus();
+      } else {
+        arrow.href = "#page-" + target;
+        arrow.removeAttribute("aria-disabled");
+      }
+    }
+    nav.nextElementSibling.value = "Page " + next.dataset.page + " of " + pages.length;
+  });
+}
+
+// Source: popover
+for (const form of document.querySelectorAll("[data-rename]")) {
+  const panel = form.closest("[popover]");
+  const trigger = document.querySelector('button[popovertarget="' + panel.id + '"]');
+  const output = panel.parentElement.nextElementSibling;
+  panel.addEventListener("beforetoggle", e => {
+    if (e.newState === "open") form.elements.project.value = output.value;
+  });
+  form.onsubmit = e => {
+    e.preventDefault();
+    output.value = form.elements.project.value;
+    panel.hidePopover();
+    trigger.focus();
+  };
+}
+
+// Source: progress
+for (const root of document.querySelectorAll("[data-transfer]")) {
+  const progress = root.querySelector("progress"), button = root.querySelector("button");
+  button.onclick = () => {
+    progress.value = progress.value === progress.max ? 0 : progress.value + 25;
+    const done = progress.value === progress.max;
+    root.querySelector("output").value = done ? "Complete · 100%" : progress.value + "%";
+    button.textContent = done ? "Reset" : "Advance 25%";
+  };
+}
+
+// Source: sidebar
+for (const root of document.querySelectorAll("[data-demo-sidebar]")) {
+  const trigger = root.querySelector('[data-sidebar="trigger"]');
+  const aside = root.querySelector("aside"), drawer = aside.querySelector("dialog");
+  const mobile = root.dataset.demoSidebar === "mobile";
+  const setOpen = open => {
+    trigger.ariaExpanded = String(open);
+    aside.dataset.state = open ? "expanded" : "collapsed";
+    aside.dataset.collapsible = open ? "" : mobile ? "offcanvas" : "icon";
+  };
+  const toggle = () => {
+    if (!mobile) setOpen(aside.dataset.state !== "expanded");
+    else if (drawer.open) drawer.close();
+    else {
+      drawer.showModal();
+      setOpen(true);
+    }
+  };
+  trigger.onclick = toggle;
+  if (mobile) {
+    setOpen(false);
+    drawer.addEventListener("close", () => {
+      setOpen(false);
+      trigger.focus();
+    });
+  }
+  document.addEventListener("keydown", e => {
+    if (root.getClientRects().length && !e.repeat && e.altKey && e.code === "KeyB") {
+      e.preventDefault();
+      toggle();
+    }
+  });
+}
+
+// Source: table
+for (const button of document.querySelectorAll("[data-invoice]")) {
+  button.onclick = () => {
+    const row = button.closest("tr");
+    button.closest("[role=region]").nextElementSibling.value =
+      button.dataset.invoice + " · " + row.querySelector("td").textContent;
+  };
+}
+
+// Source: textarea
+for (const form of document.querySelectorAll("[data-message-form]")) {
+  form.onsubmit = e => {
+    e.preventDefault();
+    form.querySelector("output").value = form.elements.message.value;
+  };
+}
+
+// Source: kbd
+for (const input of document.querySelectorAll("[data-search-shortcut]")) {
+  document.addEventListener("keydown", e => {
+    if (e.key !== "/" || !input.getClientRects().length || e.ctrlKey || e.metaKey || e.altKey ||
+        e.target.closest("input,textarea,[contenteditable]")) return;
+    e.preventDefault();
+    input.focus();
+  });
 }

@@ -53,15 +53,19 @@ const ANIMATION: StaticClass = class!(
 
 /// A collapsible section with a trigger and content.
 ///
-/// Uses a native `<details>` element. Pass `open` in `attrs` to open it initially.
+/// Uses a native `<details>` element. Set `open: true` to expand it initially.
 /// Items with the same `name` attribute form a group in which only one item can be
 /// open.
 #[component]
 pub async fn accordion_item(
     cx: &Cx,
+    #[default] open: bool,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if open {
+        attrs.insert(cx, "open", true);
+    }
     Ok(view! {
         <details
             class=(class!(

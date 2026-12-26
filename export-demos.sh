@@ -25,8 +25,11 @@ for app in foundations layout diff sheet map notify dock filters tour terminal c
         kill -0 "$server"
         url="http://127.0.0.1:39284/$app"
         mkdir -p "$out/$app"
-        curl --retry 6 --retry-connrefused --retry-delay 1 -fsS "$url" -o "$out/$app.html"
-        curl -fsS "$url?embed=1" -o "$CARGO_TARGET_DIR/$app-embed.html"
+        # Only Foundations still needs a gallery as input to the module exporter.
+        if [ "$app" = foundations ]; then
+            curl --retry 6 --retry-connrefused --retry-delay 1 -fsS "$url" -o "$out/$app.html"
+        fi
+        curl --retry 6 --retry-connrefused --retry-delay 1 -fsS "$url?embed=1" -o "$CARGO_TARGET_DIR/$app-embed.html"
         sed 's|</head>|<link rel="stylesheet" href="/dropdowns.css"></head>|' "$CARGO_TARGET_DIR/$app-embed.html" > "$out/$app-embed.html"
         for asset in "$app.css" "$app.js"; do
             curl -fsS "$url/$asset" -o "$out/$app/$asset"

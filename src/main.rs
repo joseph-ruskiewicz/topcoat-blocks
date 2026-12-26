@@ -127,7 +127,6 @@ async fn home(cx: &Cx) -> Result<impl View> {
         <header><nav>
             <a class="brand" href="/"><img src="/mark.svg" width="33" alt="">"Topcoat Blocks"</a>
             <a data-page="components" href="/components">"Components"</a>
-            <a data-page="templates" href="/templates">"Templates"</a>
             <a data-page="docs" href="/docs/start">"Docs"</a>
             <a href="https://github.com/joseph-ruskiewicz/topcoat-blocks">"GitHub ↗"</a>
             <button id="theme" aria-label="Dark mode" aria-pressed="false">icon(data:iconify_icon!("lucide:moon"))</button>
@@ -138,7 +137,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 <aside aria-label="Filter components">
                     <label class="catalog-search">
                         icon(data:iconify_icon!("lucide:search"))
-                        <input id="find" type="search" autocomplete="off" aria-label="Search components and templates" placeholder="Search…">
+                        <input id="find" type="search" autocomplete="off" aria-label="Search components" placeholder="Search…">
                         <kbd>"⌘ K"</kbd>
                     </label>
                     for (key, glyph, label) in [
@@ -154,7 +153,6 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         ("ai", iconify_icon!("lucide:message-square"), "AI & conversation"),
                         ("commerce", iconify_icon!("lucide:shopping-bag"), "Commerce"),
                         ("collaboration", iconify_icon!("lucide:users"), "Collaboration"),
-                        ("templates", iconify_icon!("lucide:panels-top-left"), "Templates"),
                     ] {
                         <button data-category=(key) aria-pressed=(if key=="all" {"true"} else {"false"})>
                             icon(data:glyph) (label)
@@ -228,13 +226,12 @@ async fn home(cx: &Cx) -> Result<impl View> {
             </div>
         </div>
         <details class="sources">
-            <summary>"Component source and demos"</summary>
+            <summary>"Component source"</summary>
             <div class="repos">
                 for &(package, url) in repositories::LINKS {
                     <div>
                         <span>(package)</span>
                         <a href=(url) aria-label=(format!("{package} on GitHub"))>"GitHub ↗"</a>
-                        <a href=(format!("/{}", package.trim_start_matches("topcoat-"))) aria-label=(format!("{package} demo"))>"Demo ↗"</a>
                     </div>
                 }
             </div>

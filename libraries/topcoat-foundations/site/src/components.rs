@@ -6,6 +6,10 @@ pub mod badge;
 pub mod breadcrumb;
 pub mod button;
 pub mod card;
+#[path = "../../components/calendar.rs"]
+pub mod calendar;
+#[path = "../../components/combobox.rs"]
+pub mod combobox;
 pub mod checkbox;
 #[path = "../../components/checkbox_group.rs"]
 pub mod checkbox_group;

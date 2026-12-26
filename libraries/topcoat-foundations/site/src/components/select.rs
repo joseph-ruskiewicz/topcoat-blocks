@@ -8,7 +8,7 @@ use topcoat::{
 /// Classes for the select control, with space for a custom dropdown arrow.
 const SELECT: StaticClass = class!(
     "h-9 w-full appearance-none items-center rounded-lg border border-border",
-    "bg-transparent pr-8 pl-3 text-left text-sm motion-safe:transition-colors outline-hidden",
+    "bg-transparent pe-8 ps-3 text-start text-sm motion-safe:transition-colors outline-hidden",
     "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15",
     "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/15",
     "disabled:pointer-events-none",
@@ -64,7 +64,7 @@ fn checkmark_style(cx: &Cx) -> String {
     style
 }
 
-/// A styled native select control.
+/// Choose a value with a custom listbox or a styled native select.
 ///
 /// Pass `<option>` or `<optgroup>` elements as children. Classes in `attrs` apply to
 /// the wrapper, while other attributes and event handlers go on the `<select>`. The
@@ -109,10 +109,86 @@ pub async fn select(
             icon(
                 data: iconify_icon!("lucide:chevron-down"),
                 attrs: attributes! {
-                    class="pointer-events-none absolute top-1/2 right-3 size-4 \
+                    class="pointer-events-none absolute top-1/2 end-3 size-4 \
                         -translate-y-1/2 text-muted-foreground motion-safe:transition-transform"
                 }
             )
         </span>
+    })
+}
+
+/// A button-triggered listbox with rich options. Use select for a native picker.
+#[component]
+pub async fn custom_select(
+    cx: &Cx,
+    label: &str,
+    #[default("Choose an option")] placeholder: &str,
+    #[default] name: &str,
+    #[default] selected: &str,
+    #[default] disabled: bool,
+    #[default] required: bool,
+    #[default] clearable: bool,
+    #[default] invalid: bool,
+    #[default] align_item: bool,
+    #[default] mut attrs: Attributes,
+    #[default] child: Child<'_>,
+) -> Result<impl View> {
+    Ok(view! {
+        <div class=(class!("tf-picker tf-select", attrs.remove("class")))
+            data-align-item=(align_item.to_string()) (attrs)>
+            <div data-control="">
+                <button type="button" role="combobox" aria-haspopup="listbox"
+                    aria-expanded="false" aria-label=(label) aria-invalid=(invalid.to_string())
+                    aria-required=(required.to_string()) disabled=(disabled)>
+                    <span data-value="" data-placeholder=(placeholder)>(placeholder)</span>
+                    icon(data: iconify_icon!("lucide:chevron-down"))
+                </button>
+                if clearable {
+                    <button type="button" data-clear="" aria-label="Clear selection" hidden=(true) disabled=(disabled)>"×"</button>
+                }
+            </div>
+            <div popover="manual" role="listbox" aria-label=(label)>(child)</div>
+            <select aria-hidden="true" data-form="" name=((!name.is_empty()).then_some(name)) data-selected=(selected)
+                aria-label=(label) tabindex="-1" required=(required) disabled=(disabled)></select>
+        </div>
+    })
+}
+
+/// Place a custom prefix or a complete trigger layout inside custom_select.
+/// A span with data-value receives the chosen label.
+#[component]
+pub async fn select_trigger(cx: &Cx, #[default] child: Child<'_>) -> Result<impl View> {
+    Ok(view! { <span data-trigger="" hidden=(true)>(child)</span> })
+}
+
+/// A named group of options for custom_select or combobox.
+#[component]
+pub async fn select_group(cx: &Cx, label: &str, #[default] child: Child<'_>) -> Result<impl View> {
+    Ok(view! {
+        <div role="group" aria-label=(label)>
+            <div data-heading="">(label)</div>
+            (child)
+        </div>
+    })
+}
+
+/// Supply a stable nonempty form value and a plain label for filtering.
+/// Optional children replace the displayed row with custom markup.
+#[component]
+pub async fn select_option(
+    cx: &Cx,
+    value: &str,
+    label: &str,
+    #[default] disabled: bool,
+    #[default] selected: bool,
+    #[default] keywords: &str,
+    #[default] attrs: Attributes,
+    #[default] child: Child<'_>,
+) -> Result<impl View> {
+    Ok(view! {
+        <div role="option" data-value=(value) data-label=(label) data-keywords=(keywords)
+            aria-disabled=(disabled.to_string()) aria-selected=(selected.to_string()) (attrs)>
+            (child)
+        </div>
     })
 }

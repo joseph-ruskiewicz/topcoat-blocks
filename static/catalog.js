@@ -48,7 +48,7 @@
       customized: foundation && !builtin && uiNames.has(id),
       group,
       title: module === "foundation_select" ? "Select (Foundations)" : human(id),
-      demo: `/${lib}` + (foundation ? `#${id}` : ""),
+      demo: `/${lib}`,
       code: `/code/${{ graph: "forecast", prompt: "prompt" }[lib] || "topcoat-" + lib}.html`,
       command: (builtin ? "topcoat ui add " : "topcoat-blocks add ") + module,
     });
@@ -78,31 +78,7 @@
     return row.builtin || row.customized || i < 0 ? featured.length : i;
   }
   entries.sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
-  const templates = [
-    "sales-dashboard:dashboard",
-    "studio-ide:ide",
-    "team-workspace:workspace",
-    "document-review:review",
-    "publishing-desk",
-    "data-lab",
-    "traffic-monitor",
-    "account-center",
-    "brand-studio",
-    "traffic-dashboard:calendar",
-    "file-workspace:tree",
-    "support-inbox:layout",
-  ].map((pair) => {
-    const [id, path = id] = pair.split(":");
-    return {
-      id,
-      title: human(id.replaceAll("-", "_")).replace("Ide", "IDE"),
-      group: "templates",
-      demo: `/${path}`,
-      code: `/code/${["layout", "tree", "calendar"].includes(path) ? "topcoat-" + path : id}.html`,
-      image: `/${id}.jpg`,
-    };
-  });
-
+  const templates = []; // Template browsing is paused during component review.
   const glyph = (path) =>
     `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
   const source = glyph('<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>');
@@ -466,7 +442,7 @@
   }
 
   function card(row) {
-    const { id, title, demo, code, command, builtin, image, lib } = row;
+    const { id, title, code, command, builtin, image, lib } = row;
     const el = document.createElement("article");
     const label = title + (builtin ? " (Topcoat UI)" : "");
     const note = builtin ? "Topcoat UI" : image ? "Template" : "";
@@ -474,7 +450,7 @@
         <span aria-hidden="true">${row.lib === "foundations" ? '<iframe loading="lazy" tabindex="-1" inert title="' + label + '" src="/modules/foundations/' + id + '.html"></iframe>' : thumbnail(row)}</span>
       </button>
       <div class="catalog-caption">
-        <a href="${route(row)}" title="Open ${label} demo">${title}</a>
+        <a href="${route(row)}" title="View ${label}">${title}</a>
         ${note ? `<small>${note}</small>` : ""}
         <a href="${route(row)}/source" title="View source" aria-label="View ${label} source">${source}</a>
         ${
@@ -586,7 +562,7 @@
       arrow;
     root.querySelector("#no-match p").textContent =
       category === "favorites" && !q
-        ? "Star a component or template to save it here."
+        ? "Star a component to save it here."
         : "No matches in this category.";
     moreCards?.disconnect();
     if (!append) {
@@ -814,7 +790,6 @@
     install: "Installation",
     skill: "Agent skill",
     themes: "Theming",
-    templates: "Run a template",
   };
   const docMenu = document.createElement("div");
   docMenu.className = "doc-menu";
@@ -913,14 +888,6 @@
         "beforeend",
         '<a href="/install.sh">Inspect installer</a> · <a href="/skills/topcoat-blocks.zip">Download ZIP</a>',
       );
-    } else if (topic === "templates") {
-      panel.innerHTML =
-        '<p>Open a <a href="/templates">template</a> to try the app and download its ZIP. Extract the project, then run these commands in its root directory.</p>';
-      panel.append(
-        copyable(
-          "cd site\ntopcoat asset bundle\nHOST=127.0.0.1 PORT=4000 cargo run --locked",
-        ),
-      );
     } else {
       panel.innerHTML =
         '<p>Browse the <a href="/components">component gallery</a> to preview a block, see its Rust API and copy its install command.</p><h2>Start a Topcoat app</h2>';
@@ -938,7 +905,7 @@
       );
       panel.insertAdjacentHTML(
         "beforeend",
-        '<p>See <a href="/components/select/select/usage">Select usage</a> for the component example. Use <code>topcoat-blocks add input input_group</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href="/docs/skill">Set up an agent skill</a> · <a href="/docs/themes">Customize a theme</a> · <a href="/docs/templates">Run a template</a></p>',
+        '<p>See <a href="/components/select/select/usage">Select usage</a> for the component example. Use <code>topcoat-blocks add input input_group</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href="/docs/skill">Set up an agent skill</a> · <a href="/docs/themes">Customize a theme</a></p>',
       );
     }
   }
@@ -1020,15 +987,16 @@
       case "alert":
         sample.addEventListener("click", e => {
           const trigger = e.target.closest('[aria-controls="save-alert"]');
+          if (e.target.closest("[data-notice] button")) log("alert", e.target.textContent.trim() === "Dismiss" ? "Dismissed" : "Shown");
           if (trigger) log("alert", trigger.ariaExpanded === "true" ? "Shown" : "Hidden");
         });
         break;
-      case "toast": {
-        const toast = sample.querySelector("[role=status] > div");
-        new MutationObserver(() => log("toast", toast.hidden ? "Dismissed" : "Shown"))
-          .observe(toast, { attributes: true, attributeFilter: ["hidden"] });
+      case "toast":
+        for (const toast of sample.querySelectorAll(".tf-toast [role=status] > div"))
+          new MutationObserver(() => log("toast", toast.hidden ? "Dismissed" : "Shown"))
+            .observe(toast, { attributes: true, attributeFilter: ["hidden"] });
+        listen("toastaction", ".tf-toast", (_, e) => e.detail.action);
         break;
-      }
       case "dialog": case "alert_dialog": case "sheet":
         listen("toggle", "dialog", (_, e) => e.newState === "open" ? "Opened" : "Dismissed");
         break;
@@ -1047,17 +1015,18 @@
           [...el.closest(".tf-toggle_group").querySelectorAll("input:checked")]
             .map(item => item.getAttribute("aria-label") || item.value).join(", ") || "None");
         break;
-      case "button": case "button_group": case "tabs": case "pagination":
+      case "tabs":
+        listen("tabchange", '[role="tab"]', el => el.textContent.trim());
+        break;
+      case "button": case "button_group": case "pagination":
         listen("click", "button, a", el => el.getAttribute("aria-label") || el.textContent.trim());
         if (id === "button_group")
           listen("change", "select, input[type=checkbox]", el => el.type === "checkbox" ? (el.checked ? "On" : "Off") : el.value);
         break;
-      case "carousel": {
-        const position = sample.querySelector("[data-controls] span");
-        new MutationObserver(() => log("carousel", position.textContent))
-          .observe(position, { childList: true });
+      case "carousel":
+        listen("slidechange", ".tf-carousel", (_, e) => e.detail.position);
+        listen("change", 'input[name="saved-trails"]', input => (input.checked ? "Saved " : "Removed ") + input.value);
         break;
-      }
       case "checkbox": case "checkbox_group": case "switch": case "field":
         listen("change", "input[type=checkbox], input[type=radio]", el => {
           const group = el.closest(".tf-checkbox_group");
@@ -1071,7 +1040,14 @@
       case "label": case "toggle":
         listen("change", "input", el => el.checked ? "On" : "Off");
         break;
-      case "radio_group": case "select": case "slider":
+      case "calendar":
+        listen("calendarchange", ".tf-calendar", (_, e) => e.detail.dates.join(" – ") || "Cleared");
+        listen("change", "input[type=time]", el => el.value);
+        break;
+      case "select": case "combobox":
+        listen("change", "select", el => [...el.selectedOptions].filter(o => o.value).map(o => o.textContent).join(", ") || "None");
+        break;
+      case "radio_group": case "slider":
         listen("change", "input, select", el => el.value);
         break;
       default: return;
@@ -1140,6 +1116,12 @@
       row.title + " preview",
       foundation ? "control" : row.image ? "app" : "demo",
     );
+    if (row.lib === "grid" || row.lib === "calendar") {
+      // Both native GET submissions and AJAX updates rebuild the query from the form.
+      frame.addEventListener("load", () => {
+        frame.contentDocument?.addEventListener("formdata", event => event.formData.set("embed", "1"));
+      });
+    }
     if (row.lib === "select") {
       frame.onload = () => {
         const doc = frame.contentDocument;
@@ -1164,8 +1146,18 @@
         const section = doc.getElementById(picker.value);
         if (!section) return;
         if (foundation) {
-          for (const example of doc.querySelectorAll("[data-example]"))
+          for (const example of doc.querySelectorAll("[data-example]")) {
+            if (example !== section && !example.hidden) {
+              for (const modal of example.querySelectorAll("dialog:modal")) modal.close();
+              for (const toast of example.querySelectorAll(".tf-toast"))
+                toast.dispatchEvent(new frame.contentWindow.Event("toasthide"));
+              for (const menu of example.querySelectorAll(":popover-open")) menu.hidePopover();
+            }
             example.hidden = example !== section;
+          }
+          if (["calendar", "select", "combobox", "alert_dialog", "context_menu", "menubar", "slider", "card",
+               "dialog", "sheet", "sidebar", "popover", "breadcrumb", "table", "typography", "textarea", "accordion", "progress", "carousel"].includes(row.id))
+            frame.style.height = Math.max(420, section.offsetHeight + 40) + "px";
           return;
         }
         // Leave runtime bindings intact. Limit the native docs view to this example.
@@ -1197,13 +1189,333 @@
   const supportsBackdrop = row =>
     row.customized && ["dialog", "alert_dialog", "sheet"].includes(row.id);
 
+  // Keep the installation instructions and the examples paired with each API.
+  const foundationGuides = {
+    accordion: {
+      imports: "accordion::*",
+      usage: "Set <code>open: true</code> on the item readers should see first. Use a shared name for mutually exclusive items. Leave it off to let readers compare answers side by side.",
+      api: "The open flag on accordion_item defaults to false. Pass name through attrs. Items sharing a nonempty name allow only one open panel. The accordion_trigger helper renders the summary and should come first.",
+    },
+    alert: {
+      imports: "alert::*, button::*",
+      usage: "Use a persistent notice for feedback that needs attention. The dismiss example announces a saved draft and returns focus to Save draft.",
+      api: "The variant defaults to AlertVariant::Neutral. Use Destructive for errors. The alert_title and alert_description helpers accept child content and attributes. Set a live region explicitly for announcements. Use hidden=(true) in attrs to hide a notice until an action reveals it.",
+      extra: "topcoat-blocks add button",
+    },
+    aspect_ratio: {
+      imports: "aspect_ratio::*",
+      usage: "Set the parent width and use object-cover to crop the image. Replace the demo URL and describe meaningful images. Use empty alt text for decoration.",
+      api: "width and height default to 16 and 9. Both are positive ratio terms, with zero clamped to one. A 320px wide default frame is 180px tall.",
+    },
+    badge: {
+      imports: "badge::*, spinner::*",
+      usage: "Pair a short status with a decorative icon. For navigation, apply the badge classes to an anchor with a real destination.",
+      api: "The default variant is BadgeVariant::Primary. The badge_variants helper returns the classes for a given variant. Secondary, Outline and Destructive are alternatives to the default appearance.",
+      extra: "topcoat-blocks add spinner",
+    },
+    breadcrumb: {
+      imports: "breadcrumb::*, dropdown_menu::*",
+      usage: "Mark the current page once. Collapse intermediate levels into a menu and keep decorative separators out of the accessible name.",
+      api: "breadcrumb_list groups items. Use breadcrumb_link for ancestors, breadcrumb_page for the current location and breadcrumb_ellipsis inside a named menu trigger. The example applies inert=(true) to the inactive page so its links stay out of the tab order.",
+      extra: "topcoat-blocks add dropdown_menu",
+    },
+    collapsible: {
+      imports: "collapsible::*",
+      usage: "Use the native summary to expand a section. When a second button controls it, listen for toggle so both controls stay in sync.",
+      api: "The required title supplies the summary text. Pass open: true to start expanded. A nested checkbox has its own checked state. The native details element emits toggle when its state changes. Use attrs for an id and nest additional panels in the child content.",
+    },
+    dialog: {
+      imports: "dialog::*",
+      usage: "Call showModal() on a closed dialog. Focus the first editable field, keep actions visible during scrolling and restore focus to the opener on close.",
+      api: "The required open argument accepts a boolean or a runtime expression. Wrap the panel in dialog_content. Put autofocus=(true) on the control that should receive focus when the dialog opens. A form with method=dialog sets the dialog’s returnValue to the submit button’s value.",
+    },
+    direction: {
+      imports: "direction::*",
+      usage: "Wrap related controls together. Set lang separately for pronunciation and check directional icons alongside text entry.",
+      api: "rtl defaults to false. A nested direction with rtl set to false restores left-to-right order for codes inside a right-to-left section.",
+    },
+    kbd: {
+      imports: "kbd::*, tooltip::*, input_group::*, input::*",
+      usage: "Keep a readable action name next to the key hint. The slash shortcut skips editable fields so typing stays uninterrupted.",
+      api: "kbd and kbd_group render key labels. Register shortcuts separately and set aria-keyshortcuts on the action. In the search example, hidden=(true) hides the input until the shortcut runs.",
+      extra: "topcoat-blocks add tooltip input_group input",
+    },
+    label: {
+      imports: "label::*, checkbox::*",
+      usage: "Click the label to focus a text field or toggle a checkbox. Keep the label next to its control or wrap the control directly.",
+      api: "Set the label’s <code>for</code> attribute through <code>attrs</code> to match the input’s <code>id</code>. A wrapping label associates its nested control without an id.",
+      extra: "topcoat-blocks add checkbox",
+    },
+    pagination: {
+      imports: "pagination::*",
+      usage: "Provide real page URLs in your app. The preview switches pages locally and removes href from unavailable arrows.",
+      api: "pagination_link uses active to mark the current page. Give icon links an aria-label and pair aria-disabled with an inert link at each boundary.",
+      extra: "topcoat-blocks add button",
+    },
+    popover: {
+      imports: "foundation_popover::*, floating::FloatingAlign",
+      usage: "Match the trigger target to the panel id. Focus the project name on open and use Escape to cancel changes.",
+      api: "Match the trigger’s target to the content’s id. The panel defaults to FloatingSide::Bottom and FloatingAlign::Center. Use Start or End to align an edge with the trigger. Put autofocus=(true) and required=(true) on the project input to focus it and require a value.",
+    },
+    progress: {
+      imports: "progress::*",
+      usage: "Label the task, show the amount completed and omit value when the total is unknown. The interactive example advances in quarters.",
+      api: "value is the completed amount out of max, which defaults to 100. An omitted value is indeterminate. Zero means work has yet to start.",
+    },
+    scroll_area: {
+      imports: "scroll_area::*",
+      usage: "Constrain the viewport and let its children exceed it along the intended axes. Focus the area and use arrow keys to scroll or Tab to leave.",
+      api: "label names the focusable region. Use attrs to set width and height. Content dimensions determine which axes scroll.",
+    },
+    separator: {
+      imports: "separator::*",
+      usage: "Separate groups of related actions. Hide purely decorative lines from assistive technology.",
+      api: "SeparatorOrientation::Vertical needs a parent with height. The default horizontal line spans its container.",
+    },
+    sheet: {
+      imports: "sheet::*",
+      usage: "Open a panel from the edge closest to the action. Keep the close control above a scrollable body and name icon buttons.",
+      api: "The required open argument accepts a boolean or runtime expression. Use autofocus=(true) on the initial focus target inside the sheet. The side on sheet_content defaults to SheetSide::Right and also accepts Left, Top or Bottom.",
+    },
+    sidebar: {
+      imports: "foundation_sidebar::*",
+      usage: "Try Alt+B to toggle the navigation. Keep labels accessible in icon mode and restore focus after dismissing the mobile drawer.",
+      api: "The sidebar starts open on desktop and closed on mobile. The side defaults to Left. SidebarCollapsible defaults to Offcanvas and also accepts Icon or None. Pass drawer attributes through sheet_attrs. Set autofocus=(true) on the mobile close button to focus it when the drawer opens.",
+    },
+    skeleton: {
+      imports: "skeleton::*",
+      usage: "Reserve the final layout while content loads. Replace the placeholders and clear aria-busy when the data arrives.",
+      api: "Use attrs to set the size and corner radius of each skeleton. Hide decorative shapes and put the busy state on the containing region.",
+    },
+    spinner: {
+      imports: "spinner::*, button::*, input_group::*, input::*, badge::*",
+      usage: "Use a single status message for loading. Hide the icon from assistive technology when the adjacent text already describes the work.",
+      api: "The size defaults to Length::em(1.0) and the accessible label defaults to “Loading”. Use aria-hidden=\"true\" on a decorative spinner. Set disabled=(true) on the button to prevent repeat submissions.",
+      extra: "topcoat-blocks add button input_group input\ntopcoat ui add badge",
+    },
+    table: {
+      imports: "table::*, badge::*",
+      extra: "topcoat ui add badge",
+      usage: "Use a caption and column headers for readable data. On small screens, scroll the table inside its own region. For sorting or filtering, see Data Grid.",
+      api: "Compose table_header, table_body and an optional table_footer with rows. Use scope on header cells and name each row action with its record.",
+    },
+    textarea: {
+      imports: "textarea::*, field::*",
+      usage: "Use <code>disabled: true</code> for archived notes and <code>required: true</code> for a message that cannot be empty. Connect instructions or validation errors with aria-describedby. Enter adds a line break. The submit button sends the full value to the local preview.",
+      api: "The disabled and required flags default to false. Disabled fields are omitted from submission. Required fields need a value. Set rows, name and aria-invalid through attrs. Supply initial text as child content and read the live value from the form.",
+      extra: "topcoat-blocks add field",
+    },
+    typography: {
+      imports: "typography::*",
+      usage: "Wrap article content in a single reading column. Keep headings in order and allow wide tables and code samples to scroll within the text.",
+      api: "typography styles its children. Use semantic headings, lists, blockquote, pre and table elements. Change the column width through attrs.",
+    },
+    alert_dialog: {
+      imports: "alert_dialog::*, dialog::*",
+      usage: "Open the dialog with showModal(). Use method=dialog actions and check returnValue on close. Only confirm should apply a destructive change. Reset the value before reopening.",
+      api: "The required open argument controls visibility. Set compact to true for a narrower panel. The alert_dialog_actions helper requires confirm text and defaults the cancel label to “Cancel”. Cancel receives initial focus. The buttons set returnValue to cancel or confirm.",
+      install: "Includes Dialog. The examples simulate confirmation without changing data.",
+    },
+    avatar: {
+      imports: "avatar::*",
+      usage: "Give the avatar one accessible name and leave its image alt empty when the wrapper already supplies it. The shared script hides unavailable images so the initials remain visible.",
+      api: "AvatarSize defaults to Md and also accepts Sm and Lg. avatar_group takes a label and children. avatar_count describes the number of additional members. avatar_status takes a label and optional away flag.",
+      install: "Replace the example photo with your own image.",
+    },
+    calendar: {
+      imports: "calendar::*",
+      usage: "Choose single, multiple or range selection. Pass ISO dates, use calendar_day for custom cells and calendar_preset for shortcuts relative to today.",
+      api: "CalendarMode defaults to Single and also accepts Multiple and Range. Pass selected as comma-separated ISO dates. min, max, disabled_dates and disable_weekends also apply to presets. months accepts 1 or 2. week_start uses 0 for Sunday. time_zone takes an IANA zone for today and presets, falling back to local time. The start and optional end of calendar_preset are signed day offsets. Read event.detail.dates on calendarchange or use new FormData(form).getAll(name). Arrow keys move by day or week and Page Up or Down changes the month.",
+    },
+    card: {
+      imports: "card::*",
+      usage: "Place card_action in the header beside the title and description. Put the main view in card_content and related controls in card_footer. Replace the image URL with your own asset.",
+      api: "compact defaults to false. Set it to true for tighter padding and gaps. card_action accepts child content and attrs. Use a named button for an icon-only action.",
+    },
+    carousel: {
+      imports: "carousel::carousel, badge::{badge, BadgeVariant}, toggle::{toggle, ToggleVariant}, progress::progress",
+      usage: "Each article is one slide. The loop builds a trail card with an image, difficulty badge and bookmark toggle. Save a hike, move to the next slide and come back. The bookmark stays selected until you reload the page.",
+      api: "vertical defaults to false, wrap to true and per_view to 1. Non-wrapping controls stop at the ends. slidechange bubbles with the current and previous zero-based indexes (index and previous), counts (visible and total) and a readable position. Inactive slides are inert.",
+      install: "Use your own image paths. The trail guide uses Badge and Toggle. Mixed views uses Badge and Progress.",
+      extra: "topcoat ui add badge\ntopcoat-blocks add toggle progress",
+    },
+    context_menu: {
+      imports: "context_menu::*",
+      usage: "Right-click, tap or press Shift+F10. Use the actions slice for plain labels or compose menu_action children for stable values, icons and state.",
+      api: "menu_action accepts value, label, shortcut, disabled, destructive and optional icon content. Use checked: Some(false) for a checkbox or set radio_group for exclusive choices. menu_group names a section. menu_submenu nests actions. A shortcut such as Alt+S runs while the menu has focus. Listen for menuaction detail.value, action, menu and checked.",
+    },
+    menubar: {
+      imports: "menubar::*, context_menu::*",
+      usage: "Use the menus slice for simple commands. Compose menubar_menu with shared menu_action, menu_group and menu_submenu helpers for more control. Arrow keys navigate. Escape closes one level.",
+      api: "menubar_menu takes a label and children. The included <a href='/components/foundations/context_menu/api'>Context Menu helpers</a> support icons, focused keyboard shortcuts, disabled, checked and radio_group. menuaction bubbles with detail.menu, action, value and checked.",
+      install: "Includes the Context Menu helpers.",
+    },
+    empty: {
+      imports: "empty::*, avatar::*",
+      usage: "Pass title and description for a simple notice. For a custom layout, order empty_media, empty_header and empty_actions inside empty.",
+      api: "The empty helper renders nonempty title and description strings before its children. For a custom layout, empty_media, empty_header and empty_actions each accept attrs and child content.",
+      install: "The team example also uses Avatar.", extra: "topcoat-blocks add avatar",
+    },
+    item: {
+      imports: "item::*, avatar::*",
+      usage: "Start with title and description or supply media, content and actions. Put the link inside item_content so the trailing button stays independently focusable.",
+      api: "ItemSize accepts Sm, Md (default) and Lg. ItemVariant accepts Plain, Outline (default) and Muted. item_group stacks rows. item_media, item_content and item_actions accept child content and attrs.",
+      install: "The media example also uses Avatar.", extra: "topcoat-blocks add avatar",
+    },
+    slider: {
+      imports: "slider::*",
+      usage: "Use slider for one value. Use range_slider with two names and starting values for an interval. Each thumb is independently focusable and submits its own value.",
+      api: "range_slider takes names and values as pairs ordered lower then upper. Both sliders default to min 0, max 100 and step 1. The disabled and vertical flags default to false. The range clamps crossing thumbs. Use input for live updates and change for committed values.",
+    },
+    toast: {
+      imports: "toast::*",
+      usage: "Pass trigger and message together or target a separate region with toast_trigger. For async work, dispatch toastshow to update the same status region. Listen for toastaction to handle Undo.",
+      api: "ToastKind defaults to Info and also supports Success, Error and Loading. duration_ms defaults to 5000. A duration of zero or the Loading kind keeps the toast open. Set action for a button. toastshow accepts detail.message, kind (lowercase), duration in milliseconds and action. toasthide dismisses it. toastdismiss reports detail.reason and toastaction reports detail.action.",
+    },
+  };
+
+  // The catalog description names the component. Usage explains how to wire the example.
+  const exampleNotes = {
+    agent: {
+      agent_run: "Pass the task labels to AgentRun::new in execution order. Listen for agentchange and read count and state from event.detail. The preview simulates progress without invoking tools or a model.",
+    },
+    auth: {
+      auth_panel: "Handle authrequest to start sign-in and authlogout to end the session. Dispatch authstate with a display name after the server confirms the session. Disable preview mode in production and enforce permissions on the server.",
+    },
+    calendar: {
+      date_range_picker: "The first click starts a range and the second completes it. Filter with picker.range, including both endpoints. Preserve start, end and compare when other filters submit a GET request.",
+    },
+    checkout: {
+      checkout_review: "Pass the subtotal and delivery costs in US cents. Selecting “Confirm demo” emits checkoutpreview with the selected option’s index and the total in cents. The preview sends no order and takes no payment. Recalculate the total on your server before a real checkout.",
+    },
+    code: {
+      code_editor: "Save event.detail.text from codechange under the current file name. To switch files, dispatch codeopen on the .tce element with the next file’s name and text in event.detail.",
+    },
+    dock: {
+      dock_workspace: "Render each tab by its stable ID. When dockchange fires, save groups, active and split together from event.detail so you can restore the layout and selected tabs.",
+    },
+    drawer: {
+      side_drawer: "Use the trigger to open details beside the current page. When the drawer closes, read event.detail on drawerchange to distinguish the action label from Dismissed.",
+    },
+    modal: {
+      confirm_modal: "Give the confirmation button a specific action label. On modalchange, compare event.detail with that label before applying the change. Closing the dialog without confirming returns Dismissed.",
+    },
+    popover: {
+      action_popover: "Place a short action next to its trigger. When the panel closes, popoverchange reports the action label or Dismissed in event.detail. Clicking outside closes the panel without running the action.",
+    },
+    pdf: {
+      pdf_viewer: "Pass a title and a URL for an unencrypted PDF up to 25 MiB. Search uses embedded text. Select an annotation tool and click the page to mark it. Export creates a separate copy with flattened annotations.",
+    },
+    sheet: {
+      spreadsheet: "Save event.detail.rows from sheetchange to preserve formulas when you reopen the sheet. The browser calculates values for cells A1 through Z500. CSV export contains the calculated values.",
+    },
+    slides: {
+      slide_deck: "Give each slide a title, body and presenter note. Notes are included in the page and visible to anyone with access. Dispatch slidego with a zero-based index to navigate and listen for slidechange to track the current slide.",
+    },
+    tree: {
+      file_tree: "Give each node a stable ID and reference its parent folder by ID. Load file content on treeopen, save the node order on treechange and read checked IDs from treeselect.",
+    },
+    graph: {
+      chart: "Give the frame an accessible label and place your drawing inside it. Set the height on the frame. For a custom plot, include chart_table with the values shown in the drawing.",
+      chart_axis: "Calculate the layout once. Use its ticks for the value axis and grid lines, and pass the category labels in the same order as the bars.",
+      chart_legend: "Pair each series label with the color used in the plot. The example uses the same order for the stacked bar, legend and data table.",
+      chart_tooltip: "Build one tooltip per category. Use the same active index for the pointer and keyboard targets so both reveal the values for the same category.",
+      area_chart: "Pass one value per category in each series. Overlap areas to compare trends, or stack them when the combined height represents a total.",
+      bar_chart: "List the categories in display order and supply one value per category for each series. Group bars for comparisons or stack them to show parts of a total.",
+      line_chart: "Order the categories along the horizontal axis. Give each line a name and one value per category so labels and points stay aligned.",
+      pie_chart: "Create a PieSlice for each part of the total. Give each slice a label and a nonnegative value in the same units. Use value_header to name those units in the data table.",
+    },
+    prompt: {
+      artifact: "Give the preview a title and pass the content as children. Set open to true to show the document immediately.",
+      attachment: "Place one attachment per file inside attachments. Supply a preview URL for thumbnails. If the chip is removable, handle the click through remove_attrs to update your file list too.",
+      branch_picker: "Keep the selected answer number in your app. The example counts from one, then subtracts one to look up the text. Update the message and its copy action together when the reader changes versions.",
+      chain_of_thought: "Group reader-facing progress updates into steps. Give each step a short trigger label and put supporting details in its content. Set default_open on the step readers should see first.",
+      code_block: "Pass the original text as code and use language to label it. The copy button copies the original text, including line breaks.",
+      context_meter: "Pass the tokens already used and the model’s context limit for the same conversation. Update both values when the user switches models.",
+      conversation: "Give the conversation a bounded height so the message list can scroll. Append messages inside conversation_content. The list follows new messages while the reader is at the bottom.",
+      diff: "Pass a unified diff as patch. Include the hunk header and preserve the leading plus and minus signs so added and removed lines are highlighted.",
+      feedback_bar: "Handle the helpful, unhelpful and close actions separately. Save a vote against the relevant reply only when the reader chooses a rating.",
+      image: "Pass an image URL as src or supply base64 data with its media_type. Describe the image in alt. If both sources are set, src takes precedence.",
+      loader: "Show the loader while waiting for the first response. Choose one of the variants shown below and replace it when content arrives or the request fails.",
+      markdown: "Pass Markdown text as source. The server renders the headings, lists, tables and fenced code blocks in the example.",
+      message: "Set the role for each message and put its body in message_content. Add message_actions for controls that apply to that message.",
+      message_edit: "Pass the original message as text. Track edits through input_attrs, save the draft on submit and use cancel_attrs to discard changes.",
+      model_selector: "Supply native option elements and group models by provider with optgroup. Read the selected value on change and use it for the next request.",
+      prompt_file_upload: "Wrap the composer in file_upload. Read the selected files on the input’s change event and handle uploads in your app. Set multiple to allow more than one attachment.",
+      prompt_input: "Enter submits the form and Shift+Enter adds a line break. Track the draft on input and clear it only after your app accepts the message.",
+      reasoning: "Use streaming while a public progress summary is updating. Set open: true to show the completed summary expanded when streaming finishes.",
+      sources: "Pass the number of references as count and place a source with a title and URL inside sources_content for each reference. Use open: true to display the list immediately.",
+      steps: "Use steps_trigger for the short summary and put the individual actions in the expandable section. Set default_open to show the list initially.",
+      suggestion: "Set prompt to the full text of the suggestion. Read the button’s value on click to fill the draft or submit it. A shorter label can appear on the button.",
+      system_message: "Choose the variant that matches the notice. Add an action only when there’s something the reader can do, such as retrying a failed request.",
+      text_shimmer: "Wrap a short status label while work is in progress. Replace it with plain text or the result when the work finishes.",
+      thinking_bar: "Show the bar while a response is pending. Set stop_label to offer an action and handle it through stop_attrs so your app can request an answer immediately.",
+      token_usage: "Pass the total input tokens and generated output tokens for one reply. Cached tokens are already included in input, so don’t add them again.",
+      tool_approval: "Describe the proposed action before it runs. Handle approval and rejection separately and wait for an explicit approval before starting the action.",
+      tool_call: "Give each call a name and status. Set open: true to show the input and output immediately, for example when a call fails.",
+    },
+    select: {
+      select: "Give the field a name and use stable option values. The browser submits the selected value under that name. Listen for change to respond immediately.",
+      dropdown: "Use the arrow keys to navigate and Escape to close. Listen for dropdownaction on the menu or its parent and read the action ID from event.detail.",
+      search_select: "Pass true to Choices::new for multiple selections. Read the selected labels from selectionchange. For remote results, handle selectsearch and dispatch selectoptions with the new options.",
+    },
+    foundations: {
+      input: "Set the input type, name and autocomplete hint through attrs. Give the control a visible label or an aria-label. Use type=\"password\" to mask the value.",
+      floating: "Floating supplies positioning options for panels. This example passes FloatingSide::Top to popover_content to open above its trigger. The browser can flip the panel if space is limited.",
+      tabs: "Set hidden: true on inactive tabs_content panels. Match each tab’s aria-controls to its panel ID. Use the arrow keys, Home or End to select a panel and listen for tabchange. Set aria-orientation to vertical for Up and Down navigation.",
+      dropdown_menu: "Match the trigger target to the menu ID. Use Up or Down to open the menu and move between actions. Escape closes the current menu and returns focus to its trigger.",
+      tooltip: "Connect the trigger to the hint with aria-describedby. Keep the trigger’s own label meaningful when the hint is hidden. Escape dismisses the hint without moving focus.",
+      hover_card: "Place a focusable link before hover_card_content. Hover over the link or focus it to show the card. Press Escape to close it.",
+      navigation_menu: "Place navigation_menu_trigger and navigation_menu_content inside the same navigation_menu_item. Escape closes the panel and returns focus to its trigger.",
+    },
+  };
+
+  function usageExamples(row, ref, panel) {
+    if (ref.examples?.length > 1 && ref.usageExamples?.length && row.id !== "copy_button") {
+      const first = document.createElement("h3");
+      first.textContent = ref.examples[0][1];
+      panel.append(first);
+    }
+    panel.append(copyable(ref.usage, "rust"));
+    for (const [label, snippet, related] of ref.usageExamples || []) {
+      const title = document.createElement("h3");
+      title.textContent = label;
+      panel.append(title);
+      if (related?.length) {
+        const note = document.createElement("p");
+        note.append("This example also uses ");
+        related.forEach((id, index) => {
+          if (index) note.append(index === related.length - 1 ? " and " : ", ");
+          const link = document.createElement("a");
+          link.href = `/components/${row.lib}/${id}/usage`;
+          link.textContent = human(id);
+          note.append(link);
+        });
+        note.append(".");
+        panel.append(note);
+      }
+      if (row.lib === "select")
+        panel.insertAdjacentHTML("beforeend", "<p>For this example, also install <code>dropdown</code> and <code>search_select</code>. Load the shared Select script once.</p>");
+      panel.append(copyable(snippet, "rust"));
+    }
+  }
+
   function usage(row, ref, panel) {
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
     panel.append(heading);
-    const actionExamples = row.lib === "foundations" && ["button", "button_group", "toggle", "toggle_group", "checkbox", "checkbox_group", "radio_group", "switch", "field"].includes(row.id);
+    const note = exampleNotes[row.lib]?.[row.id] || ref.usageIntro;
+    if (note) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = note;
+      panel.append(paragraph);
+    }
+    const guideInfo = row.lib === "foundations" && foundationGuides[row.id];
+    const actionExamples = guideInfo || row.lib === "foundations" && ["calendar", "select", "combobox", "button", "button_group", "toggle", "toggle_group", "checkbox", "checkbox_group", "radio_group", "switch", "field"].includes(row.id);
     if (actionExamples) {
-      const [guide, imports] = {
+      const [guide, imports] = guideInfo ? [guideInfo.usage, guideInfo.imports] : {
+        select: ['Use select for native options. Use custom_select with select_option for icons, groups and rich labels. Include <code>&lt;span data-value=""&gt;&lt;/span&gt;</code> inside a custom trigger for the selected label.', "foundation_select::{select, custom_select, select_trigger, select_option, select_group}"],
+        combobox: ["Use select_option and select_group to build a searchable list. Set multiple to collect several values under one name. Only the Input Group example needs input_group.", "combobox::combobox, foundation_select::{select_group, select_option}, input_group::*"],
         button: [
           'Choose a variant and size, then pass text or an icon as children. Give icon-only buttons an <code>aria-label</code>. Use <code>type="button"</code> for actions inside forms and <code>type="submit"</code> to submit. Use an anchor with <code>button_variants</code> for navigation.',
           "button::*, spinner::spinner",
@@ -1237,7 +1549,7 @@
           "toggle::{toggle, ToggleSize, ToggleVariant}",
         ],
         toggle_group: [
-          'Installing Toggle Group includes Toggle. Use the group module explicitly because the layout helper in <code>toggle</code> is deprecated. Give each checkbox toggle the same name and a distinct value. Mark initial selections with <code>checked</code>. Read <code>FormData.getAll(name)</code> on submit or listen for <code>change</code> as in the font weight example.</p><p>Tab into the group, use the arrow keys to move focus, and press Space to change a selection. Home and End move to the first and last enabled items.',
+          'By default, only one toggle can be active. Set <code>required</code> to keep one selected or use <code>ToggleGroupMode::Multiple</code> for independent choices. Give each toggle the same name and a distinct value. Mark initial selections with <code>checked</code>. Read <code>new FormData(form).getAll(name)</code> on submit or listen for <code>change</code> as in the font weight example.</p><p>Tab into the group, use the arrow keys to move focus, and press Space to change a selection. Home and End move to the first and last enabled items.',
           "toggle::{toggle, ToggleSize, ToggleVariant}, toggle_group::{toggle_group, ToggleGroupMode, ToggleGroupOrientation}",
         ],
       }[row.id];
@@ -1250,28 +1562,12 @@
     if (row.lib === "foundations" && row.id === "input_group") {
       panel.insertAdjacentHTML("beforeend",
         "<p>Place the input or textarea first so keyboard users reach it before any actions. Use <code>InlineStart</code> and <code>InlineEnd</code> for the sides, or <code>BlockStart</code> and <code>BlockEnd</code> for rows above and below. Set <code>disabled</code> on the group to disable every control.</p><p>For password visibility, start with <code>type=&quot;password&quot;</code> and place <code>input_group_password_toggle()</code> in an end addon. Add <code>input_group_copy_button()</code> alongside it to copy the current value, even while masked. Clipboard access requires HTTPS or localhost.</p>");
-      panel.append(copyable("use crate::components::{input::input, input_group::*};\nuse topcoat::view::{attributes, view};", "rust"));
+      panel.append(copyable("use crate::components::{input::input, input_group::*, kbd::kbd, spinner::spinner, textarea::textarea};\nuse topcoat::{icon::{icon, iconify::iconify_icon}, view::{attributes, view}};", "rust"));
     }
     if (row.lib === "foundations" && row.id === "input_otp") {
       panel.insertAdjacentHTML("beforeend",
-        "<p>Choose one example below. Each uses a single field, so pasting <code>123-456</code> into a grouped numeric input submits <code>123456</code>. Separators are visual only.</p>");
+        "<p>The default is a six-digit code. Set <code>pattern</code> to allow letters or a mix of letters and numbers. Use <code>group_size</code> to show separators. Pasting <code>123-456</code> into a six-digit field submits <code>123456</code>.</p>");
       panel.append(copyable("use crate::components::input_otp::{input_otp, OtpPattern};\nuse topcoat::view::{attributes, view};", "rust"));
-    }
-    if (row.lib === "foundations" && row.id === "slider")
-      panel.insertAdjacentHTML("beforeend",
-        "<p>Default slider has no scale. Step slider moves in increments of 20, with a label at each step. Labeled slider moves by 1 and shows a label every 25 units.</p>");
-    if (ref.usageCss) {
-      panel.insertAdjacentHTML(
-        "beforeend",
-        '<p>Pass a class through <code>attrs</code> on the outer avatar. The custom example overrides the medium preset for both the photo and the initials.</p>',
-      );
-      panel.append(copyable('avatar(\n    attrs: attributes! { class="profile-avatar" },\n    avatar_fallback("JR")\n)', "rust"));
-      panel.insertAdjacentHTML(
-        "beforeend",
-        "<h2>Custom size in CSS</h2><p>Load this rule after the component styles. Keep width and height equal for a circle. Font size controls the initials.</p>",
-      );
-      panel.append(copyable(ref.usageCss, "css"));
-      panel.insertAdjacentHTML("beforeend", "<h2>All four sizes</h2>");
     }
     if (row.lib === "prompt" && row.id === "copy_button") {
       panel.insertAdjacentHTML("beforeend",
@@ -1291,10 +1587,10 @@
       panel.insertAdjacentHTML("beforeend",
         "<h2>Copy a read-only link</h2><p>The preview uses a separate Copy Button and Input with the same link. When the app generates a new link, render both again with the updated value.</p>");
       panel.append(copyable("topcoat-blocks add input copy_button"));
-      panel.append(copyable(ref.usage, "rust"));
+      usageExamples(row, ref, panel);
       return;
     }
-    if (actionExamples) {
+    if (row.lib === "foundations" && ref.examples?.length) {
       for (const example of ref.usage.split(/^\/\/ /m).filter(Boolean)) {
         const title = document.createElement("h3");
         const [name, ...code] = example.split("\n");
@@ -1307,7 +1603,19 @@
           "The clipboard example uses local sample text. Export downloads a sample project. Connect the menu actions to your app.") + "</p>");
         panel.append(copyable(ref.assets.javascript, "js"));
       }
-    } else if (ref.usage) panel.append(copyable(ref.usage, "rust"));
+    } else if (ref.usage) usageExamples(row, ref, panel);
+    if (row.lib === "grid") {
+      panel.insertAdjacentHTML("beforeend", `<h2>Update the grid and totals together</h2>
+        <p>Serve <code>crate::components::topcoat_grid::GRID_JS</code> as a deferred script. Wrap the grid and totals in a container with <code>data-grid-region</code> so filtering refreshes both. To resize a column, drag its header edge or focus the divider and press Left or Right.</p>
+        <h2>Selection and CSV export</h2>
+        <p>Use stable, public row IDs. The URL stores the selection across pages. Read <code>grid.selected</code> before rendering and check permissions again before acting on selected rows.</p>
+        <p>Pass only authorized rows to the CSV handler. It exports visible columns for every matching row in sort order, regardless of pagination or selection.</p>`);
+      panel.append(copyable("let csv = Grid::export_csv(TEAMS, &columns, &params);", "rust"));
+    }
+    if (row.lib === "calendar")
+      panel.insertAdjacentHTML("beforeend", `<h2>Compare reporting periods</h2>
+        <p>Supply today’s date in the user’s time zone. Both endpoints count toward the 366-day limit in this example. For February 24 through March 1, 2024, <code>dates.previous()</code> returns February 17 through 23, another seven days.</p>
+        <p>Keep <code>start</code>, <code>end</code> and <code>compare</code> as hidden inputs in the report’s GET form so sorting and paging keep the date range.</p>`);
     if (row.lib === "foundations" && row.id === "input_group" && ref.assets?.javascript) {
       panel.insertAdjacentHTML("beforeend",
         "<h2>Example interactions</h2><p>These handlers format US phone numbers as you type and USD amounts on blur. The username check simulates a response. Try <code>admin</code> to see a taken name.</p>");
@@ -1317,9 +1625,31 @@
       panel.insertAdjacentHTML("beforeend", "<h2>Website validation</h2>");
       panel.append(copyable(ref.assets.javascript, "js"));
     }
+    if (guideInfo) {
+      if (ref.assets?.demo) {
+        panel.insertAdjacentHTML("beforeend", "<h2>Example interactions</h2><p>Run this script after the example markup loads.</p>");
+        panel.append(copyable(ref.assets.demo, "js"));
+      }
+      if (["avatar", "sidebar"].includes(row.id)) panel.append(copyable(ref.assets.css, "css"));
+      panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
+      panel.append(copyable([row.command, guideInfo.extra].filter(Boolean).join("\n"), "sh"));
+      if (guideInfo.install) panel.insertAdjacentHTML("beforeend", "<p>" + guideInfo.install + "</p>");
+      if (["aspect_ratio", "collapsible", "direction", "scroll_area", "typography", "spinner"].includes(row.id))
+        panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::CSS</code> once per page" +
+          (row.id === "spinner" ? " for the Input Group example." : ".") + "</p>");
+      if (["avatar", "calendar", "carousel", "context_menu", "empty", "item", "menubar", "slider", "toast", "breadcrumb", "kbd"].includes(row.id))
+        panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::CSS</code> as a stylesheet and <code>crate::components::topcoat_foundations::JS</code> once as a deferred script.</p>");
+      return;
+    }
     if (row.lib === "foundations" && !row.builtin && !row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
-      if (row.id === "checkbox_group") {
+      if (row.id === "toggle_group") {
+        panel.append(copyable(row.command, "sh"));
+        panel.insertAdjacentHTML("beforeend", "<p>Toggle Group includes Toggle. Import the group from <code>toggle_group</code> to avoid the deprecated layout helper in <code>toggle</code>.</p>");
+      } else if (row.id === "combobox") {
+        panel.append(copyable(row.command, "sh"));
+        panel.insertAdjacentHTML("beforeend", "<p>Includes foundation_select. For the Input Group example also run <code>topcoat-blocks add input_group</code>.</p>");
+      } else if (row.id === "checkbox_group") {
         panel.append(copyable(row.command, "sh"));
         panel.insertAdjacentHTML("beforeend", "<p>Checkbox is included. For choice cards and descriptions also run <code>topcoat-blocks add field</code>.</p>");
       } else if (row.id === "button_group") {
@@ -1329,26 +1659,30 @@
       } else if (row.id === "input_group") {
         panel.insertAdjacentHTML("beforeend",
           "<p>The examples also use Input, Textarea, Kbd and Spinner. Install the controls you need.</p>");
-        panel.append(copyable(row.command + " input\ntopcoat ui add textarea kbd spinner", "sh"));
-      } else if (row.id === "carousel") {
-        panel.insertAdjacentHTML("beforeend", "<p>Each direct child is one slide. This example uses Badge and Progress from Topcoat UI.</p>");
-        panel.append(copyable(row.command + "\ntopcoat ui add badge progress", "sh"));
-        panel.append(copyable("use crate::components::{badge::badge, carousel::carousel, progress::progress};\nuse topcoat::view::{attributes, view};", "rust"));
+        panel.append(copyable(row.command + " input textarea spinner\ntopcoat ui add kbd", "sh"));
       } else {
         panel.append(copyable(row.command, "sh"));
       }
-      panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::CSS</code> as a stylesheet and <code>crate::components::topcoat_foundations::JS</code> as a deferred script once per page.</p>");
+      if (row.id === "input_group")
+        panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::CSS</code> once per page. The copy and password buttons include their own click handlers.</p>");
+      else
+        panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::CSS</code> as a stylesheet and <code>crate::components::topcoat_foundations::JS</code> as a deferred script once per page.</p>");
       return;
     }
     if (row.builtin || row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
+      if (row.lib === "foundations" && row.id === "select") {
+        panel.append(copyable(row.command, "sh"));
+        panel.insertAdjacentHTML("beforeend", "<p>Load crate::components::topcoat_foundations::CSS and defer its JS for custom_select. The native select works without JavaScript.</p>");
+        return;
+      }
       if (["checkbox", "radio_group", "switch"].includes(row.id)) {
         panel.append(copyable(row.command, "sh"));
-        panel.insertAdjacentHTML("beforeend", "<p>For descriptions, errors and cards add <code>topcoat-blocks add field</code>.</p>");
+        panel.insertAdjacentHTML("beforeend", "<p>For descriptions, errors and cards, run <code>topcoat-blocks add field</code>.</p>");
         if (row.id === "checkbox")
-          panel.insertAdjacentHTML("beforeend", "<p>For lists and tables add <code>topcoat-blocks add checkbox_group</code>.</p>");
+          panel.insertAdjacentHTML("beforeend", "<p>For lists and tables, run <code>topcoat-blocks add checkbox_group</code>.</p>");
         if (row.id !== "switch")
-          panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::JS</code> once as a deferred script for mixed state and group behavior.</p>");
+          panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::JS</code> once as a deferred script for " + (row.id === "checkbox" ? "the indeterminate state." : "the group name, initial selection and required state.") + "</p>");
         return;
       }
       if (row.id === "field") {
@@ -1362,65 +1696,45 @@
         panel.append(copyable("topcoat-blocks add spinner"));
         return;
       }
+      if (["tabs", "dropdown_menu", "tooltip", "hover_card", "navigation_menu"].includes(row.id))
+        panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::CSS</code> as a stylesheet and <code>crate::components::topcoat_foundations::JS</code> once as a deferred script.</p>");
+      if (row.id === "floating") {
+        panel.insertAdjacentHTML("beforeend", "<p>Installing Popover includes Floating. Import the positioning helper and the panel controls for this example.</p>");
+        panel.append(copyable("topcoat-blocks add foundation_popover", "sh"));
+        panel.append(copyable("use crate::components::{floating::FloatingSide, foundation_popover::*};", "rust"));
+        return;
+      }
+      if (row.id === "tooltip")
+        panel.insertAdjacentHTML("beforeend", "<p>For the example buttons, run <code>topcoat-blocks add button</code> and import <code>button::*</code> and <code>floating::*</code>.</p>");
       if (row.command.endsWith(" foundation_" + row.id))
         panel.append(copyable("use crate::components::foundation_" + row.id + "::*;", "rust"));
       if (row.id === "input")
-        panel.insertAdjacentHTML("beforeend", "<p>Use <code>type=&quot;password&quot;</code> for a masked input. For a reveal or copy button, see <a href='/components/foundations/input_group/usage'>Input Group usage</a>.</p>");
-      if (supportsBackdrop(row)) {
-        panel.insertAdjacentHTML(
-          "beforeend",
-          "<p>Set <code>close_on_backdrop: true</code> to allow outside clicks. Open the modal with <code>showModal()</code>.</p>",
-        );
-        panel.append(copyable(row.command));
-        panel.append(copyable(
-          'const trigger = document.querySelector("[data-open]");\ntrigger.addEventListener("click", () => trigger.nextElementSibling.showModal());',
-          "js",
-        ));
-        return;
-      }
+        panel.insertAdjacentHTML("beforeend", "<p>For a reveal or copy button, see <a href='/components/foundations/input_group/usage'>Input Group usage</a>.</p>");
       panel.append(copyable(row.command));
       return;
     }
-    if (ref.usage) {
-      panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
-      panel.append(copyable([row.command, ...(ref.exampleBlocks || [])].join(" ")));
-      if (row.lib === "select") {
-        const notes = {
-          select: "The browser submits the selected value under the field name. Listen for the native change event.",
-          dropdown: "Listen for dropdownaction on the menu or its parent. The action ID is in event.detail. Use the arrow keys to navigate and Escape to close.",
-          search_select: "Pass true to Choices::new for multiple selections. Listen for selectionchange to get the selected labels. For remote results, handle selectsearch and dispatch selectoptions with the new options.",
-        };
-        const note = document.createElement("p");
-        note.textContent = notes[row.id];
-        panel.append(note);
-        panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_select::CSS</code> once per page." +
-          (row.id === "select" ? "" : " Load <code>crate::components::topcoat_select::JS</code> as a deferred script.") + "</p>");
-      }
-      return;
-    }
-    const text = ref.usageGuide;
-    for (const [i, part] of text
-      .replace(/^---[\s\S]*?---\s*/, "")
-      .split("```")
-      .entries()) {
-      if (i % 2) {
-        const [lang, ...lines] = part.split("\n");
-        panel.append(copyable(lines.join("\n").trim(), lang));
-        continue;
-      }
-      for (const paragraph of part.trim().split(/\n\n+/)) {
-        if (!paragraph || paragraph.startsWith("# ")) continue;
-        const el = document.createElement(
-          paragraph.startsWith("##") ? "h2" : "p",
-        );
-        el.textContent = paragraph
-          .replace(/^#+ /, "")
-          .replace(/`|\*\*/g, "")
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-        panel.append(el);
-      }
-    }
+    panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
+    panel.append(copyable(ref.install || [row.command, ...(ref.exampleBlocks || [])].join(" "), "sh"));
+    if (row.lib === "select")
+      panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_select::CSS</code> once per page." +
+        (row.id === "select" ? "" : " Load <code>crate::components::topcoat_select::JS</code> as a deferred script.") + "</p>");
+    if (ref.setup) appendReferenceText(panel, ref.setup);
+    if (row.lib === "pdf")
+      panel.insertAdjacentHTML("beforeend", "<p>Serve <code>PDFJS</code>, <code>WORKER</code> and <code>WRITER</code> as JavaScript modules at <code>/pdf/reader.mjs</code>, <code>/pdf/worker.mjs</code> and <code>/pdf/writer.mjs</code>, respectively.</p>");
   }
+  // Only inline code is supported in generated reference text.
+  function appendReferenceText(panel, text) {
+    const paragraph = document.createElement("p");
+    for (const [index, part] of text.split("`").entries()) {
+      if (index % 2) {
+        const code = document.createElement("code");
+        code.textContent = part;
+        paragraph.append(code);
+      } else paragraph.append(part);
+    }
+    panel.append(paragraph);
+  }
+
   function showSource(panel, files) {
     if (!files.css && !files.javascript) {
       panel.append(copyable(files.rust, "rust"));
@@ -1451,6 +1765,26 @@
   // Each set of registry names links both ways. Keep distinct controls such as
   // foundation_select and select separate even when their page IDs match.
   const relatedSets = [
+    "accordion foundation_tabs",
+    "alert badge",
+    "aspect_ratio image",
+    "badge spinner",
+    "breadcrumb dropdown_menu",
+    "collapsible file_tree",
+    "dialog foundation_popover",
+    "direction navigation_menu",
+    "kbd tooltip input_group",
+    "label radio_group",
+    "pagination button_group",
+    "progress file_upload",
+    "scroll_area code_block",
+    "separator dropdown_menu",
+    "sheet navigation_menu",
+    "foundation_sidebar file_tree",
+    "skeleton table",
+    "table dropdown_menu",
+    "textarea field",
+    "typography markdown_reader",
     "input input_group input_otp field",
     "label field",
     "label checkbox",
@@ -1475,7 +1809,10 @@
     "toggle_group checkbox",
     "button copy_button",
     "button dropdown_menu",
-    "foundation_select select search_select",
+    "foundation_select select search_select combobox",
+    "combobox input_group",
+    "foundation_select field",
+    "calendar date_picker date_range_picker",
     "select dropdown",
     "dropdown dropdown_menu",
     "date_picker date_range_picker",
@@ -1484,6 +1821,17 @@
     "auth_panel settings_panel",
     "settings_panel onboarding_checklist",
     "slider progress",
+    "slider field",
+    "calendar field",
+    "alert_dialog sheet",
+    "avatar hover_card",
+    "card aspect_ratio",
+    "carousel card",
+    "context_menu command_palette",
+    "menubar kbd",
+    "empty file_upload",
+    "item button_group",
+    "toast spinner",
     "color_picker image_editor drawing_canvas",
     "signature_pad drawing_canvas",
     "drawing_board drawing_canvas",
@@ -1609,7 +1957,7 @@
       reader.innerHTML = `<div class="byline"><a href="${galleryLink(row.group)}">${groupsByName.get(row.group)}</a> / ${row.builtin ? "Topcoat UI" : row.image ? "Starter app" : "Topcoat Blocks"}</div>
         <p class="description"></p>
         <div class="view-tabs">${tabs.map((t) => `<a href="${path}/${t}">${t === "api" ? "API" : human(t)}</a>`).join("")}
-        <a class="open-original" href="${row.demo}" target="_blank" rel="noopener">Open demo ${arrow}</a></div>
+        </div>
         <div class="panels"></div>`;
       reader.querySelector(".byline").append(star(row));
       const siblings = related.get(row);
@@ -1655,17 +2003,22 @@
       if (tab === "preview") preview(row, ref, panel);
       if (tab === "usage") usage(row, ref, panel);
       if (tab === "api") {
-        panel.innerHTML =
-          "<h2>Public Rust functions</h2><p>Arguments marked <code>#[default]</code> are optional.</p>";
+        panel.innerHTML = "<h2>Public Rust functions</h2>";
+        if (ref.apiNote) appendReferenceText(panel, ref.apiNote);
         if (row.lib === "foundations") {
+          if (foundationGuides[row.id])
+            panel.insertAdjacentHTML("beforeend", "<p>" + foundationGuides[row.id].api + "</p>");
           const guide = {
+            select: "custom_select supports selected, placeholder, clearable, required, disabled, invalid and align_item. Each select_option has a value and a label. Group options with select_group. Arrow keys move through enabled choices, Enter selects and Escape closes. Listen for change on the underlying select.",
+            combobox: "auto_highlight and clearable default to true. Set multiple for tags or inline to keep results visible. Filtering matches labels and keywords. Use arrows and Enter to choose a result. Escape closes the popup. Read the underlying select on change or use new FormData(form).getAll(name) for multiple values.",
             checkbox: 'The native checkbox accepts <code>name</code>, <code>value</code>, checked, required and disabled through <code>attrs</code>. <code>indeterminate</code> defaults to false. The script sets the DOM property on load and reset. The mixed mark is visual and does not change the submitted checked value.',
             checkbox_group: '<code>label</code> names the fieldset. An optional <code>name</code> applies to its children. Set <code>min</code> for form validation and <code>max</code> to cap selections. Both default to zero (no limit). The <code>data-select-all</code> checkbox counts enabled items only, selects up to the cap and clears the selection on the next click. The parent is never submitted. Set <code>disabled: true</code> to disable the entire group.',
             radio_group: '<code>name</code> groups the native radios. Supply <code>label</code> or aria-labelledby. <code>default_value</code> matches an item value. <code>disabled</code> and <code>required</code> default to false. <code>RadioGroupOrientation</code> supports Vertical (default) and Horizontal. <code>spacing</code> defaults to 3 in quarter-rem units. Pass a nonempty <code>value</code> to create an inline label around the item and its children. Without it, the item renders the original standalone control.',
             switch: '<code>SwitchSize</code> supports Sm, Md (default) and Lg. Pass name, value, checked, disabled and required through <code>attrs</code>. The input has <code>role="switch"</code>. Use a class on the wrapper to customize <code>--primary</code> for the on color.',
-            field: '<code>field_choice</code> renders a label around one control and its text. It reflects checked, disabled, focus and invalid states. Pass extra label attributes through <code>attrs</code>. Avoid nesting other labels or buttons inside it.',
+            field: '<code>FieldOrientation</code> defaults to Vertical. Horizontal places the label beside the control. Responsive switches to a row when the surrounding <code>field_group</code> has enough space. <code>field_choice</code> renders a label around one control and its text. It reflects checked, disabled, focus and invalid states. Pass extra label attributes through <code>attrs</code>. Avoid nesting other labels or buttons inside it.',
           }[row.id];
-          if (guide) panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Set <code>aria-invalid=&quot;true&quot;</code> on an invalid input and connect its error message with <code>aria-describedby</code>.</p>");
+          if (guide && ["select", "combobox"].includes(row.id)) panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p>");
+          else if (guide) panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Set <code>aria-invalid=&quot;true&quot;</code> on an invalid input and connect its error message with <code>aria-describedby</code>.</p>");
         }
         if (row.lib === "foundations" && row.id === "button")
           panel.insertAdjacentHTML("beforeend",
@@ -1691,13 +2044,13 @@
             '<p>Pass fieldset attributes through <code>attrs</code>. Set <code>disabled: true</code> on the group to disable every input or pass disabled to a single toggle. Both disabled and required default to false. The shared script manages selection and keyboard focus.</p>');
         if (row.lib === "foundations" && row.id === "input_group")
           panel.insertAdjacentHTML("beforeend",
-            "<p><code>InputGroupAlign</code> supports <code>InlineStart</code> (default), <code>InlineEnd</code>, <code>BlockStart</code> and <code>BlockEnd</code>.</p>" +
+            "<p>The required <code>label</code> names the fieldset. Pass <code>disabled</code> through its <code>attrs</code> to disable all controls.</p><p><code>InputGroupAlign</code> supports <code>InlineStart</code> (default), <code>InlineEnd</code>, <code>BlockStart</code> and <code>BlockEnd</code>.</p>" +
             "<p><code>InputGroupButtonSize</code> supports <code>Xs</code>, <code>Sm</code> (default), <code>IconXs</code> and <code>IconSm</code>. Buttons default to <code>type=button</code>. Give icon buttons an accessible name with <code>aria-label</code>.</p>" +
             "<p>Use <code>input_group_text</code> inside an addon for prefixes and suffixes. Wrap a custom editor in <code>input_group_control</code> to receive focus when a passive addon is clicked.</p>" +
             "<p><code>input_group_password_toggle()</code> switches a password input between masked and visible. <code>input_group_copy_button()</code> copies the current input or textarea value, including read-only text. Both take optional button attributes through <code>attrs</code> and act only on their own group. Clipboard access requires HTTPS or localhost.</p>");
         if (row.lib === "foundations" && row.id === "input_otp")
           panel.insertAdjacentHTML("beforeend",
-            "<p><code>digits</code> sets the length from 1 to 12 characters and defaults to 6. Set <code>group_size</code> to 0 for no grouping or 3 for groups of three. The default separator is an en dash (–).</p><p><code>OtpPattern::Digits</code> accepts 0–9 and uses a numeric keyboard. <code>OtpPattern::Letters</code> accepts A–Z and a–z. <code>OtpPattern::Alphanumeric</code> accepts both letters and digits. Letter case is preserved.</p>");
+            "<p>The required <code>name</code> identifies the submitted code and <code>label</code> names the input. Separators are excluded from the value.</p><p><code>digits</code> sets the length from 1 to 12 characters and defaults to 6. Set <code>group_size</code> to 0 for no grouping or 3 for groups of three. The default separator is an en dash (–).</p><p><code>OtpPattern::Digits</code> accepts 0–9 and uses a numeric keyboard. <code>OtpPattern::Letters</code> accepts A–Z and a–z. <code>OtpPattern::Alphanumeric</code> accepts both letters and digits. Letter case is preserved.</p>");
         if (row.lib === "foundations" && row.id === "slider")
           panel.insertAdjacentHTML("beforeend",
             "<p><code>show_labels</code> defaults to <code>false</code>. Set it to <code>true</code> to show a scale starting at <code>min</code>.</p>" +
@@ -1710,6 +2063,15 @@
             "beforeend",
             `<p><code>close_on_backdrop</code> defaults to <code>false</code>. Set it to <code>true</code> to dismiss the modal with an outside click or tap.</p>`,
           );
+        const defaults = ref.api.some(fn => fn.includes("#[default"));
+        const context = ref.api.some(fn => fn.includes("cx: &Cx"));
+        if (context || defaults) {
+          const help = document.createElement("p");
+          help.className = "api-signature-help";
+          if (context) help.innerHTML = "<code>view!</code> supplies <code>cx</code> for component calls.";
+          if (defaults) help.insertAdjacentHTML("beforeend", " Arguments marked <code>#[default]</code> or <code>#[default(…)]</code> are optional.");
+          panel.append(help);
+        }
         for (const fn of ref.api) panel.append(copyable(fn, "rust"));
       }
       if (tab === "source") {
@@ -1741,10 +2103,15 @@
   function showPage() {
     // Preserve shared links from the original hash router and ordinary in-page anchors.
     const fragment = location.hash.slice(1);
+    if (location.pathname === "/category/foundations" &&
+        entries.some(row => row.lib === "foundations" && row.id === fragment))
+      history.replaceState(history.state, "", "/components/foundations/" + fragment + "/preview");
     if (/^(home|components|category|templates|docs)(\/|$)/.test(fragment)) {
       const path = fragment === "home" ? "/" : fragment === "docs" ? "/docs/start" : "/" + fragment;
       history.replaceState(history.state, "", path);
     }
+    if (/^\/(?:templates|category\/templates|docs\/templates)(?:\/|$)/.test(location.pathname))
+      history.replaceState(history.state, "", "/components");
     const [page, lib, id, tab] = location.pathname.slice(1).split("/");
     setup.forEach((panel) => (panel.open = false));
     const row =

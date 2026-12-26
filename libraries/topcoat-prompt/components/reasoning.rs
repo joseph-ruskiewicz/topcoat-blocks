@@ -22,7 +22,7 @@ const ANIMATION: StaticClass = class!(
 ///
 /// Uses a native `<details>` element, so it opens and closes without JavaScript. While
 /// `streaming` is `true`, the section is open and its trigger shimmers "Thinking…". Once
-/// `streaming` is `false`, it renders closed and the trigger shows `duration_secs`.
+/// `streaming` is `false`, it starts closed unless `open: true` is set. The trigger shows `duration_secs`.
 /// Pass a [`reasoning_content`] as child content.
 ///
 /// With the browser runtime, the reader's choice to open or close the section survives
@@ -48,6 +48,9 @@ pub async fn reasoning(
     /// How long the model reasoned, shown once it is done.
     #[default]
     duration_secs: Option<u32>,
+    /// Start expanded. Readers can still close the section.
+    #[default]
+    open: bool,
     /// Extra attributes for the `<details>` element.
     #[default]
     mut attrs: Attributes,
@@ -57,8 +60,8 @@ pub async fn reasoning(
 ) -> Result<impl View> {
     let id = element_id(cx);
     // A separate signal for each phase, so the section opens when reasoning starts and
-    // closes when it ends, while the reader's own toggles hold within a phase.
-    let open = signal(&cx.keyed(streaming), || streaming);
+    // uses the requested initial state when it ends, while the reader's own toggles hold within a phase.
+    let open = signal(&cx.keyed(streaming), || streaming || open);
 
     Ok(view! {
         <details

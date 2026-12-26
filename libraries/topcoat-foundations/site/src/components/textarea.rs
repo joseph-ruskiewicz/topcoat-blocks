@@ -30,9 +30,19 @@ const TEXTAREA: StaticClass = class!(
 #[component]
 pub async fn textarea(
     cx: &Cx,
+    /// Prevent editing and omit this field from form submission.
+    #[default] disabled: bool,
+    /// Require a value before the form can be submitted.
+    #[default] required: bool,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
+    if required {
+        attrs.insert(cx, "required", true);
+    }
     Ok(view! {
         <textarea class=(class!(TEXTAREA, attrs.remove("class"))) (attrs)>
             (child)

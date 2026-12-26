@@ -9,8 +9,11 @@ use topcoat::{
 ///
 /// Triggers can navigate to a server-rendered panel or update a signal. For browser
 /// updates, bind each trigger's `active` prop and each panel's `hidden` attribute to
-/// the selected-tab signal. Triggers are ordinary links and do not implement the ARIA
-/// tab pattern's arrow-key navigation.
+/// the selected-tab signal. Ordinary links retain browser navigation.
+/// For local panels, set role="tablist" on the list and role="tab" with
+/// aria-controls on each trigger. Link each role="tabpanel" back with
+/// aria-labelledby. The Foundations script manages focus and selection for this
+/// pattern. Use aria-orientation="vertical" for Up and Down navigation.
 ///
 /// `attrs` are forwarded to the outer `<div>`, with extra classes added to its classes.
 ///
@@ -37,7 +40,7 @@ pub async fn tabs(
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
     Ok(view! {
-        <div class=(class!("flex flex-col gap-4", attrs.remove("class"))) (attrs)>
+        <div class=(class!("tf-tabs flex flex-col gap-4", attrs.remove("class"))) (attrs)>
             (child)
         </div>
     })
@@ -72,6 +75,7 @@ const TRIGGER: StaticClass = class!(
     "hover:bg-foreground/5 hover:text-foreground",
     "aria-[current=page]:bg-foreground/10 aria-[current=page]:text-foreground",
     "aria-[current=page]:hover:bg-foreground/10",
+    "aria-selected:bg-foreground/10 aria-selected:text-foreground",
 );
 
 /// A link that selects a panel.
@@ -112,8 +116,13 @@ pub async fn tabs_trigger(
 #[component]
 pub async fn tabs_content(
     cx: &Cx,
+    /// Hide an inactive panel until its tab is selected.
+    #[default] hidden: bool,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if hidden {
+        attrs.insert(cx, "hidden", true);
+    }
     Ok(view! { <div class=(attrs.remove("class")) (attrs)>(child)</div> })
 }

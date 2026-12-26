@@ -9,6 +9,7 @@ use super::floating::{
 };
 
 /// Extra information shown when its trigger is hovered or focused.
+/// Load the shared Foundations script for Escape dismissal without losing focus.
 ///
 /// Pass the trigger and a `hover_card_content` panel as children. The panel appears and
 /// disappears after a short delay to avoid flickering as the pointer moves. Keep
@@ -33,7 +34,7 @@ pub async fn hover_card(
 ) -> Result<impl View> {
     Ok(view! {
         <span
-            class=(class!("group inline-flex", FLOATING_SCOPE, attrs.remove("class")))
+            class=(class!("tf-hover_card group inline-flex", FLOATING_SCOPE, attrs.remove("class")))
             (attrs)
         >
             (child)
@@ -76,6 +77,7 @@ pub async fn hover_card_content(
 ) -> Result<impl View> {
     Ok(view! {
         <span
+            data-floating-panel=""
             class=(class!(
                 floating_variants(FloatingAnchor::Scope, side, align),
                 PANEL,

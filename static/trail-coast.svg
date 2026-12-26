@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#f09973"/><stop offset="1" stop-color="#ffe4a7"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#66b7b1"/><stop offset="1" stop-color="#166675"/>
+    </linearGradient>
+    <path id="bird" d="M0 0q11-5 20 6Q24-6 37-7Q25-3 21 11Q10 1 0 0"/>
+    <path id="pine" d="M0 0l-12 39 6-3-13 27 10-4-16 32 21-6v15h8V85l21 6-16-32 10 4-13-27 6 3Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h800v165H0z"/>
+  <circle fill="#fff1b7" cx="496" cy="120" r="67"/>
+  <path fill="#ffdeac" d="M0 61h227l-89 4H0zm212 26h134l-72 4H159zm356-44h232v7H621zM430 105l160-3 84 5H430z"/>
+  <g fill="#423949"><use href="#bird" x="325" y="63"/><use href="#bird" transform="translate(376 82) scale(.65)"/><use href="#bird" transform="translate(294 90) scale(.5)"/></g>
+  <path fill="#b77868" d="M800 66L690 93l-38 28-64 4-63 37h275Z"/>
+  <path fill="#595963" d="M800 91l-74 20-26 27-44 3-52 21h196Z"/>
+  <path fill="url(#sea)" d="M0 160h800v160H0z"/>
+  <path fill="#ffdf9b" d="M421 160h147l-44 5 27 4H444l32-4zm44 15h62l-31 5h-59zm-18 14h98l-72 4zm38 10h33l-15 3zm-15 12h69l-53 3zm3 13h26l-11 3z"/>
+  <path fill="#b8e0c5" d="M235 191h161l-100 4zm350 12h122l-55 3zm-244 24h84l-33 3zm214 31h180l-81 5zm-215 15h113l-64 4zm318 20h117l-56 4z"/>
+  <path fill="#2d4e54" d="M800 131l-85 25-18 23 103-5zm-196 97 19-23 29 13 4 11zm-126 50 38-37 24 4 22 33z"/>
+  <path fill="#dc9361" d="M0 105l146 20 54 36 68 15 29 52 65 6 64 86H0Z"/>
+  <path fill="#784942" d="M0 142l192 26 22 50 16-38 38-4 4 72 45 16 45-30-8 49 72 37H0Z"/>
+  <path fill="#464a41" d="M0 84l115 24 63 37 90 31-42 11-127-4L0 140Z"/>
+  <g fill="#173c3c"><use href="#pine" transform="translate(52 -32) scale(1.8)"/><use href="#pine" x="125" y="40"/><use href="#pine" transform="translate(167 88) scale(.73)"/>
+    <path d="M0 133l110 55 65 11 27 24 99 20 58 77H0Z"/>
+  </g>
+  <path fill="#cca268" d="M0 320q48-62 201-54t-53-61q185 44 110 66T99 320Z"/>
+  <path fill="#102e34" d="M800 251l-78 20-45 39-75 10h198Z"/>
+</svg>

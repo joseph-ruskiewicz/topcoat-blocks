@@ -18,7 +18,7 @@
 .tf-slider {display:grid; grid-template-columns:1fr auto; gap:.6rem; width:100%}
 .tf-range {grid-column:1/-1; width:100%; margin:0; accent-color:currentColor}
 .tf-slider .tf-slider-labels {
-  grid-column:1/-1; position:relative; height:1rem; margin:-.35rem .5rem 0;
+  grid-column:1/-1; position:relative; height:1rem; margin:-.35rem .8rem 0;
   font-size:.75rem; line-height:1rem; font-variant-numeric:tabular-nums;
   color:var(--muted-foreground, currentColor);
 }
@@ -174,7 +174,11 @@
 .tf-aspect_ratio {width:100%; overflow:hidden}
 .tf-aspect_ratio > :is(img,video,iframe) {width:100%; height:100%; object-fit:cover}
 .tf-direction {width:100%; text-align:start}
-.tf-typography {line-height:1.65; max-width:65ch}
+.tf-typography {line-height:1.65; max-width:65ch; min-width:0; overflow-wrap:anywhere}
+.tf-typography > * + * {margin-block-start:.75rem}
+.tf-typography pre {max-width:100%; overflow-x:auto}
+.tf-typography :is(td,th) {padding:.5rem; border-bottom:1px solid var(--tf-line); text-align:start}
+.tf-scroll_area:focus-visible {outline:2px solid currentColor; outline-offset:2px}
 .tf-typography :is(h1,h2,h3,h4) {font-weight:650; line-height:1.2; margin-block:0 .5em; letter-spacing:-.025em}
 .tf-typography h1 {font-size:2em}
 .tf-typography h2 {font-size:1.6em}
@@ -202,3 +206,136 @@
   border:1px solid var(--tf-line); border-radius:.6rem; box-shadow:0 5px 24px #0002;
 }
 :is(.tf-menubar,.tf-context_menu) [role=menu] button {display:block; width:100%; text-align:start; border:0; border-radius:.35rem}
+:is(.tf-picker,.tf-calendar) {
+  --pick-bg:var(--background,Canvas);
+  --pick-fg:var(--foreground,CanvasText);
+  --pick-line:var(--border,color-mix(in srgb,currentColor 18%,transparent));
+  --pick-soft:color-mix(in srgb,var(--pick-fg) 7%,var(--pick-bg));
+  --pick-accent:var(--primary,var(--pick-fg));
+  --pick-on:var(--primary-foreground,var(--pick-bg));
+  color:var(--pick-fg); font-size:.875rem; text-align:start;
+}
+:is(.tf-picker,.tf-calendar) button {font:inherit; color:inherit; cursor:pointer; border:0; background:transparent}
+:is(.tf-picker,.tf-calendar) button:disabled,.tf-picker [aria-disabled=true] {opacity:.38; cursor:not-allowed}
+:is(.tf-picker,.tf-calendar) button:focus-visible,.tf-calendar select:focus-visible {
+  position:relative; z-index:1; outline:2px solid var(--ring,currentColor); outline-offset:1px;
+}
+.tf-picker {position:relative; width:100%; min-width:0}
+.tf-picker [data-form] {position:absolute; inset:0 auto auto 0; width:1px; height:1px; opacity:0; pointer-events:none}
+.tf-picker [data-control] {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.25rem; min-height:2.375rem;
+  background:var(--pick-bg); padding:.25rem .5rem; border:1px solid var(--pick-line); border-radius:.55rem;
+}
+.tf-picker [data-control]:focus-within {
+  border-color:var(--ring,var(--pick-fg)); box-shadow:0 0 0 2px color-mix(in srgb,currentColor 15%,transparent)
+}
+.tf-picker [data-control]:has([aria-invalid=true]) {border-color:var(--destructive,#c33)}
+.tf-picker [data-control]:has([role=combobox]:disabled) {opacity:.55}
+.tf-picker [data-control] > button {display:inline-flex; align-items:center; padding:.125rem; min-height:1.5rem; border-radius:.3rem}
+.tf-picker [data-control] > button[hidden],.tf-picker [role=option][hidden] {display:none}
+.tf-picker [data-control] > button:not([role]):hover {background:var(--pick-soft)}
+.tf-picker [data-control] > button[role=combobox]:focus-visible {outline:none}
+.tf-picker [data-control] svg,.tf-picker [role=option] svg {width:1rem; height:1rem; flex:none}
+.tf-picker [role=combobox] {flex:1; min-width:0; gap:.5rem; text-align:start; font:inherit}
+.tf-picker input[role=combobox] {flex-basis:5rem; background:transparent; color:inherit; outline:none; border:none; padding:0 .25rem}
+.tf-picker [data-control] [data-value] {flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tf-picker[data-empty=true] [data-control] [data-value] {color:var(--muted-foreground,#72777f)}
+.tf-picker [data-tags] {display:contents}
+.tf-picker [data-tags] button {background:var(--pick-soft); border-radius:.35rem; padding:.2rem .4rem; font-size:.8rem; overflow-wrap:anywhere}
+.tf-picker [role=listbox] {
+  box-sizing:border-box; margin:0; padding:.3rem; border:1px solid var(--pick-line); border-radius:.65rem;
+  color:var(--pick-fg); background:var(--pick-bg); overflow:auto; overscroll-behavior:contain; max-height:16rem;
+  font:inherit; text-align:start;
+}
+.tf-picker [role=listbox][popover] {position:fixed; inset:auto; box-shadow:0 8px 22px #10152520,0 2px 5px #1015250d}
+.tf-picker[data-inline=true] [role=listbox] {margin-block-start:.375rem; max-height:12rem}
+.tf-picker [role=option] {display:flex; align-items:center; gap:.5rem; min-height:2rem; padding:.4rem .55rem; cursor:pointer; border-radius:.35rem; overflow-wrap:anywhere}
+.tf-picker [role=option][data-active] {background:var(--pick-soft)}
+.tf-picker [role=option][aria-selected=true]::after {content:"✓"; margin-inline-start:auto}
+.tf-picker [data-heading],.tf-picker [data-empty] {font-size:.8rem; padding:.45rem .55rem; color:var(--muted-foreground,#717681)}
+.tf-picker [role=group] + [role=group] {border-top:1px solid var(--pick-line); margin-top:.25rem}
+.tf-input_group .tf-picker [data-control] {background:none; border:none; min-height:1.75rem; padding:0; box-shadow:none}
+.tf-calendar {
+  margin:0 auto; padding:.65rem; width:min(100%,20rem); min-width:0;
+  border-radius:.9rem; border:1px solid var(--pick-line); background:var(--pick-bg);
+  font-variant-numeric:tabular-nums; box-shadow:0 1px 3px #00000008;
+}
+.tf-calendar[data-months="2"] {width:min(100%,39rem)}
+.tf-calendar [data-header],.tf-calendar [data-footer],.tf-calendar [data-caption] {display:flex; align-items:center; justify-content:space-between; gap:.35rem}
+.tf-calendar [data-caption] {font-weight:600; min-width:0}
+.tf-calendar [data-caption] select {font:inherit; padding:.2rem; min-width:0; background:var(--pick-soft); border:0; border-radius:.3rem}
+.tf-calendar [data-shift] {font-size:1.35rem; line-height:1; width:2rem; height:2rem; border-radius:.45rem; flex:none}
+.tf-calendar:dir(rtl) [data-shift] {transform:scaleX(-1)}
+.tf-calendar [data-months-view] {display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.tf-calendar table {table-layout:fixed; border-collapse:separate; border-spacing:0 2px; width:100%; font-size:inherit}
+.tf-calendar caption {font-weight:500; padding:.4rem}
+.tf-calendar th {font-weight:500; font-size:.7rem; height:2rem; opacity:.7; text-align:center; overflow:hidden}
+.tf-calendar td {padding:0; text-align:center}
+.tf-calendar td button {width:100%; min-height:2rem; padding:.25rem 0; border-radius:.45rem; font-weight:450}
+.tf-calendar button:enabled:hover,.tf-calendar td button[data-between] {background:var(--pick-soft)}
+.tf-calendar td button[data-between] {border-radius:0}
+.tf-calendar td button[aria-current=date] {box-shadow:inset 0 0 0 1px var(--pick-accent)}
+.tf-calendar td button[aria-pressed=true] {color:var(--pick-on); background:var(--pick-accent)}
+.tf-calendar td button:disabled {text-decoration:line-through}
+.tf-calendar small {display:block; font-size:.65rem; line-height:1.1}
+.tf-calendar [data-footer] {border-top:1px solid var(--pick-line); padding-top:.45rem; margin-top:.4rem; font-size:.77rem}
+.tf-calendar [data-footer] button {border-radius:.35rem; padding:.3rem .4rem; font-weight:550}
+.tf-calendar output {text-align:center; color:var(--muted-foreground,#70767d)}
+
+/* Escape takes precedence over the trigger's hover and focus styles. */
+:is(.tf-tooltip,.tf-hover_card,.tf-navigation_menu) > [data-floating-panel][hidden] {
+  display:none !important;
+}
+.tf-navigation_menu > button[aria-expanded=false] svg { rotate:0deg }
+
+.tf-calendar [data-presets]:not(:empty),.tf-empty-actions,.tf-item-actions {
+  display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; justify-content:center;
+}
+.tf-calendar [data-presets] button,.tf-empty-actions :is(button,a),.tf-item-actions :is(button,a) {
+  padding:.35rem .65rem; border:1px solid currentColor; border-radius:.45rem; font-size:.875rem;
+}
+.tf-empty-media {display:flex; justify-content:center; font-size:1.5rem}
+.tf-empty>*+* {margin-top:.75rem}
+.tf-item {gap:.75rem; flex-wrap:wrap}
+.tf-item-content {flex:1 1 7rem; min-width:0; overflow-wrap:anywhere}
+.tf-item-media {order:-1}
+.tf-item[data-size=sm] {padding:.5rem; font-size:.875rem}
+.tf-item[data-size=lg] {padding:1.4rem; font-size:1.125rem}
+.tf-item[data-variant=plain] {border-color:transparent}
+.tf-item[data-variant=muted] {background:var(--tf-soft); border-color:transparent}
+.tf-item-group {display:grid; gap:.5rem}
+.tf-carousel [data-slides] {display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:.6rem; touch-action:pan-y pinch-zoom}
+.tf-carousel[data-vertical=true] [data-slides] {grid-auto-flow:row; touch-action:pan-x pinch-zoom}
+.tf-carousel button:disabled,:is(.tf-context_menu,.tf-menubar) button:disabled,.tf-slider:has(input:disabled) {opacity:.5; cursor:not-allowed}
+.tf-carousel [data-controls] {font-size:.875rem;gap:.35rem}
+.tf-carousel [data-controls] button {padding-inline:.55rem}
+:is(.tf-menubar,.tf-context_menu) [role=menu] {min-width:min(12rem,95vw);max-width:96vw}
+:is(.tf-menubar,.tf-context_menu) [role=menu] button {display:flex;gap:.5rem;align-items:center;min-height:2rem}
+:is(.tf-menubar,.tf-context_menu) [role=menu] button:focus-visible {outline:2px solid currentColor; outline-offset:-2px}
+:is(.tf-menubar,.tf-context_menu) [role=menu] :is(kbd,button>span) {margin-inline-start:auto;font-size:.8em;opacity:.72}
+:is(.tf-menubar,.tf-context_menu) [role=group]>strong {display:block;font-size:.8rem;opacity:.72;padding:.4rem}
+:is(.tf-menubar,.tf-context_menu) [aria-checked]::before {content:"";width:1em}
+:is(.tf-menubar,.tf-context_menu) [aria-checked=true]::before {content:"✓"}
+:is(.tf-menubar,.tf-context_menu) [role=menuitemradio][aria-checked=true]::before {content:"●"}
+:is(.tf-menubar,.tf-context_menu) [data-destructive=true] {color:var(--destructive,#b42318)}
+.tf-toast[data-kind=success] [role=status]>div {border-inline-start:4px solid #16a34a}
+.tf-toast[data-kind=error] [role=status]>div {border-inline-start:4px solid #dc2626}
+.tf-toast[data-kind=loading] [role=status] span::before {content:"◷ ";font-size:1.2em}
+.tf-toast [role=status]>div {flex-wrap:wrap;gap:.5rem}
+.tf-slider[data-vertical=true] {display:flex;flex-direction:column;align-items:center}
+.tf-slider[data-vertical=true] input {writing-mode:vertical-lr;direction:rtl;height:10rem;width:1.5rem}
+.tf-range-pair {min-width:0; border:0; padding:0;display:block}
+.tf-range-pair output {display:block;font-variant-numeric:tabular-nums}
+.tf-range-pair [data-track] {position:relative;height:1.75rem;--axis:to right}
+.tf-range-pair:dir(rtl) [data-track] {--axis:to left}
+.tf-range-pair [data-track]::before {
+  position:absolute;content:"";inset:calc(50% - 2px) 7px;border-radius:8px;
+  background:linear-gradient(var(--axis),var(--tf-line,#aaa) var(--lo),currentColor var(--lo) var(--hi),var(--tf-line,#aaa) var(--hi));
+}
+.tf-range-pair[data-vertical=true] [data-track] {height:10rem;width:1.5rem;--axis:to top}
+.tf-range-pair[data-vertical=true] [data-track]::before {inset:7px calc(50% - 2px)}
+.tf-range-pair input {position:absolute;inset:0;margin:0;width:100%;height:100%;appearance:none;background:transparent;pointer-events:none}
+.tf-range-pair input::-webkit-slider-thumb {appearance:none;pointer-events:auto;width:1rem;height:1rem;border-radius:50%;background:currentColor;cursor:grab}
+.tf-range-pair input::-moz-range-thumb {pointer-events:auto;width:1rem;height:1rem;border-radius:50%;background:currentColor;cursor:grab}
+.tf-range-pair input:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.tf-range-pair input:focus-visible::-webkit-slider-thumb {outline:2px solid currentColor;outline-offset:2px}

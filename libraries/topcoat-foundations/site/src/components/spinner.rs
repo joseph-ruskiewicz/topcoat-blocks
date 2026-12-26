@@ -14,7 +14,7 @@ use topcoat::{
 /// ```ignore
 /// view! {
 ///     button(
-///         attrs: attributes! { disabled="" },
+///         attrs: attributes! { disabled=(true) },
 ///         spinner()
 ///         "Saving..."
 ///     )

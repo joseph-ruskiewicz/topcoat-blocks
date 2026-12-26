@@ -37,8 +37,12 @@ def foundation_assets(base):
 
     def collect(key):
         selectors = {".tf-" + key}
+        if key in ("combobox", "select"):
+            selectors.add(".tf-picker")
         if key == "slider":
-            selectors.add(".tf-range")
+            selectors.update({".tf-range", ".tf-range-pair"})
+        if key in ("item", "empty"):
+            selectors.update(re.findall(r"\.tf-" + key + r"-[\w-]+", css))
         if key == "input_otp":
             selectors.update({".tf-otp", ".tf-otp-boxes"})
 
@@ -48,13 +52,17 @@ def foundation_assets(base):
         styles = [selector.strip() + body for selector, body in rules if matches(selector)]
         if key == "avatar":
             styles.append(avatar_css)
+        if key == "sidebar":
+            styles.extend(line for line in (site / "demo.css").read_text().splitlines()
+                          if line.startswith("[data-demo-sidebar]") or line.startswith("[data-demo-sidebar="))
         scripts = []
         for loop in loops:
             if matches(loop[1]):
                 scripts.append("(() => {\n" + helper + "\n" + loop[0] + "\n})();")
         if key in examples:
             scripts.extend(examples[key])
-        return {"css": "\n".join(styles), "javascript": "\n\n".join(scripts)}
+        return {"css": "\n".join(styles), "javascript": "\n\n".join(scripts),
+                "demo": "\n\n".join(examples.get(key, []))}
 
     return collect
 
@@ -72,13 +80,23 @@ def usage_guide(dist, lib, key):
     # The library guides end with links and sometimes separate multi-block tutorials.
     # Only single-component libraries can use the introductory guide verbatim.
     guide = (dist / "skills" / "topcoat-blocks" / "references" / f"{lib}.md").read_text()
-    guide = guide.partition("[Documentation and demo]")[0].strip()
-    if f"topcoat-blocks add {key}" not in guide or "```rust" not in guide:
+    # Keep the integration checklist and template tutorials in the agent skill.
+    intro, _, rest = guide.partition("## Add the component")
+    install, _, example = rest.partition("## Page example")
+    command = re.search(r"```sh\n(.*?)\n```", install, re.S)
+    rust = re.search(r"```rust\n(.*?)\n```", example, re.S)
+    if not command or f"topcoat-blocks add {key}" not in command[1] or not rust:
         raise ValueError(f"Missing usage for {key}")
-    return guide
+    return {
+        "usageIntro": intro.strip().split("\n\n")[-1],
+        "usage": rust[1].strip(),
+        "install": command[1].strip(),
+        "setup": install[command.end():].strip(),
+    }
 
 
 def export_modules(dist, registry, index):
+    api_notes = json.loads(Path(__file__).with_name("component-api.json").read_text())
     gallery = (dist / "foundations.html").read_text()
     head = gallery.split("</head>", 1)[0]
     # Keep the rendered control, including Topcoat's runtime bindings, without the
@@ -119,36 +137,50 @@ def export_modules(dist, registry, index):
             if lib == "foundations" and not path.exists():
                 path = site / "components" / (local + ".rs")
             source = path.read_text()
-            functions = re.findall(
-                r"^pub (?:async )?fn \w+[^{};]*?(?=\s*\{)", source, re.M
-            )
+            # Ignore braces in doc comments when locating the function body.
+            # Slice the original source so parameter docs remain copyable.
+            masked = re.sub(r"^ *//[^\n]*", lambda m: " " * len(m[0]), source, flags=re.M)
+            functions = [
+                source[m.start():m.end()].rstrip()
+                for m in re.finditer(r"^pub (?:async )?fn \w+[^{}]*(?=\{)", masked, re.M)
+            ]
             reference = {
                 "source": source,
                 "api": functions,
                 "description": index[lib]["summary"],
             }
+            # The site also maintains richer, multi-paragraph Foundations guides.
+            if note := api_notes.pop(f"{lib}/{key}", None):
+                reference["apiNote"] = note
             if catalog:
                 # The last component is followed by home and theme examples.
                 # Stop at the end of this entry, even when no next entry exists.
                 doc = catalog.split(f'name: "{local}",', 1)[1].split("\n    },", 1)[0]
-                reference["description"] = re.search(r'description: "([^"]+)"', doc)[1]
+                reference["description"] = json.loads(re.search(r'description: ("(?:\\.|[^"\\])*")', doc)[1])
                 examples = re.findall(r'example!\(\s*(\w+),\s*"([^"]+)"', doc)
                 reference["examples"] = examples
                 if examples:
-                    reference["usage"] = (
-                        site / "examples" / (examples[0][0] + ".rs")
-                    ).read_text()
-                    if key == "prompt_file_upload":
-                        reference["usage"] = reference["usage"].replace(
-                            "file_upload::{", "prompt_file_upload::{"
-                        )
+                    snippets = []
+                    for filename, title in examples:
+                        code = (site / "examples" / (filename + ".rs")).read_text()
+                        if lib == "prompt":
+                            code = re.sub(r"\bfile_upload::", "prompt_file_upload::", code)
+                        imports = set(re.findall(r"(?:crate::components::|^    )(\w+)::", code, re.M))
+                        related = sorted(imports.intersection(ids) - {key})
+                        snippets.append((title, code, related))
+                    reference["usage"] = snippets[0][1]
+                    reference["usageExamples"] = snippets[1:]
                     reference["exampleBlocks"] = EXAMPLE_BLOCKS.get(key, [])
             elif lib == "select":
                 reference["usage"] = (site / f"{key}.txt").read_text().strip()
+                if key == "select":
+                    reference["usageExamples"] = [
+                        ("Combine three controls", (site / "usage.txt").read_text().strip())
+                    ]
             elif lib != "foundations":
                 if len(ids) != 1:
                     raise ValueError(f"Provide component-specific examples for {lib}")
-                reference["usageGuide"] = usage_guide(dist, lib, key)
+                reference.update(usage_guide(dist, lib, key))
             if lib == "foundations":
                 comments = re.search(
                     r"((?:///[^\n]*\n)+)(?:#\[[^\n]+\n)*pub async fn "
@@ -165,7 +197,7 @@ def export_modules(dist, registry, index):
                 )
                 reference["usage"] = samples[key]
                 reference["assets"] = collect(key)
-                if key in ("input", "input_otp", "input_group", "field", "button", "button_group", "toggle", "toggle_group", "checkbox", "checkbox_group", "radio_group", "switch"):
+                if 'data-example="' in samples[key]:
                     variants = re.findall(
                         r'^( *)<div id="([\w-]+)" data-example="([^"]+)"[^>]*>\n(.*?)\n\1</div>',
                         samples[key], re.M | re.S,
@@ -184,13 +216,13 @@ def export_modules(dist, registry, index):
                     reference["usage"] = "\n\n".join(
                         f"// {title}\n{dedent(code)}" for _, _, title, code in variants
                     )
-                if key == "avatar":
-                    reference["usageCss"] = reference["assets"]["css"]
+
                 (folder / (key + ".html")).write_text(
                     head
                     + """<link rel="stylesheet" href="/dropdowns.css">
                     <style>body{margin:0}.fb-gallery{padding:0;display:grid;place-items:center;min-height:100vh}
                     .fb-sample{width:min(100%,420px);border:0}.fb-preview{min-height:0;flex-wrap:wrap;padding:12px}
+                    #calendar.fb-sample{width:min(100%,690px)}
                     #field.fb-sample{width:min(100%,540px)}
                     #navigation_menu.fb-sample{width:min(100%,680px)}
                     </style></head><body><main class="fb-gallery">"""
@@ -200,4 +232,6 @@ def export_modules(dist, registry, index):
                 reference["sharedAssets"] = True
             (folder / (key + ".json")).write_text(json.dumps(reference))
             total += 1
+    if api_notes:
+        raise ValueError(f"Unknown API references: {sorted(api_notes)}")
     print(f"Exported {total} module references")

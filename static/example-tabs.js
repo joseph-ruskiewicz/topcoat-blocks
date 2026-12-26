@@ -299,51 +299,11 @@ main.h-dvh>.tb-example-tabs .tb-home{margin:0 auto 0 0}
         "</span>";
       related.lastChild.append(link);
     }
-    if (["select", "datepicker", "color"].includes(name)) {
-      const link = document.createElement("a");
-      link.href = "/brand-studio";
-      link.textContent = "Try the Brand studio template ↗";
-      main.querySelector("#api").append(link);
-    }
-    if (["auth", "settings", "onboarding"].includes(name)) {
-      const link = document.createElement("a");
-      link.href = "/account-center";
-      link.textContent = "Try the Account center template ↗";
-      main.querySelector("#api").append(link);
-    }
-    if (["heatmap", "gauge", "sparkline"].includes(name)) {
-      const link = document.createElement("a");
-      link.href = "/traffic-monitor";
-      link.textContent = "Try the Traffic monitor template ↗";
-      main.querySelector("#api").append(link);
-    }
-    if (["databuilder", "query", "inspector"].includes(name)) {
-      const link = document.createElement("a");
-      link.href = "/data-lab";
-      link.textContent = "Try the Data lab template ↗";
-      main.querySelector("#api").append(link);
-    }
-    if (["markdown", "slides", "canvas"].includes(name)) {
-      const link = document.createElement("a");
-      link.href = "/publishing-desk";
-      link.textContent = "Try the Publishing desk template ↗";
-      main.querySelector("#api").append(link);
-    }
-    if (["comments", "presence", "activity"].includes(name)) {
-      const workspace = document.createElement("p");
-      workspace.innerHTML = 'Try live collaboration in the <a href="/workspace">team workspace ↗</a>.';
-      main.querySelector("#api").append(workspace);
-    }
-    if (["pdf", "image", "signature"].includes(name)) {
-      const review = document.createElement("p");
-      review.innerHTML = 'Try all three tools in the <a href="/review">document review template ↗</a>.';
-      main.querySelector("#api").append(review);
-      if (name === "pdf") {
-        const licenses = document.createElement("a");
-        licenses.href = "/pdf/licenses.txt";
-        licenses.textContent = "PDF.js and pdf-lib licenses";
-        review.after(licenses);
-      }
+    if (name === "pdf") {
+      const licenses = document.createElement("a");
+      licenses.href = "/pdf/licenses.txt";
+      licenses.textContent = "PDF.js and pdf-lib licenses";
+      main.querySelector("#api").append(licenses);
     }
     if (name === "prompt") {
       const bar = main.querySelector(".tb-example-tabs");

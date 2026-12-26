@@ -46,19 +46,52 @@ pub async fn alert_dialog(
     /// Use showModal() to open it and the close event to sync controlled state.
     #[default]
     close_on_backdrop: bool,
-    /// Extra attributes for the `<dialog>` element.
+    /// Use a narrower panel with less padding.
     #[default]
-    attrs: Attributes,
+    compact: bool,
+    #[default] mut attrs: Attributes,
     /// The alert dialog's content.
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    let classes = topcoat::view::class!(
+        "data-[compact=true]:[&>div]:max-w-xs! data-[compact=true]:[&[closedby=any]]:max-w-xs! data-[compact=true]:[&>div]:p-4!",
+        attrs.remove("class")
+    );
     Ok(view! {
         dialog(
             open: open,
             close_on_backdrop: close_on_backdrop,
-            attrs: attributes! { role="alertdialog" (attrs) },
+            attrs: attributes! { role="alertdialog" class=(classes) data-compact=(compact.to_string()) (attrs) },
             (child)
         )
+    })
+}
+
+#[component]
+pub async fn alert_dialog_media(cx: &Cx, #[default] child: Child<'_>) -> Result<impl View> {
+    Ok(
+        view! { <div class="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-muted" aria-hidden="true">(child)</div> },
+    )
+}
+
+/// Native dialog actions. Cancel gets initial focus and never submits a destructive value.
+#[component]
+pub async fn alert_dialog_actions(
+    cx: &Cx,
+    confirm: &str,
+    #[default("Cancel")] cancel: &str,
+    #[default] destructive: bool,
+) -> Result<impl View> {
+    let style = if destructive {
+        "rounded-md bg-red-700 px-3 py-2 text-white"
+    } else {
+        "rounded-md bg-primary px-3 py-2 text-primary-foreground"
+    };
+    Ok(view! {
+        <form method="dialog" class="mt-4 flex flex-wrap justify-end gap-2 text-sm">
+            <button autofocus=(true) class="rounded-md border px-3 py-2" value="cancel">(cancel)</button>
+            <button class=(style) value="confirm">(confirm)</button>
+        </form>
     })
 }

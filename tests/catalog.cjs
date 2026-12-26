@@ -55,7 +55,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     assert(await backToTop.isHidden());
     assert.equal(await el("#next-page").count(), 0);
     const initial = await samples.count();
-    assert(initial < 152);
+    assert(initial < 154);
     await samples.first().focus();
     await samples.last().scrollIntoViewIfNeeded();
     await samples.nth(initial).waitFor();
@@ -95,20 +95,19 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     }).waitFor();
     await page.goto(base + "/#components");
     await page.waitForURL(base + "/components");
-    await page.goto(base + "/templates/sales-dashboard");
-    await el("#reader iframe[src='/dashboard']").waitFor();
-    await page.reload();
-    await el("#reader iframe[src='/dashboard']").waitFor();
-    await page.goBack();
-    await page.waitForURL(base + "/components");
+    for (const path of ["/templates", "/templates/sales-dashboard", "/docs/templates"]) {
+      await page.goto(base + path);
+      await page.waitForURL(base + "/components");
+      assert.equal(await el('a[href*="/templates"], [data-category="templates"]').count(), 0);
+    }
     await el("#cards .sample").first().waitFor();
-    assert.equal(await count(), "152 components");
+    assert.equal(await count(), "154 components");
     await expand();
     const all = await commands();
-    assert.equal(new Set(all).size, 152);
+    assert.equal(new Set(all).size, 154);
     const sections = await el("#cards .catalog-section").allTextContents();
     const categories = await el("[data-category]").evaluateAll(nodes =>
-      nodes.slice(1, -1).map(el => el.textContent.trim()));
+      nodes.slice(1).map(el => el.textContent.trim()));
     assert.deepEqual(sections, categories);
     await page.setViewportSize({width:390, height:820});
     assert.equal(await el("#browse").getAttribute("aria-expanded"), "false");
@@ -123,7 +122,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       return byHeading;
     });
     assert.deepEqual(Object.keys(grouped), categories);
-    assert.equal(Object.values(grouped).flat().length, 152);
+    assert.equal(Object.values(grouped).flat().length, 154);
     assert(await el("#cards .catalog-section").evaluateAll(nodes => nodes.every(h =>
       h.offsetWidth === h.parentElement.clientWidth && h.offsetHeight > 0)));
     await page.setViewportSize({width:1280, height:820});
@@ -169,7 +168,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     }
     assert.equal(
       all.filter((command) => command.startsWith("topcoat ui add ")).length,
-      8,
+      6,
     );
     for (const id of ["input", "button", "field", "checkbox_group", "checkbox", "dialog", "alert_dialog", "sheet", "toggle", "switch", "radio_group", "textarea", "foundation_select", "accordion", "breadcrumb", "dropdown_menu", "floating", "hover_card", "navigation_menu", "foundation_popover", "progress", "foundation_sidebar", "skeleton", "spinner", "table", "foundation_tabs", "tooltip"])
       assert(all.includes("topcoat-blocks add " + id), id);
@@ -178,10 +177,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       ns.map((n) => n.dataset.category).slice(1),
     )) {
       await category(name);
-      if (name !== "templates") {
-        const label = (await el('[data-category="' + name + '"]').textContent()).trim();
-        assert.deepEqual(await el("aside .subitems a").evaluateAll(nodes => nodes.map(a => a.pathname)), grouped[label]);
-      }
+      const label = (await el('[data-category="' + name + '"]').textContent()).trim();
+      assert.deepEqual(await el("aside .subitems a").evaluateAll(nodes => nodes.map(a => a.pathname)), grouped[label]);
       await expand();
       const paths = await el("#cards a, #cards img").evaluateAll((nodes) =>
         nodes.map((n) => n.getAttribute("href") || n.getAttribute("src")),
@@ -192,12 +189,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       collected.push(...(await commands()));
     }
     assert.deepEqual(collected.sort(), all);
-    assert.equal(await count(), "12 templates");
     await category("all");
     await page.keyboard.press("Control+k");
     assert(await find.evaluate((n) => n === document.activeElement));
     await find.fill("sales dashboard");
-    assert.equal(await count(), "1 result");
+    assert.equal(await count(), "0 results");
     await find.fill("select");
     for (const [name, cmd] of [
       ["Select", "topcoat-blocks add select"],
@@ -272,16 +268,15 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     assert.ok(await sample.locator("body").evaluate(() =>
       document.documentElement.scrollHeight <= innerHeight
     ));
-    await el('a[data-page="templates"]').click();
+    await el('a[data-page="components"]').first().click();
     await el("#cards .sample").first().waitFor();
-    assert.equal(await count(), "12 templates");
     await category("all");
     await find.fill("not-a-real-component");
     await el("#no-match button").click();
     await el("#no-match").waitFor({ state: "hidden" });
-    assert.equal(await count(), "152 components");
+    assert.equal(await count(), "154 components");
     await category("foundations");
-    assert.equal(await count(), "51 components");
+    assert.equal(await count(), "53 components");
     await el("#cli summary").click();
     await checkCopy("#cli");
     assert.equal(
@@ -303,7 +298,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     }
     assert.deepEqual(errors, []);
     console.log(
-      "Catalog, source links, templates, search, commands, preview and responsive layout passed",
+      "Catalog, source links, template redirects, search, commands, preview and responsive layout passed",
     );
   } finally {
     await browser.close();

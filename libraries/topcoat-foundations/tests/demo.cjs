@@ -11,11 +11,11 @@ const assert = require("node:assert/strict");
     const $ = selector => page.locator(selector);
     await page.goto(process.argv[2] || "https://topcoat-blocks.dev/foundations");
     assert.equal(await $("#built-ins .fb-sample").count(),34);
-    assert.equal(await $("#extensions .fb-sample").count(),17);
-    assert.deepEqual(await $("#spinner .fb-preview svg").evaluateAll(nodes =>
+    assert.equal(await $("#extensions .fb-sample").count(),19);
+    assert.deepEqual(await $("#spinner-default svg").evaluateAll(nodes =>
       nodes.map(node => [node.clientWidth, node.clientHeight])), [[16,16],[24,24],[32,32],[48,48]]);
-    assert.equal(await $("#table tbody tr").count(), 3);
-    assert.equal(await $("#table tfoot td:last-child").innerText(), "$248.00");
+    assert.equal(await $("#table-default tbody tr").count(), 3);
+    assert.equal(await $("#table-default tfoot td:last-child").innerText(), "$248.00");
 
     const initialUrl = page.url();
     const crumb = $("[data-demo-breadcrumb]");
@@ -71,10 +71,10 @@ const assert = require("node:assert/strict");
     await triggers.first().focus();
     await $("#tooltip").getByRole("tooltip", { name: "Above" }).waitFor();
 
-    const items = $("#accordion .fb-preview details");
+    const items = $("#accordion-default details");
     assert.equal(await items.count(), 4);
     for (const summary of await items.locator("summary").all()) await summary.click();
-    assert.equal(await $("#accordion details[open]").count(), 4);
+    assert.equal(await $("#accordion-default details[open]").count(), 4);
     for (const [role, name] of [["checkbox", "Email updates"], ["switch", "Notifications"]]) {
       const sample = $("#" + role);
       const input = sample.getByRole(role, { name });
@@ -101,7 +101,7 @@ const assert = require("node:assert/strict");
       const preview = $(`#${id} .fb-preview`);
       const control = preview.locator("input, select, textarea, button").first();
       await control.focus();
-      const target = id === "toggle" ? preview.locator("label").first() : control;
+      const target = id === "select" ? preview.locator("[data-control]").first() : id === "toggle" ? preview.locator("label").first() : control;
       const [offset, shadow] = await target.evaluate(async el => {
         await Promise.all(el.getAnimations().map(animation => animation.finished));
         const style = getComputedStyle(el);
@@ -200,7 +200,7 @@ const assert = require("node:assert/strict");
     const alignment = $("#toggle_group-alignment");
     await alignment.locator("label").nth(1).click();
     assert.deepEqual(await alignment.locator("input").evaluateAll(items => items.map(el => el.checked)), [false,true,false]);
-    const avatar = $("#avatar .fb-preview");
+    const avatar = $("#avatar-default");
     const examples = avatar.locator('[role="img"]');
     assert.deepEqual(await examples.evaluateAll(nodes => nodes.map(el => el.offsetWidth)), [32,32,40,40,48,48,64,64]);
     assert.deepEqual(await examples.evaluateAll(nodes => nodes.map(el => el.offsetHeight)), [32,32,40,40,48,48,64,64]);
@@ -244,26 +244,26 @@ const assert = require("node:assert/strict");
     assert.equal(await otp.inputValue(), "019345");
     assert(await otp.evaluate(input => input.checkValidity()));
     await $(".fb-tools input").fill("");
-    assert.deepEqual(await $("#slider .tf-slider > label").allTextContents(),
+    assert.deepEqual(await $("#slider-default .tf-slider > label").allTextContents(),
       ["Default slider", "Step slider", "Labeled slider"]);
-    assert(await $("#slider .tf-range").evaluateAll(inputs => inputs.every(el => el.labels.length === 1)));
-    const defaultSlider = $("#slider [name=default_slider]");
-    const stepped = $("#slider [name=stepped]");
+    assert(await $("#slider-default .tf-range").evaluateAll(inputs => inputs.every(el => el.labels.length === 1)));
+    const defaultSlider = $("#slider-default [name=default_slider]");
+    const stepped = $("#slider-default [name=stepped]");
     assert((await stepped.boundingBox()).y > (await defaultSlider.boundingBox()).y);
-    const labeled = $("#slider [name=labeled]");
-    const scales = $("#slider .tf-slider-labels");
+    const labeled = $("#slider-default [name=labeled]");
+    const scales = $("#slider-default .tf-slider-labels");
     assert.equal(await scales.count(), 2);
-    assert.equal(await $("#slider .tf-slider").first().locator(".tf-slider-labels").count(), 0);
+    assert.equal(await $("#slider-default .tf-slider").first().locator(".tf-slider-labels").count(), 0);
     assert.deepEqual(await scales.first().locator("span").allTextContents(), ["0","20","40","60","80","100"]);
     assert.deepEqual(await scales.last().locator("span").allTextContents(), ["0","25","50","75","100"]);
     await labeled.press("ArrowRight");
     await defaultSlider.press("ArrowRight");
     await stepped.press("ArrowRight");
-    assert.deepEqual(await $("#slider output").allTextContents(), ["66", "60", "73"]);
+    assert.deepEqual(await $("#slider-default output").allTextContents(), ["66", "60", "73"]);
     await stepped.press("ArrowLeft");
-    assert.deepEqual(await $("#slider output").allTextContents(), ["66", "40", "73"]);
-    const toastButton = $("[data-show-toast]");
-    const toastMessage = $(".tf-toast span");
+    assert.deepEqual(await $("#slider-default output").allTextContents(), ["66", "40", "73"]);
+    const toastButton = $("#toast-default [data-show-toast]");
+    const toastMessage = $("#toast-default .tf-toast span");
     async function checkToast(visible) {
       assert.equal(await toastMessage.isVisible(), visible);
       assert.equal(await toastButton.innerText(), visible ? "Hide toast" : "Show toast");
@@ -275,7 +275,7 @@ const assert = require("node:assert/strict");
     await $(".fb-tools input").click();
     await checkToast(false);
     await toastButton.click();
-    await $(".tf-toast [aria-label=Dismiss]").click();
+    await $("#toast-default .tf-toast [aria-label=Dismiss]").click();
     await checkToast(false);
     await toastButton.click();
     await checkToast(true);
@@ -287,27 +287,27 @@ const assert = require("node:assert/strict");
     await checkToast(false);
     const card = $("#collapsible");
     const beforeCollapse = await card.boundingBox();
-    await $(".tf-collapsible summary").click();
-    assert(await $(".tf-collapsible dl").isHidden());
+    await $("#collapsible-default .tf-collapsible summary").click();
+    assert(await $("#collapsible-default .tf-collapsible dl").isHidden());
     assert.equal((await card.boundingBox()).height, beforeCollapse.height);
-    await $(".tf-collapsible summary").click();
-    assert(await $(".tf-collapsible dl").isVisible());
-    assert.equal(await $(".tf-collapsible dt").count(), 3);
-    const slide = $("#carousel [data-slides] > :visible");
-    const nextSlide = $("#carousel [data-step='1']");
-    assert.match(await slide.innerText(), /Wildflower walk/);
+    await $("#collapsible-default .tf-collapsible summary").click();
+    assert(await $("#collapsible-default .tf-collapsible dl").isVisible());
+    assert.equal(await $("#collapsible-default .tf-collapsible dt").count(), 3);
+    const slide = $("#carousel-default [data-slides] > :visible");
+    const nextSlide = $("#carousel-default [data-step='1']");
+    assert.match(await slide.innerText(), /Coastal bluffs/);
     await nextSlide.click();
-    assert.equal(await slide.getByRole("progressbar").getAttribute("aria-label"), "Miles hiked");
+    assert.match(await slide.innerText(), /Valley overlook/);
     await nextSlide.press("ArrowRight");
-    assert.match(await slide.innerText(), /autumn/);
+    assert.match(await slide.innerText(), /Forest ridge/);
     await nextSlide.click();
-    assert.match(await slide.innerText(), /Wildflower walk/);
-    await $("#carousel [data-step='-1']").click();
-    assert.match(await slide.innerText(), /autumn/);
-    await $(".tf-context_menu > button").click({button:"right"});
+    assert.match(await slide.innerText(), /Coastal bluffs/);
+    await $("#carousel-default [data-step='-1']").click();
+    assert.match(await slide.innerText(), /Forest ridge/);
+    await $("#context_menu-default .tf-context_menu > button").click({button:"right"});
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
-    assert.equal(await $("#context_menu output").innerText(),"Duplicate selected");
+    assert.equal(await $("#context_menu-default output").innerText(),"Duplicate selected");
     const nav = $("#navigation_menu nav");
     await nav.evaluate(el => el.scrollIntoView({block:"center"}));
     for (const [title, target] of [["Components", "Foundations"], ["Resources", "Theming"]]) {
@@ -322,13 +322,13 @@ const assert = require("node:assert/strict");
     await nav.getByRole("link", {name:"Topcoat Blocks home"}).focus();
     await page.keyboard.press("Tab");
     await nav.getByRole("link", {name:/Foundations/}).waitFor();
-    const menuButtons = $(".tf-menubar [aria-haspopup=menu]");
+    const menuButtons = $("#menubar-default .tf-menubar [aria-haspopup=menu]");
     assert.deepEqual(await menuButtons.allTextContents(), ["File", "Edit", "View", "Help"]);
     assert(await menuButtons.evaluateAll(nodes => nodes.every(el => getComputedStyle(el).borderTopWidth === "0px")));
     await menuButtons.first().press("ArrowDown");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
-    assert.equal(await $("#menubar output").innerText(),"Cut selected");
+    assert.equal(await $("#menubar-default output").innerText(),"Cut selected");
     // Installed controls must animate without the gallery's layout styles.
     const galleryStyles = $('link[href="/foundations/demo.css"]');
     await galleryStyles.evaluate(link => link.disabled = true);
@@ -351,8 +351,8 @@ const assert = require("node:assert/strict");
       await panel.waitFor({state:"hidden"});
     }
     for (const name of ["dialog","alert_dialog","sheet"]) {
-      const trigger = $("#"+name+" [data-open]");
-      const modal = $("#"+name+" dialog");
+      const trigger = $("#"+name+" [data-open]").first();
+      const modal = $("#"+name+" dialog").first();
       const opened = $("#"+name+" dialog[open]");
       await trigger.click();
       if (name === "sheet") {
@@ -383,6 +383,7 @@ const assert = require("node:assert/strict");
     }).map(el => el.closest(".fb-sample").id)), []);
     await page.emulateMedia({reducedMotion:"no-preference"});
     await galleryStyles.evaluate(link => link.disabled = false);
+    await page.waitForFunction(() => document.querySelector('link[href="/foundations/demo.css"]').sheet?.cssRules.length > 0);
     const cardSizes = () => $(".fb-sample").evaluateAll(cards =>
       Object.fromEntries(cards.map(c => [c.id, [c.offsetWidth, c.offsetHeight]])));
     for (const width of [1200,768,390,320]) {
@@ -392,9 +393,9 @@ const assert = require("node:assert/strict");
       await nextSlide.click();
       await $("#tabs [aria-selected=false]").click();
       await website.fill(await error.isVisible() ? "https://example.com" : "example.com");
-      const notes = $("#textarea textarea");
+      const notes = $("#textarea-default textarea");
       await notes.fill(await notes.inputValue() ? "" : "A long note\n".repeat(20));
-      await $("#accordion details").first().evaluate(el =>
+      await $("#accordion-default details").first().evaluate(el =>
         Promise.all(el.getAnimations({subtree:true}).map(animation => animation.finished)));
       assert.deepEqual(await cardSizes(), sizes, "Card sizes changed at " + width);
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".fb-sample")]
@@ -403,7 +404,7 @@ const assert = require("node:assert/strict");
     }
     await page.goto(new URL("/docs?library=foundations", page.url()).href);
     await $("#guide").waitFor();
-    assert.equal(await $("#modules button").count(),51);
+    assert.equal(await $("#modules button").count(),53);
     await $("#modules button").filter({hasText:/^button$/}).click();
     assert.equal(await $("#commands").innerText(),"topcoat-blocks add button");
     await $("#modules button").filter({hasText:/^button_group$/}).click();

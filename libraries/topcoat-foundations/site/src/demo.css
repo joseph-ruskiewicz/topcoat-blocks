@@ -23,14 +23,14 @@
 .fb-gallery [data-slides]>div:nth-child(even) {background:#fce5cd; color:#863509}
 .fb-gallery .tf-scroll_area {--scroll-height:110px}
 .fb-gallery .tf-scroll_area p {padding:4px}
-.fb-gallery [data-sidebar=provider] {min-height:0; height:108px; max-width:100%; overflow:hidden}
+#sidebar-default [data-sidebar=provider] {min-height:0; height:108px; max-width:100%; overflow:hidden}
 .fb-gallery [data-sidebar=content] {padding:12px}
 .fb-gallery [data-open],.fb-gallery dialog form button {border:1px solid #c7cbcc; padding:.4rem .8rem; border-radius:7px}
 .fb-gallery > details {margin-top:2rem}
 .fb-gallery summary {cursor:pointer}
-.fb-gallery [data-sidebar=sidebar] {width:100%; height:100%}
-.fb-gallery [data-sidebar=sidebar] dialog {display:flex; position:relative; opacity:1; background:transparent}
-.fb-gallery [data-sidebar=panel] {translate:0; width:100%; max-width:100%}
+#sidebar-default [data-sidebar=sidebar] {width:100%; height:100%}
+#sidebar-default [data-sidebar=sidebar] dialog {display:flex; position:relative; opacity:1; background:transparent}
+#sidebar-default [data-sidebar=panel] {translate:0; width:100%; max-width:100%}
 .fb-gallery .fb-preview:has(.tf-menubar,.tf-context_menu) {flex-direction:column}
 .fb-gallery .fb-preview output {font-size:13px}
 .fb-gallery .fb-preview > * {min-width:0}
@@ -39,21 +39,21 @@
 .fb-gallery .fb-copy {max-width:100%}
 .fb-gallery .tf-carousel [data-controls] button {padding-inline:.5rem}
 /* Size each preview to its largest panel, including inactive content. */
-.fb-gallery [data-demo-tabs],.fb-gallery .tf-carousel [data-slides] {display:grid}
-.fb-gallery [data-demo-tabs] [role=tabpanel] {grid-area:2 / 1}
-.fb-gallery .tf-carousel [data-slides] > * {grid-area:1 / 1; align-self:center}
+.fb-gallery .tf-tabs,.fb-gallery .tf-carousel[data-per-view="1"] [data-slides] {display:grid}
+.fb-gallery .tf-tabs [role=tabpanel] {grid-area:2 / 1}
+.fb-gallery .tf-carousel[data-per-view="1"] [data-slides] > * {grid-area:1 / 1; align-self:center}
 /* Match Tailwind's reset layer so hidden panels still contribute their size. */
 @layer base {
-  .fb-gallery .tf-carousel [data-slides] > [hidden] {display:grid!important; visibility:hidden}
-  .fb-gallery [data-demo-tabs] [role=tabpanel][hidden],
+  .fb-gallery .tf-carousel[data-per-view="1"] [data-slides] > [hidden] {display:grid!important; visibility:hidden}
+  .fb-gallery .tf-tabs [role=tabpanel][hidden],
   .fb-gallery #website-error[hidden] {display:block!important; visibility:hidden}
 }
 /* Let longer content scroll inside its own demo, without resizing the grid row. */
 #accordion .fb-preview > div {block-size:15rem; overflow:auto; scrollbar-gutter:stable}
 #textarea .fb-preview textarea {field-sizing:fixed; block-size:6rem; resize:none; overflow:auto}
 /* Reserve the shipping options' natural height so the summary stays put. */
-.fb-gallery .tf-collapsible:not([open]) summary {margin-block-end:.75rem}
-.fb-gallery .tf-collapsible:not([open])::details-content {
+#collapsible-default .tf-collapsible:not([open]) summary {margin-block-end:.75rem}
+#collapsible-default .tf-collapsible:not([open])::details-content {
   content-visibility:visible;
   visibility:hidden;
 }
@@ -82,3 +82,17 @@
 @media (min-height:250px) {
   #navigation_menu .fb-preview {min-height:270px}
 }
+
+[data-pager] a[aria-disabled=true] {opacity:.45;pointer-events:none}
+#progress-pending progress:indeterminate {background:linear-gradient(90deg,var(--muted,#ddd) 0 28%,currentColor 28% 62%,var(--muted,#ddd) 62%)}
+/* Fit the desktop and mobile sidebar examples inside the same preview width. */
+[data-demo-sidebar][data-sidebar=provider] {min-height:0;height:13rem;max-width:100%;overflow:hidden;border:1px solid var(--border);border-radius:.75rem}
+[data-demo-sidebar]:not([data-demo-sidebar=mobile]) [data-sidebar=sidebar] {width:min(65%,13rem);height:100%}
+[data-demo-sidebar]:not([data-demo-sidebar=mobile]) dialog {display:flex;position:relative;opacity:1;background:transparent}
+[data-demo-sidebar]:not([data-demo-sidebar=mobile]) [data-sidebar=panel] {translate:0;width:100%;max-width:100%}
+[data-demo-sidebar] [data-sidebar=sidebar][data-collapsible=icon] {width:3.5rem}
+[data-demo-sidebar] [data-collapsible=icon] :is([data-sidebar=menu-button] span,[data-sidebar=menu-sub]) {display:none}
+[data-demo-sidebar=mobile] [data-sidebar=sidebar] {width:0;height:100%}
+[data-demo-sidebar=mobile] dialog:not([open]) {display:none}
+[data-demo-sidebar=mobile] dialog[open] {display:flex;position:fixed;inset:0;background:#0006;visibility:visible}
+[data-demo-sidebar=mobile] [data-sidebar=panel] {width:min(16rem,85vw);max-width:85vw;translate:0}

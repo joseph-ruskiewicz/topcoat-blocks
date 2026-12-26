@@ -22,7 +22,7 @@ const ANIMATION: StaticClass = class!(
 
 /// A collapsed "Used N sources" list of the links a response drew on.
 ///
-/// Uses a native `<details>` element and starts closed. `count` is shown in the
+/// Uses a native `<details>` element and starts closed unless `open: true` is set. `count` is shown in the
 /// trigger. Pass a [`sources_content`] holding one [`source`] per link as child
 /// content. With the browser runtime, the reader's choice to open or close the list
 /// survives the page or a live region rendering it again.
@@ -46,6 +46,9 @@ pub async fn sources(
     cx: &Cx,
     /// The number of sources, shown in the trigger.
     count: usize,
+    /// Start expanded. Readers can still close the section.
+    #[default]
+    open: bool,
     /// Extra attributes for the `<details>` element.
     #[default]
     mut attrs: Attributes,
@@ -54,7 +57,7 @@ pub async fn sources(
     child: Child<'_>,
 ) -> Result<impl View> {
     let id = element_id(cx);
-    let open = signal(cx, || false);
+    let open = signal(cx, || open);
 
     Ok(view! {
         <details

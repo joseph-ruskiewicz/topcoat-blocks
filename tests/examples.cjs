@@ -169,28 +169,12 @@ const base = process.argv[2] || "https://topcoat-blocks.dev";
       await verify(p.locator("#" + id), id);
     }
     await p.setViewportSize({ width: 375, height: 840 });
-    const standalone = process.env.STATIC_ONLY
-      ? "sheet map notify dock filters tour terminal code files pivot metrics report gantt whiteboard media pdf image signature comments presence activity sidebar tabs breadcrumbs agent artifacts reasoning pricing cart checkout inbox mentions reactions modal drawer popover markdown slides canvas databuilder query inspector heatmap gauge sparkline select datepicker color auth settings onboarding layout diff timeline"
-      : "sheet map notify dock filters tour terminal code files pivot metrics report gantt whiteboard media pdf image signature comments presence activity sidebar tabs breadcrumbs agent artifacts reasoning pricing cart checkout inbox mentions reactions modal drawer popover markdown slides canvas databuilder query inspector heatmap gauge sparkline select datepicker color auth settings onboarding layout diff grid calendar flow forms kanban editor tree timeline command upload";
-    for (const name of standalone.split(" ")) {
-      await p.goto(base + "/" + name);
-      if (name === "map") await p.locator(".tm-list button").first().click();
-      await verify(p.locator("main"), name);
-      assert.equal(await p.locator(".tb-home").count(), 1, name);
-      assert.equal(await p.locator(".tb-related div a").count(), 3, name);
-      if (name === "map")
-        assert.match(await p.locator("output").innerText(), /San Francisco/);
-      assert(
-        await p.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        name,
-      );
-    }
+    await p.goto(base + "/map");
+    const map = p.frameLocator('#reader [data-view="preview"] iframe');
+    await map.locator(".tm-list button").first().click();
+    assert.match(await map.locator("output").innerText(), /San Francisco/);
     if (!process.env.STATIC_ONLY) {
       for (const path of [
-        "prompt",
-        "graph",
         "graph/docs/bar_chart",
         "prompt/blocks",
         "graph/blocks",

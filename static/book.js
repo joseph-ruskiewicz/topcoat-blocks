@@ -99,7 +99,6 @@ async function load() {
   document.title = display(current) + " · " + display(mode) + " · Topcoat Blocks";
   $("breadcrumb").textContent = display(mode) + " / topcoat-" + current;
   $("description").textContent = item.summary;
-  $("open").href = "/" + current;
   $("source").href = $("rust").href = "/code/" + item.source + ".html";
   for (const a of document.querySelectorAll("nav a")) {
     if (a.origin !== location.origin) continue;

@@ -83,10 +83,16 @@ fn prepare() -> AssetBundle {
 struct Catalog {
     root: Router,
     apps: HashMap<&'static str, Router>,
-    pages: Vec<(Regex, bool, String)>,
+    pages: Vec<(Regex, bool, Page)>,
 }
 
-fn pages() -> Vec<(Regex, bool, String)> {
+enum Page {
+    File(String),
+    Redirect(String),
+    EmbeddedApp,
+}
+
+fn pages() -> Vec<(Regex, bool, Page)> {
     let config: serde_json::Value =
         serde_json::from_str(include_str!("../vercel/config.json")).unwrap();
     config["routes"]
@@ -94,14 +100,21 @@ fn pages() -> Vec<(Regex, bool, String)> {
         .unwrap()
         .iter()
         .filter_map(|rule| {
-            let dest = rule["dest"].as_str()?;
-            dest.ends_with(".html").then(|| {
-                (
-                    Regex::new(rule["src"].as_str().unwrap()).unwrap(),
-                    rule.get("has").is_some(),
-                    dest.trim_start_matches('/').to_owned(),
-                )
-            })
+            let pattern = rule["src"].as_str()?;
+            let needs_embed = rule.get("has").is_some();
+            let page = if let Some(location) = rule["headers"]["Location"].as_str() {
+                Page::Redirect(location.to_owned())
+            } else {
+                let dest = rule["dest"].as_str()?;
+                if dest.ends_with(".html") {
+                    Page::File(dest.trim_start_matches('/').to_owned())
+                } else if needs_embed {
+                    Page::EmbeddedApp
+                } else {
+                    return None;
+                }
+            };
+            Some((Regex::new(pattern).unwrap(), needs_embed, page))
         })
         .collect()
 }
@@ -115,6 +128,26 @@ impl Layer for Catalog {
         Box::pin(async move {
             let mut req = Request::from_parts(request::parts(cx).clone(), body);
             let path = req.uri().path().to_owned();
+            let embed = req
+                .uri()
+                .query()
+                .is_some_and(|q| q.split('&').any(|v| v == "embed=1"));
+            let get = matches!(req.method().as_str(), "GET" | "HEAD");
+            let page = match self
+                .pages
+                .iter()
+                .find(|(re, needs_embed, _)| (!needs_embed || embed) && re.is_match(&path))
+            {
+                Some((_, _, Page::Redirect(location))) => {
+                    return Ok(Response::builder()
+                        .status(307)
+                        .header("Location", location.as_str())
+                        .body(Body::from(""))
+                        .unwrap());
+                }
+                Some((_, _, Page::File(file))) => Some(file.as_str()),
+                _ => None,
+            };
             let name = path.split('/').nth(1).unwrap_or_default();
             if let Some(app) = self.apps.get(name) {
                 if name == "prompt" {
@@ -129,16 +162,6 @@ impl Layer for Catalog {
                 }
                 return Ok(app.handle(req).await);
             }
-            let embed = req
-                .uri()
-                .query()
-                .is_some_and(|q| q.split('&').any(|v| v == "embed=1"));
-            let get = matches!(req.method().as_str(), "GET" | "HEAD");
-            let page = self
-                .pages
-                .iter()
-                .find(|(re, needs_embed, _)| (!needs_embed || embed) && re.is_match(&path))
-                .map(|(_, _, dest)| dest.as_str());
             if get {
                 let route = match page {
                     Some("index.html") => Some("/"),

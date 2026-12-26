@@ -4,15 +4,14 @@ use topcoat::{
     view::{View, component, view},
 };
 
-use crate::components::sources::{source, sources_content, sources_trigger};
+use crate::components::sources::{source, sources, sources_content};
 
 #[component]
 pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
-        // `sources` starts closed. For a list that starts open, build the `<details>`
-        // yourself around the trigger and content.
-        <details open="" class="group/sources w-full">
-            sources_trigger(count: 2)
+        sources(
+            count: 2,
+            open: true,
             sources_content(
                 source(href: "https://www.rust-lang.org/learn", title: "Learn Rust")
                 source(
@@ -20,6 +19,6 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     title: "The standard library"
                 )
             )
-        </details>
+        )
     })
 }

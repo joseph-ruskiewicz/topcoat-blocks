@@ -11,6 +11,8 @@ pub async fn slider(
     label: &str,
     name: &str,
     value: i32,
+    #[default] vertical: bool,
+    #[default] disabled: bool,
     #[default(0)] min: i32,
     #[default(100)] max: i32,
     #[default(1)] step: u32,
@@ -31,12 +33,12 @@ pub async fn slider(
     }
     let id = attrs.get("id").cloned();
     Ok(view! {
-        <div class="tf-slider">
+        <div class="tf-slider" data-vertical=(vertical.to_string())>
             <label for=(id.clone())>(label)</label>
             <output for=(id)>(value.clamp(min, max))</output>
             <input
                 type="range"
-                name=(name)
+                disabled=(disabled.then_some(true)) name=(name)
                 min=(min)
                 max=(max)
                 step=(step)
@@ -70,5 +72,34 @@ fn scale_labels(min: i32, max: i32, interval: u32) -> impl Iterator<Item = (i64,
             100.0 * offset as f64 / span as f64
         };
         (i64::from(min) + offset, percent)
+    })
+}
+
+/// Two ordered native inputs on a single track. Each endpoint submits independently.
+#[component]
+pub async fn range_slider(
+    cx: &Cx,
+    label: &str,
+    names: (&str, &str),
+    values: (i32, i32),
+    #[default(0)] min: i32,
+    #[default(100)] max: i32,
+    #[default(1)] step: u32,
+    #[default] vertical: bool,
+    #[default] disabled: bool,
+    #[default] attrs: Attributes,
+) -> Result<impl View> {
+    let max = max.max(min);
+    let lo = values.0.min(values.1).clamp(min, max);
+    let hi = values.0.max(values.1).clamp(min, max);
+    Ok(view! {
+        <fieldset class="tf-slider tf-range-pair" data-vertical=(vertical.to_string()) disabled=(disabled) (attrs)>
+            <legend>(label)</legend>
+            <output>(format!("{lo} – {hi}"))</output>
+            <div data-track="">
+                <input type="range" aria-label=(format!("{label} minimum")) name=(names.0) min=(min) max=(max) step=(step.max(1)) value=(lo)>
+                <input type="range" aria-label=(format!("{label} maximum")) name=(names.1) min=(min) max=(max) step=(step.max(1)) value=(hi)>
+            </div>
+        </fieldset>
     })
 }

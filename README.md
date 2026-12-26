@@ -1,6 +1,6 @@
 # Topcoat Blocks
 
-Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **144 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
+Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **148 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
 
 ## Quick start
 
@@ -36,7 +36,7 @@ To start a local project with the CLI, run `topcoat-blocks template data-lab my-
 
 ## Foundations
 
-[Browse Foundations](https://topcoat-blocks.dev/foundations) for 26 customized controls, [17 extensions](libraries/topcoat-foundations) and 8 unmodified Topcoat UI components. Use `topcoat-blocks add input input_group dialog` for the password toggle and backdrop dismissal. Use `topcoat ui add label` for an unmodified control.
+[Browse Foundations](https://topcoat-blocks.dev/foundations) for 28 customized controls, [19 extensions](libraries/topcoat-foundations) and 6 unmodified Topcoat UI components. Use `topcoat-blocks add input input_group dialog` for the password toggle and backdrop dismissal. Use `topcoat ui add label` for an unmodified control.
 
 ## Library demos
 
@@ -180,6 +180,8 @@ curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global
 ```
 
 [Review the script](https://topcoat-blocks.dev/install.sh) before running it. The script uses `unzip` and checks the ZIP against its SHA-256 digest. For a project install, replace `--global` with `codex`, `agy` or `claude`. The installer stops if an existing file differs. Back up customizations before using `--force`. [ZIP fallback](https://topcoat-blocks.dev/skills/topcoat-blocks.zip).
+
+CLI 0.3.3 adds Calendar and Combobox, expands Select and Carousel, and improves keyboard navigation. Pass `open: true` to `accordion_item`, `sources`, `tool_call` or `reasoning` to start expanded. Textarea accepts `disabled` and `required`, and `tabs_content` accepts `hidden`.
 
 CLI 0.3.2 adds Checkbox Group, clickable Field choice cards, mixed checkboxes, Radio Group defaults and Switch sizes. Load `topcoat_foundations::JS` once as a deferred script for mixed states, selection limits and radio group defaults.
 

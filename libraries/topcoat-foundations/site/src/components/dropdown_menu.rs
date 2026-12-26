@@ -16,8 +16,8 @@ use super::floating::{FloatingAlign, FloatingAnchor, FloatingSide, floating_vari
 /// above the page and is not cut off by a parent's overflow settings.
 ///
 /// `attrs` adds attributes and classes to the wrapper `<div>`, which takes up no space
-/// in the layout. Use Tab to move between items. Arrow-key menu navigation is not
-/// provided.
+/// in the layout. Load the Foundations script for arrow keys, Home, End and
+/// submenu navigation. Without the script, use Tab to move between buttons.
 ///
 /// ```ignore
 /// view! {
@@ -95,8 +95,9 @@ pub async fn dropdown_menu_trigger(
     Ok(view! {
         <button
             type="button"
+            data-menu-trigger=""
             popovertarget=(target)
-            class=(class!("cursor-pointer", attrs.remove("class")))
+            class=(class!("tf-dropdown_menu cursor-pointer", attrs.remove("class")))
             (attrs)
         >
             (child)
@@ -138,6 +139,7 @@ pub async fn dropdown_menu_content(
     Ok(view! {
         <div
             id=(id)
+            data-menu-panel=""
             popover="auto"
             class=(class!(
                 floating_variants(FloatingAnchor::Invoker, side, align),
@@ -180,6 +182,7 @@ pub async fn dropdown_menu_item(
     Ok(view! {
         <button
             type="button"
+            data-menu-item=""
             popovertarget=(close)
             popovertargetaction=(close.map(|_| "hide"))
             class=(class!(ITEM, attrs.remove("class")))
@@ -253,8 +256,10 @@ pub async fn dropdown_menu_sub_trigger(
     Ok(view! {
         <button
             type="button"
+            data-menu-trigger=""
             popovertarget=(target)
             class=(class!(
+                "tf-dropdown_menu",
                 ITEM,
                 "group-has-[:popover-open]/dropdown-menu-sub:bg-foreground/5",
                 attrs.remove("class"),
@@ -288,6 +293,7 @@ pub async fn dropdown_menu_sub_content(
     Ok(view! {
         <div
             id=(id)
+            data-menu-panel=""
             popover="auto"
             class=(class!(
                 floating_variants(

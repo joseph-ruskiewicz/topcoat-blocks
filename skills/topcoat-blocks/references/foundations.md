@@ -4,7 +4,7 @@ description: "Browse Topcoat UI controls and add grouped inputs, menus, a slider
 
 # Foundations
 
-The local CLI includes 26 customized controls and 17 extensions. Check `topcoat-blocks list` for the installed catalog. Choose individual modules or use `topcoat-blocks add topcoat-foundations` for all 43.
+The local CLI includes 28 customized controls and 19 extensions. Check `topcoat-blocks list` for the installed catalog. Choose individual modules or use `topcoat-blocks add topcoat-foundations` for all 47.
 
 ```sh
 topcoat-blocks add input button field checkbox checkbox_group radio_group switch toggle textarea
@@ -41,3 +41,8 @@ Use input_group and button_group with labeled children. Use input_otp for codes 
 Use `button_group` for related actions like Previous and Next. Use `toggle_group` for persistent choices like text alignment. Installing `toggle_group` includes `toggle`. Import `toggle_group::toggle_group` explicitly because `toggle::toggle_group` is deprecated. Set `variant: ToggleVariant::Outline` on a toggle or the whole group. Use `spacing: 0` for joined controls and `orientation: ToggleGroupOrientation::Vertical` for a column. Arrow keys move focus and Space changes selection.
 
 Install `topcoat-blocks add field checkbox_group radio_group switch` for choice cards and grouped controls. Checkbox Group includes Checkbox. Load `topcoat_foundations::JS` once as a deferred script for indeterminate checkboxes, selection limits and radio group defaults. Use a shared name and distinct values. Wrap one control and its text in `field_choice`. For radio cards pass the native value through `attrs` to avoid nesting labels.
+
+
+Run `topcoat-blocks add calendar combobox` for date selection and searchable choices. Calendar supports single, multiple and range selection with ISO dates. Combobox installs `foundation_select` for shared groups and options. Use `custom_select` for rich rows or `select` for a native dropdown. Load the shared Foundations CSS and deferred JS once.
+
+Use `topcoat-blocks add card avatar` for compact cards, header actions, avatar groups and status indicators. Use `range_slider` from Slider for paired bounds. Menubar installs Context Menu and its shared `menu_action`, `menu_group` and `menu_submenu` helpers. For async notifications, send `toastshow` with a message and kind to the toast region. Listen for `toastaction` to handle Undo.

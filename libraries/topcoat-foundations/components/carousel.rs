@@ -7,6 +7,9 @@ use topcoat::{
 pub async fn carousel(
     cx: &Cx,
     label: &str,
+    #[default] vertical: bool,
+    #[default(true)] wrap: bool,
+    #[default(1)] per_view: usize,
     #[default] child: Child<'_>,
     #[default] mut attrs: Attributes,
 ) -> Result<impl View> {
@@ -14,6 +17,7 @@ pub async fn carousel(
         <section
             class=(class!("tf-carousel", attrs.remove("class")))
             aria-label=(label)
+            data-vertical=(vertical.to_string()) data-wrap=(wrap.to_string()) data-per-view=(per_view.max(1))
             aria-roledescription="carousel"
             (attrs)
         >

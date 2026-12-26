@@ -69,6 +69,8 @@ const registry = {
     "form_wizard"
   ],
   "foundations": [
+    "calendar",
+    "combobox",
     "toast",
     "slider",
     "input_otp",
@@ -85,6 +87,8 @@ const registry = {
     "carousel",
     "context_menu",
     "menubar",
+    "avatar",
+    "card",
     "alert_dialog",
     "button",
     "checkbox_group",
