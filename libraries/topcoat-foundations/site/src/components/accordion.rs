@@ -8,7 +8,7 @@ use topcoat::{
 /// A group of collapsible sections.
 ///
 /// Add an `accordion_item` for each section. Items open and close without JavaScript.
-/// Give them the same `name` attribute to allow only one open item at a time.
+/// Give them the same `name` to allow only one open item at a time.
 ///
 /// `attrs` are forwarded to the outer `<div>`. Extra classes are added to its classes.
 ///
@@ -20,7 +20,7 @@ use topcoat::{
 ///             // another is opened. Leave it out to let several stand
 ///             // open at once.
 ///             accordion_item(
-///                 attrs: attributes! { name="faq" },
+///                 name: "faq",
 ///                 accordion_trigger((question))
 ///                 accordion_content((answer))
 ///             )
@@ -59,10 +59,16 @@ const ANIMATION: StaticClass = class!(
 #[component]
 pub async fn accordion_item(
     cx: &Cx,
+    #[into]
+    #[default]
+    name: String,
     #[default] open: bool,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if !name.is_empty() {
+        attrs.insert(cx, "name", name);
+    }
     if open {
         attrs.insert(cx, "open", true);
     }

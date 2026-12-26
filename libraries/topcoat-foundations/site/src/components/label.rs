@@ -24,7 +24,7 @@ const LABEL: StaticClass = class!(
 /// view! {
 ///     <div class="flex flex-col gap-2">
 ///         let email = element_id(cx);
-///         label(attrs: attributes! { for=(&email) }, "Email")
+///         label(for_id: &email, "Email")
 ///         input(attrs: attributes! { id=(&email) type="email" })
 ///     </div>
 /// }
@@ -32,9 +32,15 @@ const LABEL: StaticClass = class!(
 #[component]
 pub async fn label(
     cx: &Cx,
+    #[into]
+    #[default]
+    for_id: String,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if !for_id.is_empty() {
+        attrs.insert(cx, "for", for_id);
+    }
     Ok(view! {
         <label class=(class!(LABEL, attrs.remove("class"))) (attrs)>(child)</label>
     })

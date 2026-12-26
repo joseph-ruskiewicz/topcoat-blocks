@@ -69,7 +69,7 @@ async fn composer(cx: &Cx) -> Result<impl View> {
                 )
             }
             prompt_input_textarea(
-                attrs: attributes! { placeholder="Ask about these files…" }
+                placeholder: "Ask about these files…"
             )
             prompt_input_toolbar(
                 <span class="px-2 text-xs text-muted-foreground">(count)</span>

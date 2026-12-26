@@ -2,7 +2,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
 const assert = require("node:assert/strict");
 const base = process.argv[2] || "http://127.0.0.1:4000";
 const variants = {
-  accordion:3, alert:4, aspect_ratio:5, badge:5, breadcrumb:3, collapsible:3, dialog:3, direction:4, kbd:4, label:3, pagination:4, popover:4, progress:5, scroll_area:3, separator:4, sheet:5, sidebar:4, skeleton:5, spinner:4, table:3, textarea:5, typography:5,
+  accordion:3, alert:4, aspect_ratio:5, badge:5, breadcrumb:3, collapsible:3, dialog:3, direction:4, kbd:4, label:3, pagination:4, popover:4, progress:5, scroll_area:3, separator:4, sheet:5, sidebar:4, skeleton:5, spinner:4, table:4, textarea:6, typography:5,
   alert_dialog:4, avatar:5, calendar:16, card:4, carousel:6, context_menu:6, empty:4, item:5, menubar:6, slider:6, toast:6};
 
 (async () => {

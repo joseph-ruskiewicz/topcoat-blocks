@@ -4,6 +4,23 @@ use topcoat::{
     view::{Attributes, Child, Class, StaticClass, View, class, component, view},
 };
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ButtonType {
+    Button,
+    Submit,
+    Reset,
+}
+
+impl ButtonType {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Button => "button",
+            Self::Submit => "submit",
+            Self::Reset => "reset",
+        }
+    }
+}
+
 /// The visual style of a [`button`].
 ///
 /// [`Default`] is `ButtonVariant::Primary`, used when no variant is given.
@@ -143,11 +160,25 @@ pub fn button_variants(
 #[component]
 pub async fn button(
     cx: &Cx,
+    #[into]
+    #[default]
+    button_type: Option<ButtonType>,
+    #[default] disabled: bool,
+    #[default] loading: bool,
     #[default] variant: ButtonVariant,
     #[default] size: ButtonSize,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if let Some(kind) = button_type {
+        attrs.insert(cx, "type", kind.as_str());
+    }
+    if disabled || loading {
+        attrs.insert(cx, "disabled", true);
+    }
+    if loading {
+        attrs.insert(cx, "aria-busy", "true");
+    }
     Ok(view! {
         <button
             class=(class!(

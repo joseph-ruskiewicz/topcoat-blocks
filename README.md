@@ -1,6 +1,6 @@
 # Topcoat Blocks
 
-Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **148 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
+Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **159 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
 
 ## Quick start
 
@@ -36,7 +36,7 @@ To start a local project with the CLI, run `topcoat-blocks template data-lab my-
 
 ## Foundations
 
-[Browse Foundations](https://topcoat-blocks.dev/foundations) for 28 customized controls, [19 extensions](libraries/topcoat-foundations) and 6 unmodified Topcoat UI components. Use `topcoat-blocks add input input_group dialog` for the password toggle and backdrop dismissal. Use `topcoat ui add label` for an unmodified control.
+[Browse Foundations](https://topcoat-blocks.dev/foundations) for 30 customized controls, [19 extensions](libraries/topcoat-foundations) and 4 unmodified Topcoat UI components. Use `topcoat-blocks add input input_group dialog` for the password toggle and backdrop dismissal. Use `topcoat ui add badge` for an unmodified control.
 
 ## Library demos
 

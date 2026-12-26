@@ -88,9 +88,7 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                 attrs: attributes! { @submit=$(|e: Event| e.prevent_default()) },
                 queued(files: chips)
                 prompt_input_textarea(
-                    attrs: attributes! {
-                        placeholder="Pick or drop a few files, then remove one…"
-                    }
+                    placeholder: "Pick or drop a few files, then remove one…"
                 )
                 prompt_input_toolbar(
                     prompt_input_tools(

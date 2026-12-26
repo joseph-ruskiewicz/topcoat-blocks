@@ -16,15 +16,19 @@ pub enum InputGroupAlign {
 }
 
 /// Combine an input or textarea with text, icons or actions inside one border.
-/// Put the control first for keyboard navigation. Set disabled on the group
+/// Put the control first for keyboard navigation. Set `disabled: true` on the group
 /// to disable all native controls, including buttons in addons.
 #[component]
 pub async fn input_group(
     cx: &Cx,
     label: &str,
+    #[default] disabled: bool,
     #[default] child: Child<'_>,
     #[default] mut attrs: Attributes,
 ) -> Result<impl View> {
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
     Ok(view! {
         <fieldset
             class=(class!("tf-input_group", attrs.remove("class")))

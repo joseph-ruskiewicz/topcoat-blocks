@@ -11,7 +11,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     page.on("pageerror", error => errors.push(error.message));
     const picker = page.locator('#reader select[aria-label="Example"]');
     const frame = page.frameLocator("#reader iframe");
-    const counts = {button:15, button_group:14, toggle:10, toggle_group:14};
+    const counts = {button:16, button_group:14, toggle:10, toggle_group:14};
     for (const [name, count] of Object.entries(counts)) {
       await page.goto(base + "/components/foundations/" + name + "/preview");
       await picker.waitFor();

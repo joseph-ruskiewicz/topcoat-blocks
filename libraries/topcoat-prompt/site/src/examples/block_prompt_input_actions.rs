@@ -30,8 +30,8 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     })
                 },
                 prompt_input_textarea(
+                    placeholder: "Ask anything",
                     attrs: attributes! {
-                        placeholder="Ask anything"
                         :value=$(draft.get())
                         @input=$(|e: Event| draft.set(e.target.value))
                     }
@@ -39,7 +39,7 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                 prompt_input_toolbar(
                     prompt_input_tools(
                         prompt_input_button(
-                            attrs: attributes! { aria-label="Attach files" },
+                            label: "Attach files",
                             icon(data: iconify_icon!("lucide:plus"))
                         )
                         // A toggle: pressed while web search is on.
@@ -58,13 +58,13 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                             "Search"
                         )
                         prompt_input_button(
-                            attrs: attributes! { aria-label="More tools" },
+                            label: "More tools",
                             icon(data: iconify_icon!("lucide:ellipsis"))
                         )
                     )
                     <div class="flex items-center gap-1">
                         prompt_input_button(
-                            attrs: attributes! { aria-label="Dictate" },
+                            label: "Dictate",
                             icon(data: iconify_icon!("lucide:mic"))
                         )
                         prompt_input_submit(disabled: $(draft.get().trim().is_empty()))

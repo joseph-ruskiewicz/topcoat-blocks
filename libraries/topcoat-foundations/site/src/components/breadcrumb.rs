@@ -15,7 +15,7 @@ use topcoat::{
 ///     breadcrumb(
 ///         breadcrumb_list(
 ///             breadcrumb_item(
-///                 breadcrumb_link(attrs: attributes! { href="/" }, "Home")
+///                 breadcrumb_link(href: "/", "Home")
 ///             )
 ///             breadcrumb_separator()
 ///             breadcrumb_item(breadcrumb_page("Settings"))
@@ -79,9 +79,21 @@ pub async fn breadcrumb_item(
 #[component]
 pub async fn breadcrumb_link(
     cx: &Cx,
+    #[into]
+    #[default]
+    href: String,
+    #[into]
+    #[default]
+    target: String,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if !href.is_empty() {
+        attrs.insert(cx, "href", href);
+    }
+    if !target.is_empty() {
+        attrs.insert(cx, "target", target);
+    }
     Ok(view! {
         <a
             class=(class!(

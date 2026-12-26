@@ -266,7 +266,7 @@ footer {
   object-position: left top;
 }
 .catalog-caption {
-  padding: 9px 0 0 2px;
+  padding: 0 0 9px 2px;
   gap: 3px;
 }
 .catalog-caption a:first-child {
@@ -705,7 +705,7 @@ footer {
     font-size: 16px;
   }
   .catalog-caption {
-    padding-top: 4px;
+    padding-bottom: 4px;
   }
   #cards .sample {
     height: 192px;

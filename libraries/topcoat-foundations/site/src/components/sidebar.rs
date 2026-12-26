@@ -713,10 +713,16 @@ pub async fn sidebar_menu_sub_button(
     #[into]
     #[default(false.into())]
     active: Expr<bool>,
+    #[into]
+    #[default]
+    href: String,
     #[default] size: SidebarMenuButtonSize,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if !href.is_empty() {
+        attrs.insert(cx, "href", href);
+    }
     Ok(view! {
         <a
             data-sidebar="menu-sub-button"

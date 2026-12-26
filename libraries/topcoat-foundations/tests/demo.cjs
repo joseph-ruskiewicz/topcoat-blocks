@@ -217,7 +217,7 @@ const assert = require("node:assert/strict");
       await photo.evaluate((el, src) => { el.src = src; }, source);
     }
     if (process.env.SHOT) await page.screenshot({path:process.env.SHOT});
-    for (const [id,cmd] of [["input","topcoat-blocks add input"],["select","topcoat-blocks add foundation_select"],["label","topcoat ui add label"],["button","topcoat-blocks add button"],["toast","topcoat-blocks add toast"]]) {
+    for (const [id,cmd] of [["input","topcoat-blocks add input"],["select","topcoat-blocks add foundation_select"],["label","topcoat-blocks add label"],["button","topcoat-blocks add button"],["toast","topcoat-blocks add toast"]]) {
       await $("#"+id+" > [data-slot=code-block] button, #"+id+" > .fb-copy").click();
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()),cmd);
     }

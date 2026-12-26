@@ -75,9 +75,16 @@ source = "site/src/components/button.rs"
 source = "components/checkbox_group.rs"
 dependencies = ["checkbox"]
 
+[components.label]
+source = "site/src/components/label.rs"
+
+[components.pagination]
+source = "site/src/components/pagination.rs"
+dependencies = ["button"]
+
 [components.field]
 source = "site/src/components/field.rs"
-dependencies = [{ registry = "topcoat", name = "label" }]
+dependencies = ["label"]
 
 [components.checkbox]
 shared_assets = true

@@ -2,7 +2,7 @@
 
 [Topcoat Blocks on GitHub](https://github.com/joseph-ruskiewicz/topcoat-blocks)
 
-**28 AI chat components for [Topcoat](https://github.com/tokio-rs/topcoat), written in Rust.**
+**37 AI chat components for [Topcoat](https://github.com/tokio-rs/topcoat), written in Rust.**
 Stream Markdown, show tool calls, and let people switch between answers.
 The Topcoat Blocks CLI copies the components you choose into your app as editable Rust source.
 Your app manages the conversation and calls the model.
@@ -41,6 +41,26 @@ Each link opens a live example with Rust source, installation steps, and the com
 | Reasoning and tools | [`reasoning`](https://topcoat-blocks.dev/prompt/docs/reasoning), [`chain_of_thought`](https://topcoat-blocks.dev/prompt/docs/chain_of_thought), [`steps`](https://topcoat-blocks.dev/prompt/docs/steps), [`tool_call`](https://topcoat-blocks.dev/prompt/docs/tool_call), [`tool_approval`](https://topcoat-blocks.dev/prompt/docs/tool_approval) |
 | Streaming status | [`loader`](https://topcoat-blocks.dev/prompt/docs/loader), [`text_shimmer`](https://topcoat-blocks.dev/prompt/docs/text_shimmer), [`thinking_bar`](https://topcoat-blocks.dev/prompt/docs/thinking_bar) |
 | Token counts | [`token_usage`](https://topcoat-blocks.dev/prompt/docs/token_usage), [`context_meter`](https://topcoat-blocks.dev/prompt/docs/context_meter) |
+| Agent work | `checkpoint`, `plan`, `queue`, `task`, `subagent`, `trace`, `questionnaire` |
+| Diagnostics | `stack_trace`, `test_results` |
+
+## Finding an AI Element
+
+These are the closest Topcoat equivalents to [shadcn/ui AI Elements](https://ui.shadcn.com/docs/ai-elements). Your app supplies the data, handles restore requests and runs tools.
+
+| AI Element | Topcoat component or helper |
+| --- | --- |
+| Chat, Message | `conversation` and `message` |
+| Prompt Input, Suggestion | `prompt_input`, `suggestion` |
+| Model Selector | `model_selector` with optional `effort_selector` |
+| Sources, Inline Citation | `sources` includes `inline_citation` |
+| Context | `context_meter` |
+| Chain of Thought, Reasoning | `chain_of_thought`, `reasoning` |
+| Tool, Confirmation | `tool_call`, `tool_approval` |
+| Checkpoint, Plan, Queue | `checkpoint`, `plan`, `queue` |
+| Task, Subagent | `task`, `subagent` |
+| Stack Trace, Test Results | `stack_trace`, `test_results` |
+| File Tree, Terminal | Install `file_tree` and `terminal_console` from the wider Topcoat Blocks catalog |
 
 ## Render a conversation
 
@@ -107,7 +127,7 @@ another message.
 
 ## Development
 
-The [docs site](https://topcoat-blocks.dev/prompt/docs/introduction) installs all 28 components.
+The [docs site](https://topcoat-blocks.dev/prompt/docs/introduction) installs all 37 components.
 Run it locally with the fake API to test both providers without paid requests.
 
 ```sh

@@ -32,7 +32,7 @@ pub enum SwitchSize {
 
 /// An on/off control for a setting.
 ///
-/// Uses a native checkbox with the `switch` role. Pass `checked` in `attrs` for the
+/// Uses a native checkbox with the `switch` role. Pass `checked: true` for the
 /// initial state. Classes apply to the wrapper, while other attributes and event
 /// handlers go on the `<input>`.
 ///
@@ -40,7 +40,7 @@ pub enum SwitchSize {
 /// view! {
 ///     <div class="flex items-center gap-2">
 ///         let airplane_mode = element_id(cx);
-///         switch(attrs: attributes! { id=(&airplane_mode) checked="" })
+///         switch(checked: true, attrs: attributes! { id=(&airplane_mode) })
 ///         label(attrs: attributes! { for=(&airplane_mode) }, "Airplane mode")
 ///     </div>
 /// }
@@ -48,9 +48,37 @@ pub enum SwitchSize {
 #[component]
 pub async fn switch(
     cx: &Cx,
+    #[into]
+    #[default]
+    name: String,
+    #[into]
+    #[default]
+    value: String,
+    #[default] checked: bool,
+    #[default] disabled: bool,
+    #[default] required: bool,
+    #[default] invalid: bool,
     #[default] size: SwitchSize,
     #[default] mut attrs: Attributes,
 ) -> Result<impl View> {
+    if !name.is_empty() {
+        attrs.insert(cx, "name", name);
+    }
+    if !value.is_empty() {
+        attrs.insert(cx, "value", value);
+    }
+    if checked {
+        attrs.insert(cx, "checked", true);
+    }
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
+    if required {
+        attrs.insert(cx, "required", true);
+    }
+    if invalid {
+        attrs.insert(cx, "aria-invalid", "true");
+    }
     // The thumb cannot be drawn by the `<input>` itself, which renders no
     // children or pseudo-elements: it is a sibling overlaid on the track,
     // slid to the far end by the input's `peer` state while checked.

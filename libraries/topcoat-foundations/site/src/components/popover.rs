@@ -103,6 +103,9 @@ pub async fn popover_content(
     /// Which edge or center of the button the panel lines up with.
     #[default]
     align: FloatingAlign,
+    #[into]
+    #[default]
+    label: String,
     /// Attributes to add to the panel's `<div>`.
     #[default]
     mut attrs: Attributes,
@@ -110,6 +113,9 @@ pub async fn popover_content(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !label.is_empty() {
+        attrs.insert(cx, "aria-label", label);
+    }
     Ok(view! {
         <div
             id=(id)

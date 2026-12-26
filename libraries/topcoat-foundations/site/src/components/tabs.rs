@@ -91,6 +91,10 @@ pub async fn tabs_trigger(
     #[into]
     #[default(false.into())]
     active: Expr<bool>,
+    #[into]
+    #[default]
+    href: String,
+    #[default] disabled: bool,
     /// Extra attributes for the `<a>` element.
     #[default]
     mut attrs: Attributes,
@@ -98,6 +102,14 @@ pub async fn tabs_trigger(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !href.is_empty() {
+        attrs.insert(cx, "href", href);
+    }
+    if disabled {
+        attrs.remove("href");
+        attrs.insert(cx, "aria-disabled", "true");
+        attrs.insert(cx, "tabindex", "-1");
+    }
     Ok(view! {
         <a
             :aria-current=$(active.then_some("page"))

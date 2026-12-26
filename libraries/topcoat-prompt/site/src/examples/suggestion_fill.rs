@@ -47,8 +47,8 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
             prompt_input(
                 attrs: attributes! { @submit=$(|e: Event| e.prevent_default()) },
                 prompt_input_textarea(
+                    placeholder: "Pick a suggestion or type your own…",
                     attrs: attributes! {
-                        placeholder="Pick a suggestion or type your own…"
                         :value=$(draft.get())
                         @input=$(|e: Event| draft.set(e.target.value))
                     }

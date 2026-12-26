@@ -150,6 +150,18 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         ],
     },
     ComponentDoc {
+        name: "checkpoint",
+        title: "Checkpoint",
+        description: "A saved turn with a restore action for a conversation or draft.",
+        new: true,
+        crates: &[],
+        source: registry_source!("checkpoint"),
+        examples: &[
+            example!(checkpoint_restore, "Restore a draft"),
+            example!(checkpoint_locked, "Unavailable snapshot"),
+        ],
+    },
+    ComponentDoc {
         name: "code_block",
         title: "Code Block",
         description: "A bordered block of code with its language and a copy button.",
@@ -428,7 +440,19 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         new: true,
         crates: &[],
         source: registry_source!("model_selector"),
-        examples: &[example!(model_selector_basic, "Model Selector")],
+        examples: &[example!(model_selector_basic, "Model Selector"), example!(model_selector_effort, "Model and reasoning effort")],
+    },
+    ComponentDoc {
+        name: "plan",
+        title: "Plan",
+        description: "An ordered plan with a progress bar and a count of completed steps.",
+        new: true,
+        crates: &[],
+        source: registry_source!("plan"),
+        examples: &[
+            example!(plan_active, "In progress"),
+            example!(plan_blocked, "Needs attention"),
+        ],
     },
     ComponentDoc {
         name: "prompt_input",
@@ -446,13 +470,38 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 prompt_input_actions,
                 "Tools",
-                "Put `prompt_input_button`s in `prompt_input_tools`: icon buttons need an `aria-label`, and `size: Sm` fits a text label. Send something to see the button turn into Stop."
+                "Put `prompt_input_button`s in `prompt_input_tools`: icon buttons need a `label`, and `size: Sm` fits a text label. Send something to see the button turn into Stop."
             ),
             example!(
                 prompt_input_status,
                 "Request status",
                 "`status` follows the request: Ready sends, Submitted and Streaming turn the button into Stop, and Error turns it into Retry. Handle Stop with `@click` in `attrs`. Tick the box to see a failure."
             ),
+            example!(prompt_input_locked, "Read-only and disabled"),
+        ],
+    },
+    ComponentDoc {
+        name: "questionnaire",
+        title: "Questionnaire",
+        description: "A clarification question with single or multiple selectable answers.",
+        new: true,
+        crates: &[],
+        source: registry_source!("questionnaire"),
+        examples: &[
+            example!(questionnaire_single, "Single answer"),
+            example!(questionnaire_multiple, "Multiple answers"),
+        ],
+    },
+    ComponentDoc {
+        name: "queue",
+        title: "Queue",
+        description: "Pending and running items with a separate expandable list of completed work.",
+        new: true,
+        crates: &[],
+        source: registry_source!("queue"),
+        examples: &[
+            example!(queue_active, "In progress"),
+            example!(queue_blocked, "Needs attention"),
         ],
     },
     ComponentDoc {
@@ -478,6 +527,7 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Open after it finishes",
                 "Set `open: true` to expand the finished summary when streaming ends."
             ),
+            example!(reasoning_custom, "Custom layout"),
         ],
     },
     ComponentDoc {
@@ -513,6 +563,19 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Open from the start",
                 "Set `open: true` to show the references initially."
             ),
+            example!(sources_custom, "Custom layout"),
+        ],
+    },
+    ComponentDoc {
+        name: "stack_trace",
+        title: "Stack Trace",
+        description: "A failed operation with an error message and expandable stack frames.",
+        new: true,
+        crates: &[],
+        source: registry_source!("stack_trace"),
+        examples: &[
+            example!(stack_trace_frames, "Parsing error"),
+            example!(stack_trace_empty, "No frames"),
         ],
     },
     ComponentDoc {
@@ -538,6 +601,18 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Without collapsing",
                 "`steps_bar` and `steps_item` work without the collapsible, for a list that is always visible."
             ),
+        ],
+    },
+    ComponentDoc {
+        name: "subagent",
+        title: "Subagent",
+        description: "A delegated assignment with its own status, tool activity and final result.",
+        new: true,
+        crates: &[],
+        source: registry_source!("subagent"),
+        examples: &[
+            example!(subagent_running, "In progress"),
+            example!(subagent_complete, "Completed"),
         ],
     },
     ComponentDoc {
@@ -588,6 +663,30 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Acting on a notice",
                 "The action is a button you wire through `attrs`. Here Retry calls the server and the notice changes with the result."
             ),
+        ],
+    },
+    ComponentDoc {
+        name: "task",
+        title: "Task",
+        description: "A running operation with a log of visible steps and an optional elapsed time.",
+        new: true,
+        crates: &[],
+        source: registry_source!("task"),
+        examples: &[
+            example!(task_running, "In progress"),
+            example!(task_complete, "Completed"),
+        ],
+    },
+    ComponentDoc {
+        name: "test_results",
+        title: "Test Results",
+        description: "Test suite totals with expandable cases and failure diagnostics.",
+        new: true,
+        crates: &[],
+        source: registry_source!("test_results"),
+        examples: &[
+            example!(test_results_failure, "Failed assertion"),
+            example!(test_results_passing, "All passing"),
         ],
     },
     ComponentDoc {
@@ -671,6 +770,19 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Open from the start",
                 "Set `open: true` to show input and output immediately when a call needs attention."
             ),
+            example!(tool_call_custom, "Custom layout"),
+        ],
+    },
+    ComponentDoc {
+        name: "trace",
+        title: "Trace",
+        description: "An expandable summary of a tool or agent run with status and supporting details.",
+        new: true,
+        crates: &[],
+        source: registry_source!("trace"),
+        examples: &[
+            example!(trace_running, "In progress"),
+            example!(trace_complete, "Missing file"),
         ],
     },
 ];

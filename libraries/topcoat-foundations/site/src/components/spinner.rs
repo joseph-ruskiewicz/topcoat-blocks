@@ -31,15 +31,19 @@ pub async fn spinner(
     #[into]
     #[default(String::from("Loading"))]
     label: String,
+    #[default] decorative: bool,
     /// Extra attributes for the `<svg>` element.
     #[default]
     mut attrs: Attributes,
 ) -> Result<impl View> {
+    if decorative {
+        attrs.insert(cx, "aria-hidden", "true");
+    }
     Ok(view! {
         icon(
             data: iconify_icon!("lucide:loader-circle"),
             size: size,
-            label: label,
+            label: if decorative { String::new() } else { label },
             attrs: attributes! {
                 class=(class!("motion-safe:animate-spin", attrs.remove("class")))
                 (attrs)

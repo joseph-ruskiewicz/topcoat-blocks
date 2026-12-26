@@ -45,8 +45,8 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     })
                 },
                 prompt_input_textarea(
+                    placeholder: "Ask anything",
                     attrs: attributes! {
-                        placeholder="Ask anything"
                         :value=$(draft.get())
                         @input=$(|e: Event| draft.set(e.target.value))
                     }

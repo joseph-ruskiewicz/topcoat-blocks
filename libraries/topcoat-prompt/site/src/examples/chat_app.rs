@@ -138,9 +138,10 @@ async fn chat_panel(cx: &Cx, snapshot: Snapshot, draft: Signal<String>) -> Resul
                     })
                 },
                 prompt_input_textarea(
+                    placeholder: "Send a message…",
                     attrs: attributes! {
                         name="message"
-                        placeholder="Send a message…"
+
                         :value=$(draft.get())
                         @input=$(|e: Event| draft.set(e.target.value))
                     }
@@ -148,10 +149,11 @@ async fn chat_panel(cx: &Cx, snapshot: Snapshot, draft: Signal<String>) -> Resul
                 prompt_input_toolbar(
                     prompt_input_tools(
                         prompt_input_button(
+                            label: "Clear conversation",
+                            disabled: busy,
                             attrs: attributes! {
-                                aria-label="Clear conversation"
                                 title="Clear conversation"
-                                disabled=(busy)
+
                                 @click=$(async |_e: Event| {
                                     reset().await;
                                 })
@@ -201,8 +203,8 @@ async fn chat_message(cx: &Cx, entry: Entry, last: bool) -> Result<impl View> {
                             if total > 1 {
                                 branch_picker(
                                     branch_picker_previous(
+                                        disabled: current == 0,
                                         attrs: attributes! {
-                                            disabled=(current == 0)
                                             @click=$(async |_e: Event| {
                                                 select_branch(id, current - 1).await;
                                             })
@@ -210,8 +212,8 @@ async fn chat_message(cx: &Cx, entry: Entry, last: bool) -> Result<impl View> {
                                     )
                                     branch_picker_count(current: current + 1, total: total)
                                     branch_picker_next(
+                                        disabled: current + 1 == total,
                                         attrs: attributes! {
-                                            disabled=(current + 1 == total)
                                             @click=$(async |_e: Event| {
                                                 select_branch(id, current + 1).await;
                                             })

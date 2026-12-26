@@ -22,7 +22,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
         ["alphanumeric", "a7-B2 c9", "a7B2c9", "––"],
         ["letters", "a1B2c3D4e5F", "aBcDeF", ""],
         ["custom", "12·34·56", "123456", "··"],
-        ["disabled"], ["invalid"],
+        ["optional", "JOIN-24", "JOIN24", ""], ["disabled"], ["invalid"],
       ];
       assert.equal(await picker.locator("option").count(), cases.length);
       for (const [id, raw, expected, separators] of cases) {
@@ -32,6 +32,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
         assert.equal(await frame.locator("[data-example]:visible").count(), 1);
         assert(await example.evaluate(el => document.documentElement.scrollWidth <= innerWidth));
         const input = example.locator("input");
+        assert.equal(await input.evaluate(n => n.required), id !== "optional");
         if (id === "disabled") {
           assert(await input.isDisabled());
           continue;

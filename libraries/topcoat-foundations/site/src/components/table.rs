@@ -4,6 +4,25 @@ use topcoat::{
     view::{Attributes, Child, View, class, component, view},
 };
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TableScope {
+    Col,
+    Row,
+    ColGroup,
+    RowGroup,
+}
+
+impl TableScope {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Col => "col",
+            Self::Row => "row",
+            Self::ColGroup => "colgroup",
+            Self::RowGroup => "rowgroup",
+        }
+    }
+}
+
 /// A table inside a horizontally scrollable container.
 ///
 /// Extra padding on the left and right aligns the cells with a card's content.
@@ -34,9 +53,15 @@ use topcoat::{
 #[component]
 pub async fn table(
     cx: &Cx,
+    #[into]
+    #[default]
+    label: String,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if !label.is_empty() {
+        attrs.insert(cx, "aria-label", label);
+    }
     Ok(view! {
         <div data-slot="table" class="w-full overflow-x-auto">
             // Put borders on the table so the caption stays outside them.
@@ -132,9 +157,15 @@ pub async fn table_row(
 #[component]
 pub async fn table_head(
     cx: &Cx,
+    #[into]
+    #[default]
+    scope: Option<TableScope>,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if let Some(kind) = scope {
+        attrs.insert(cx, "scope", kind.as_str());
+    }
     Ok(view! {
         <th
             class=(class!(
@@ -153,9 +184,21 @@ pub async fn table_head(
 #[component]
 pub async fn table_cell(
     cx: &Cx,
+    #[into]
+    #[default]
+    colspan: Option<u32>,
+    #[into]
+    #[default]
+    rowspan: Option<u32>,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if let Some(n) = colspan {
+        attrs.insert(cx, "colspan", n);
+    }
+    if let Some(n) = rowspan {
+        attrs.insert(cx, "rowspan", n);
+    }
     Ok(view! {
         <td
             class=(class!(

@@ -49,11 +49,17 @@ pub async fn alert_dialog(
     /// Use a narrower panel with less padding.
     #[default]
     compact: bool,
+    #[into]
+    #[default]
+    label: String,
     #[default] mut attrs: Attributes,
     /// The alert dialog's content.
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !label.is_empty() {
+        attrs.insert(cx, "aria-label", label);
+    }
     let classes = topcoat::view::class!(
         "data-[compact=true]:[&>div]:max-w-xs! data-[compact=true]:[&[closedby=any]]:max-w-xs! data-[compact=true]:[&>div]:p-4!",
         attrs.remove("class")

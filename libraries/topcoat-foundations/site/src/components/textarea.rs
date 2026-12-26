@@ -19,17 +19,31 @@ const TEXTAREA: StaticClass = class!(
 ///
 /// Pass the initial value as children. `attrs` are forwarded to the `<textarea>`, with
 /// extra classes added to its classes. It fills its container and grows with its
-/// content where the browser supports this. Set `aria-invalid="true"` to show the error
+/// content where the browser supports this. Set `invalid: true` to show the error
 /// border and focus ring.
 ///
 /// ```ignore
 /// view! {
-///     textarea(attrs: attributes! { name="feedback" placeholder="Tell us more" })
+///     textarea(name: "feedback", placeholder: "Tell us more")
 /// }
 /// ```
 #[component]
 pub async fn textarea(
     cx: &Cx,
+    #[into]
+    #[default]
+    name: String,
+    #[into]
+    #[default]
+    placeholder: String,
+    #[default] readonly: bool,
+    #[default] invalid: bool,
+    #[into]
+    #[default]
+    rows: Option<u32>,
+    #[into]
+    #[default]
+    maxlength: Option<u32>,
     /// Prevent editing and omit this field from form submission.
     #[default] disabled: bool,
     /// Require a value before the form can be submitted.
@@ -37,6 +51,24 @@ pub async fn textarea(
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if !name.is_empty() {
+        attrs.insert(cx, "name", name);
+    }
+    if !placeholder.is_empty() {
+        attrs.insert(cx, "placeholder", placeholder);
+    }
+    if readonly {
+        attrs.insert(cx, "readonly", true);
+    }
+    if invalid {
+        attrs.insert(cx, "aria-invalid", "true");
+    }
+    if let Some(n) = rows {
+        attrs.insert(cx, "rows", n);
+    }
+    if let Some(n) = maxlength {
+        attrs.insert(cx, "maxlength", n);
+    }
     if disabled {
         attrs.insert(cx, "disabled", true);
     }

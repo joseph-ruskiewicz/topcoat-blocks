@@ -129,6 +129,10 @@ pub async fn system_message(
 #[component]
 pub async fn system_message_cta(
     cx: &Cx,
+    /// Destination URL. Supplying a URL renders a link.
+    #[into]
+    #[default]
+    href: String,
     /// Extra attributes for the `<button>` or `<a>` element.
     #[default]
     mut attrs: Attributes,
@@ -136,6 +140,9 @@ pub async fn system_message_cta(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !href.is_empty() {
+        attrs.insert(cx, "href", href);
+    }
     let link = attrs.contains_key("href");
 
     Ok(view! {

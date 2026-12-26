@@ -666,6 +666,7 @@
       .filter(el => el.closest(".tf-toggle_group") === group);
     const required = group.dataset.required === "true";
     const multiple = group.dataset.multiple === "true";
+    if (group.dataset.name) for (const item of items()) item.name = group.dataset.name;
     const enabled = () => items().filter(el => !el.matches(":disabled"));
     function tabStop(target) {
       for (const el of items()) el.tabIndex = el === target ? 0 : -1;

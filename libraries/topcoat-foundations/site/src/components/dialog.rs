@@ -76,6 +76,9 @@ pub async fn dialog(
     /// Use showModal() to open it and the close event to sync controlled state.
     #[default]
     close_on_backdrop: bool,
+    #[into]
+    #[default]
+    label: String,
     /// Extra attributes for the `<dialog>` element.
     #[default]
     mut attrs: Attributes,
@@ -83,6 +86,9 @@ pub async fn dialog(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !label.is_empty() {
+        attrs.insert(cx, "aria-label", label);
+    }
     let layout = if close_on_backdrop { PANEL } else { OVERLAY };
     Ok(view! {
         <dialog

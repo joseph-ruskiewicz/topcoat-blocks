@@ -14,7 +14,7 @@ topcoat-blocks add dialog alert_dialog sheet foundation_select
 topcoat-blocks add dropdown_menu foundation_popover
 ```
 
-Choose individual names or run `topcoat-blocks add topcoat-foundations` for all 47 modules. Alert Dialog and Sheet include Dialog automatically. Import the customized native Select as `crate::components::foundation_select::select`. The separate `select` block keeps its existing name. Use `topcoat-sheet` for the spreadsheet library.
+Choose individual names or run `topcoat-blocks add topcoat-foundations` for all 49 modules. Alert Dialog and Sheet include Dialog automatically. Import the customized native Select as `crate::components::foundation_select::select`. The separate `select` block keeps its existing name. Use `topcoat-sheet` for the spreadsheet library.
 
 Run `topcoat-blocks update input` to refresh Input after upgrading the CLI. The installer recognizes pristine Topcoat UI 0.12.1 files and exact copies of the bundled source. It saves the original in `topcoat-blocks.json` and restores it on removal. It stops on conflicting edits. Keep that file in version control.
 
@@ -36,7 +36,7 @@ Import each function from its matching module in `crate::components`. Load the s
 
 Pass child content to the groups, layout wrappers and typography. Each direct element in a carousel is one slide. Set `--scroll-height` to change the scroll area height. Give a toast a duration_ms of 0 to keep it open until dismissed. Use the native input and change events for slider and OTP values. Listen for the bubbling `menuaction` event on menus and map its `detail.menu` and `detail.action` labels to app actions.
 
-Install the remaining 6 unmodified controls with the Topcoat CLI, for example `topcoat ui add label`. Run `topcoat asset bundle` and `cargo run --locked` in `site/` and open `/foundations` to preview locally.
+Install the remaining 4 unmodified controls with the Topcoat CLI, for example `topcoat ui add badge`. Run `topcoat asset bundle` and `cargo run --locked` in `site/` and open `/foundations` to preview locally.
 
 Use `button_group` for related actions like Previous and Next. Use `toggle_group` for persistent choices like text alignment. Installing `toggle_group` includes `toggle`. Import `toggle_group::toggle_group` explicitly. The older `toggle::toggle_group` layout helper is deprecated.
 

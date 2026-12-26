@@ -23,7 +23,7 @@ pub enum ToggleGroupOrientation {
 
 /// Group checkbox toggles for single or multiple selection.
 /// Single mode permits clearing the selection
-/// unless required is set. Give the toggles a name and values for form submission.
+/// unless required is set. Set the group name and give each toggle a value for form submission.
 /// Use checked on an item to set the initial selection.
 #[component]
 pub async fn toggle_group(
@@ -36,6 +36,9 @@ pub async fn toggle_group(
     #[into]
     #[default]
     size: Option<ToggleSize>,
+    #[into]
+    #[default]
+    name: String,
     #[default] orientation: ToggleGroupOrientation,
     /// Legacy shorthand for vertical orientation.
     #[default] vertical: bool,
@@ -46,6 +49,9 @@ pub async fn toggle_group(
     #[default] child: Child<'_>,
     #[default] mut attrs: Attributes,
 ) -> Result<impl View> {
+    if !name.is_empty() {
+        attrs.insert(cx, "data-name", name);
+    }
     let vertical = vertical || matches!(orientation, ToggleGroupOrientation::Vertical);
     let size = size.map(|value| match value {
         ToggleSize::Sm => "sm",

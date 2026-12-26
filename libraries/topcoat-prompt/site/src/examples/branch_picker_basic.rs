@@ -34,17 +34,13 @@ async fn answer(cx: &Cx) -> Result<impl View> {
             message_actions(
                 branch_picker(
                     branch_picker_previous(
-                        attrs: attributes! {
-                            disabled=(current == 1)
-                            @click=$(|_e: Event| shown.decrement())
-                        }
+                        disabled: current == 1,
+                        attrs: attributes! { @click=$(|_e: Event| shown.decrement()) }
                     )
                     branch_picker_count(current: current, total: VERSIONS.len())
                     branch_picker_next(
-                        attrs: attributes! {
-                            disabled=(current == VERSIONS.len())
-                            @click=$(|_e: Event| shown.increment())
-                        }
+                        disabled: current == VERSIONS.len(),
+                        attrs: attributes! { @click=$(|_e: Event| shown.increment()) }
                     )
                 )
                 // The copy button copies whichever version is showing.

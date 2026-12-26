@@ -459,6 +459,7 @@ for (const nav of document.querySelectorAll("[data-pager]")) {
       } else {
         arrow.href = "#page-" + target;
         arrow.removeAttribute("aria-disabled");
+        arrow.removeAttribute("tabindex");
       }
     }
     nav.nextElementSibling.value = "Page " + next.dataset.page + " of " + pages.length;

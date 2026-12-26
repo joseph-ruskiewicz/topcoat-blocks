@@ -4,7 +4,7 @@ description: "Browse Topcoat UI controls and add grouped inputs, menus, a slider
 
 # Foundations
 
-The local CLI includes 28 customized controls and 19 extensions. Check `topcoat-blocks list` for the installed catalog. Choose individual modules or use `topcoat-blocks add topcoat-foundations` for all 47.
+The local CLI includes 30 customized controls and 19 extensions. Check `topcoat-blocks list` for the installed catalog. Choose individual modules or use `topcoat-blocks add topcoat-foundations` for all 49.
 
 ```sh
 topcoat-blocks add input button field checkbox checkbox_group radio_group switch toggle textarea
@@ -12,7 +12,7 @@ topcoat-blocks add dialog alert_dialog sheet foundation_select
 topcoat-blocks add dropdown_menu foundation_popover
 ```
 
-Input accepts native attributes through `attrs`. Install `topcoat-blocks add input input_group` for actions. Place `input_group_password_toggle()` or `input_group_copy_button()` inside an `InputGroupAlign::InlineEnd` addon. Set `type="password"` on the input for the visibility toggle. Copy reads the current field value and requires HTTPS or localhost. Dialog, Alert Dialog and Sheet support `close_on_backdrop: true`. Alert Dialog and Sheet install Dialog automatically. Import the native Select from `crate::components::foundation_select::select`. The separate Select library uses `select`. Use `topcoat ui add label` for unmodified UI controls.
+Use named arguments for common options, such as `input_type: InputType::Email`, `required: true`, `invalid: true` and `placeholder: "Email"`. Keep event handlers, CSS classes and ARIA relationships in `attrs`. Install `topcoat-blocks add input input_group` for actions. Place `input_group_password_toggle()` or `input_group_copy_button()` inside an `InputGroupAlign::InlineEnd` addon. Set `type="password"` on the input for the visibility toggle. Copy reads the current field value and requires HTTPS or localhost. Dialog, Alert Dialog and Sheet support `close_on_backdrop: true`. Alert Dialog and Sheet install Dialog automatically. Import the native Select from `crate::components::foundation_select::select`. The separate Select library uses `select`. Use `topcoat ui add label` for unmodified UI controls.
 
 Use `topcoat-blocks update input` to refresh a managed component. Preserve local edits. The CLI restores any pristine upstream file it replaced when you remove a component.
 

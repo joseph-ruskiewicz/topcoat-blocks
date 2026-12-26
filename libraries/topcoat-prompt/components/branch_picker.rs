@@ -18,15 +18,15 @@ use super::button::{ButtonSize, ButtonVariant, button};
 /// view! {
 ///     branch_picker(
 ///         branch_picker_previous(
+///             disabled: current == 1,
 ///             attrs: attributes! {
-///                 disabled=(current == 1)
 ///                 @click=$(|_e: Event| branch.decrement())
 ///             }
 ///         )
 ///         branch_picker_count(current: current, total: total)
 ///         branch_picker_next(
+///             disabled: current == total,
 ///             attrs: attributes! {
-///                 disabled=(current == total)
 ///                 @click=$(|_e: Event| branch.increment())
 ///             }
 ///         )
@@ -66,10 +66,16 @@ pub async fn branch_picker(
 #[component]
 pub async fn branch_picker_previous(
     cx: &Cx,
+    /// Prevent interaction with this control.
+    #[default]
+    disabled: bool,
     /// Extra attributes for the `<button>` element.
     #[default]
-    attrs: Attributes,
+    mut attrs: Attributes,
 ) -> Result<impl View> {
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
     Ok(view! {
         button(
             variant: ButtonVariant::Ghost,
@@ -93,10 +99,16 @@ pub async fn branch_picker_previous(
 #[component]
 pub async fn branch_picker_next(
     cx: &Cx,
+    /// Prevent interaction with this control.
+    #[default]
+    disabled: bool,
     /// Extra attributes for the `<button>` element.
     #[default]
-    attrs: Attributes,
+    mut attrs: Attributes,
 ) -> Result<impl View> {
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
     Ok(view! {
         button(
             variant: ButtonVariant::Ghost,

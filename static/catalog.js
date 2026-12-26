@@ -425,6 +425,24 @@
         return plate("Thinking　 • • •");
       case "message":
         return plate("How can I help?");
+      case "checkpoint":
+        return list(["Draft 2", chip("Restore")], ["Before edits", "10:34"]);
+      case "plan":
+        return list(["Release plan", chip("1 of 3")], ["Run tests", "Running"]);
+      case "queue":
+        return list(["Remaining", chip("2")], ["Completed", down]);
+      case "task":
+        return list(["Check links", chip("1.3 s")], ["16 links", "Running"]);
+      case "trace":
+        return list(["Search project", down], ["Read guide.md", chip("Done")]);
+      case "subagent":
+        return list(["Reviewer", chip("Done")], ["Check labels", down]);
+      case "stack_trace":
+        return list(["Missing field", down], ["config.rs", "Line 42"]);
+      case "test_results":
+        return list(["Cart totals", chip("2 tests")], ["1 passed", "1 failed"]);
+      case "questionnaire":
+        return list(["Export as", ""], [chip("PDF"), "Markdown"]);
       case "tool_call":
         return list(["Search files", chip("Done")], ["12 results", down]);
       case "token_usage":
@@ -446,10 +464,7 @@
     const el = document.createElement("article");
     const label = title + (builtin ? " (Topcoat UI)" : "");
     const note = builtin ? "Topcoat UI" : image ? "Template" : "";
-    el.innerHTML = `<button class="sample" aria-label="Preview ${label}">
-        <span aria-hidden="true">${row.lib === "foundations" ? '<iframe loading="lazy" tabindex="-1" inert title="' + label + '" src="/modules/foundations/' + id + '.html"></iframe>' : thumbnail(row)}</span>
-      </button>
-      <div class="catalog-caption">
+    el.innerHTML = `<div class="catalog-caption">
         <a href="${route(row)}" title="View ${label}">${title}</a>
         ${note ? `<small>${note}</small>` : ""}
         <a href="${route(row)}/source" title="View source" aria-label="View ${label} source">${source}</a>
@@ -458,7 +473,10 @@
             ? `<a download href="/${id}.zip" aria-label="Download ${title} ZIP" title="Download ZIP">${glyph('<path d="M12 3v13m-6-6 6 6 6-6M4 18v3h16v-3"/>')}</a>`
             : `<button class="install" aria-label="Copy install command for ${label}" title="${command}">${copy}</button>`
         }
-      </div>`;
+      </div>
+      <button class="sample" aria-label="Preview ${label}">
+        <span aria-hidden="true">${row.lib === "foundations" ? '<iframe loading="lazy" tabindex="-1" inert title="' + label + '" src="/modules/foundations/' + id + '.html"></iframe>' : thumbnail(row)}</span>
+      </button>`;
     el.querySelector(".sample").onclick = () => navigate(route(row));
     el.querySelector(".catalog-caption").append(star(row));
     if (command) {
@@ -1072,7 +1090,7 @@
     if (row.lib === "foundations") {
       if (!watchControl(doc, row.id, log)) return;
     } else if (row.lib === "auth" || (row.lib === "prompt" &&
-        ["feedback_bar", "tool_approval", "copy_button", "suggestion"].includes(row.id))) {
+        ["feedback_bar", "tool_approval", "copy_button", "suggestion", "checkpoint", "questionnaire"].includes(row.id))) {
       // A click in a mock preview doesn't imply a successful operation.
       doc.addEventListener("click", e => {
         const button = e.target.closest("button");
@@ -1193,8 +1211,8 @@
   const foundationGuides = {
     accordion: {
       imports: "accordion::*",
-      usage: "Set <code>open: true</code> on the item readers should see first. Use a shared name for mutually exclusive items. Leave it off to let readers compare answers side by side.",
-      api: "The open flag on accordion_item defaults to false. Pass name through attrs. Items sharing a nonempty name allow only one open panel. The accordion_trigger helper renders the summary and should come first.",
+      usage: "Set <code>open: true</code> on the item readers should see first. Give mutually exclusive items the same <code>name</code>. Leave it off to let readers compare answers side by side.",
+      api: "The open flag on accordion_item defaults to false. Set name on each item to group related disclosures. Items sharing a nonempty name allow only one open panel. The accordion_trigger helper renders the summary and should come first.",
     },
     alert: {
       imports: "alert::*, button::*",
@@ -1216,7 +1234,7 @@
     breadcrumb: {
       imports: "breadcrumb::*, dropdown_menu::*",
       usage: "Mark the current page once. Collapse intermediate levels into a menu and keep decorative separators out of the accessible name.",
-      api: "breadcrumb_list groups items. Use breadcrumb_link for ancestors, breadcrumb_page for the current location and breadcrumb_ellipsis inside a named menu trigger. The example applies inert=(true) to the inactive page so its links stay out of the tab order.",
+      api: "Pass href and an optional target to breadcrumb_link. breadcrumb_list groups items. Use breadcrumb_link for ancestors, breadcrumb_page for the current location and breadcrumb_ellipsis inside a named menu trigger. The example applies inert=(true) to the inactive page so its links stay out of the tab order.",
       extra: "topcoat-blocks add dropdown_menu",
     },
     collapsible: {
@@ -1227,7 +1245,7 @@
     dialog: {
       imports: "dialog::*",
       usage: "Call showModal() on a closed dialog. Focus the first editable field, keep actions visible during scrolling and restore focus to the opener on close.",
-      api: "The required open argument accepts a boolean or a runtime expression. Wrap the panel in dialog_content. Put autofocus=(true) on the control that should receive focus when the dialog opens. A form with method=dialog sets the dialog’s returnValue to the submit button’s value.",
+      api: "Set label to name the dialog or use aria-labelledby in attrs to reference a heading. The required open argument accepts a boolean or a runtime expression. Wrap the panel in dialog_content. Put autofocus=(true) on the control that should receive focus when the dialog opens. A form with method=dialog sets the dialog’s returnValue to the submit button’s value.",
     },
     direction: {
       imports: "direction::*",
@@ -1243,24 +1261,23 @@
     label: {
       imports: "label::*, checkbox::*",
       usage: "Click the label to focus a text field or toggle a checkbox. Keep the label next to its control or wrap the control directly.",
-      api: "Set the label’s <code>for</code> attribute through <code>attrs</code> to match the input’s <code>id</code>. A wrapping label associates its nested control without an id.",
+      api: "Set <code>for_id</code> to match the input’s <code>id</code>. A wrapping label associates its nested control without an id.",
       extra: "topcoat-blocks add checkbox",
     },
     pagination: {
       imports: "pagination::*",
       usage: "Provide real page URLs in your app. The preview switches pages locally and removes href from unavailable arrows.",
-      api: "pagination_link uses active to mark the current page. Give icon links an aria-label and pair aria-disabled with an inert link at each boundary.",
-      extra: "topcoat-blocks add button",
+      api: "pagination_link uses active to mark the current page. Set href on links and arrows. Set disabled: true at a boundary to omit the destination and mark the link unavailable.",
     },
     popover: {
       imports: "foundation_popover::*, floating::FloatingAlign",
       usage: "Match the trigger target to the panel id. Focus the project name on open and use Escape to cancel changes.",
-      api: "Match the trigger’s target to the content’s id. The panel defaults to FloatingSide::Bottom and FloatingAlign::Center. Use Start or End to align an edge with the trigger. Put autofocus=(true) and required=(true) on the project input to focus it and require a value.",
+      api: "Set label on popover_content. Match the trigger’s target to the content’s id. The panel defaults to FloatingSide::Bottom and FloatingAlign::Center. Use Start or End to align an edge with the trigger. Put autofocus=(true) and required=(true) on the project input to focus it and require a value.",
     },
     progress: {
       imports: "progress::*",
       usage: "Label the task, show the amount completed and omit value when the total is unknown. The interactive example advances in quarters.",
-      api: "value is the completed amount out of max, which defaults to 100. An omitted value is indeterminate. Zero means work has yet to start.",
+      api: "Use label for an accessible task name. The value is the completed amount out of max, which defaults to 100. An omitted value is indeterminate. Zero means work has yet to start.",
     },
     scroll_area: {
       imports: "scroll_area::*",
@@ -1275,12 +1292,12 @@
     sheet: {
       imports: "sheet::*",
       usage: "Open a panel from the edge closest to the action. Keep the close control above a scrollable body and name icon buttons.",
-      api: "The required open argument accepts a boolean or runtime expression. Use autofocus=(true) on the initial focus target inside the sheet. The side on sheet_content defaults to SheetSide::Right and also accepts Left, Top or Bottom.",
+      api: "Pass label to name the sheet. The required open argument accepts a boolean or runtime expression. Use autofocus=(true) on the initial focus target inside the sheet. The side on sheet_content defaults to SheetSide::Right and also accepts Left, Top or Bottom.",
     },
     sidebar: {
       imports: "foundation_sidebar::*",
       usage: "Try Alt+B to toggle the navigation. Keep labels accessible in icon mode and restore focus after dismissing the mobile drawer.",
-      api: "The sidebar starts open on desktop and closed on mobile. The side defaults to Left. SidebarCollapsible defaults to Offcanvas and also accepts Icon or None. Pass drawer attributes through sheet_attrs. Set autofocus=(true) on the mobile close button to focus it when the drawer opens.",
+      api: "Use href on sidebar_menu_sub_button for nested destinations. The sidebar starts open on desktop and closed on mobile. The side defaults to Left. SidebarCollapsible defaults to Offcanvas and also accepts Icon or None. Pass drawer attributes through sheet_attrs. Set autofocus=(true) on the mobile close button to focus it when the drawer opens.",
     },
     skeleton: {
       imports: "skeleton::*",
@@ -1290,19 +1307,19 @@
     spinner: {
       imports: "spinner::*, button::*, input_group::*, input::*, badge::*",
       usage: "Use a single status message for loading. Hide the icon from assistive technology when the adjacent text already describes the work.",
-      api: "The size defaults to Length::em(1.0) and the accessible label defaults to “Loading”. Use aria-hidden=\"true\" on a decorative spinner. Set disabled=(true) on the button to prevent repeat submissions.",
+      api: "The size defaults to Length::em(1.0) and the accessible label defaults to “Loading”. Use decorative: true when surrounding text announces the status. Pass loading: true to the button to prevent repeat submissions.",
       extra: "topcoat-blocks add button input_group input\ntopcoat ui add badge",
     },
     table: {
       imports: "table::*, badge::*",
       extra: "topcoat ui add badge",
       usage: "Use a caption and column headers for readable data. On small screens, scroll the table inside its own region. For sorting or filtering, see Data Grid.",
-      api: "Compose table_header, table_body and an optional table_footer with rows. Use scope on header cells and name each row action with its record.",
+      api: "Compose table_header, table_body and an optional table_footer with rows. Use label on a table without a caption. Set scope on header cells with TableScope::Row, Col, RowGroup or ColGroup. Use rowspan and colspan on table_cell to span multiple rows or columns.",
     },
     textarea: {
       imports: "textarea::*, field::*",
       usage: "Use <code>disabled: true</code> for archived notes and <code>required: true</code> for a message that cannot be empty. Connect instructions or validation errors with aria-describedby. Enter adds a line break. The submit button sends the full value to the local preview.",
-      api: "The disabled and required flags default to false. Disabled fields are omitted from submission. Required fields need a value. Set rows, name and aria-invalid through attrs. Supply initial text as child content and read the live value from the form.",
+      api: "The disabled and required flags default to false. Disabled fields are omitted from submission. Required fields need a value. Use name, rows, maxlength and placeholder to configure the field. Use readonly for selectable text that still submits. Set invalid to expose an error. Supply initial text as child content and read the live value from the form.",
       extra: "topcoat-blocks add field",
     },
     typography: {
@@ -1313,13 +1330,13 @@
     alert_dialog: {
       imports: "alert_dialog::*, dialog::*",
       usage: "Open the dialog with showModal(). Use method=dialog actions and check returnValue on close. Only confirm should apply a destructive change. Reset the value before reopening.",
-      api: "The required open argument controls visibility. Set compact to true for a narrower panel. The alert_dialog_actions helper requires confirm text and defaults the cancel label to “Cancel”. Cancel receives initial focus. The buttons set returnValue to cancel or confirm.",
+      api: "Pass label to name the alert dialog. The required open argument controls visibility. Set compact to true for a narrower panel. The alert_dialog_actions helper requires confirm text and defaults the cancel label to “Cancel”. Cancel receives initial focus. The buttons set returnValue to cancel or confirm.",
       install: "Includes Dialog. The examples simulate confirmation without changing data.",
     },
     avatar: {
       imports: "avatar::*",
       usage: "Give the avatar one accessible name and leave its image alt empty when the wrapper already supplies it. The shared script hides unavailable images so the initials remain visible.",
-      api: "AvatarSize defaults to Md and also accepts Sm and Lg. avatar_group takes a label and children. avatar_count describes the number of additional members. avatar_status takes a label and optional away flag.",
+      api: "Pass label to name the avatar as an image. Pass src and alt to avatar_image. AvatarSize defaults to Md and also accepts Sm and Lg. avatar_group takes a label and children. avatar_count describes the number of additional members. avatar_status takes a label and optional away flag.",
       install: "Replace the example photo with your own image.",
     },
     calendar: {
@@ -1426,9 +1443,18 @@
       pie_chart: "Create a PieSlice for each part of the total. Give each slice a label and a nonnegative value in the same units. Use value_header to name those units in the data table.",
     },
     prompt: {
+      checkpoint: "Save the draft in your app before offering Restore. The example swaps local text. Confirm destructive changes and check ownership on the server before restoring a saved turn.",
+      plan: "Supply the proposed steps in execution order. Replace their statuses as work finishes. The plan computes progress from the list so the count stays in sync.",
+      questionnaire: "Ask a focused question before the next turn. Use a unique name per question and read the values with FormData.getAll(name). Send only answers the user confirms.",
+      queue: "Pass the current queue from your application. Expand Completed to review finished items. A failed item stays in the remaining list until your app resolves it.",
+      stack_trace: "Show a short error summary first. Supply frames in call order and remove secrets, private paths and customer data before rendering.",
+      subagent: "Group events by worker ID. Give each subagent a short assignment and show its result below the supporting actions. Your app starts and monitors the work.",
+      task: "Append trace_step children as your app receives task events. Update status and elapsed time from the same run. The log announces additions to assistive technology.",
+      test_results: "Render one panel per suite. Pass structured cases from your test runner, keeping failure messages short and free of credentials. The component calculates totals.",
+      trace: "Use one trace per operation. Show observable actions, timings and results that the reader can verify. Keep private model reasoning and sensitive logs out of the page.",
       artifact: "Give the preview a title and pass the content as children. Set open to true to show the document immediately.",
       attachment: "Place one attachment per file inside attachments. Supply a preview URL for thumbnails. If the chip is removable, handle the click through remove_attrs to update your file list too.",
-      branch_picker: "Keep the selected answer number in your app. The example counts from one, then subtracts one to look up the text. Update the message and its copy action together when the reader changes versions.",
+      branch_picker: "Keep the selected answer number in your app. The example counts from one, then subtracts one to look up the text. Disable the previous or next button at each boundary with disabled: true.",
       chain_of_thought: "Group reader-facing progress updates into steps. Give each step a short trigger label and put supporting details in its content. Set default_open on the step readers should see first.",
       code_block: "Pass the original text as code and use language to label it. The copy button copies the original text, including line breaks.",
       context_meter: "Pass the tokens already used and the model’s context limit for the same conversation. Update both values when the user switches models.",
@@ -1440,14 +1466,14 @@
       markdown: "Pass Markdown text as source. The server renders the headings, lists, tables and fenced code blocks in the example.",
       message: "Set the role for each message and put its body in message_content. Add message_actions for controls that apply to that message.",
       message_edit: "Pass the original message as text. Track edits through input_attrs, save the draft on submit and use cancel_attrs to discard changes.",
-      model_selector: "Supply native option elements and group models by provider with optgroup. Read the selected value on change and use it for the next request.",
+      model_selector: "Supply native option elements and group models by provider with optgroup. Use effort_selector for a separate reasoning budget and offer only levels supported by the current model.",
       prompt_file_upload: "Wrap the composer in file_upload. Read the selected files on the input’s change event and handle uploads in your app. Set multiple to allow more than one attachment.",
-      prompt_input: "Enter submits the form and Shift+Enter adds a line break. Track the draft on input and clear it only after your app accepts the message.",
+      prompt_input: "Enter submits the form and Shift+Enter adds a line break. Set placeholder on prompt_input_textarea. Use readonly to keep a draft selectable and disabled to block interaction. Give icon buttons a label.",
       reasoning: "Use streaming while a public progress summary is updating. Set open: true to show the completed summary expanded when streaming finishes.",
       sources: "Pass the number of references as count and place a source with a title and URL inside sources_content for each reference. Use open: true to display the list immediately.",
       steps: "Use steps_trigger for the short summary and put the individual actions in the expandable section. Set default_open to show the list initially.",
       suggestion: "Set prompt to the full text of the suggestion. Read the button’s value on click to fill the draft or submit it. A shorter label can appear on the button.",
-      system_message: "Choose the variant that matches the notice. Add an action only when there’s something the reader can do, such as retrying a failed request.",
+      system_message: "Choose the variant that matches the notice. Pass href to system_message_cta for a link, or attach a click handler to retry in place.",
       text_shimmer: "Wrap a short status label while work is in progress. Replace it with plain text or the result when the work finishes.",
       thinking_bar: "Show the bar while a response is pending. Set stop_label to offer an action and handle it through stop_attrs so your app can request an answer immediately.",
       token_usage: "Pass the total input tokens and generated output tokens for one reply. Cached tokens are already included in input, so don’t add them again.",
@@ -1460,7 +1486,7 @@
       search_select: "Pass true to Choices::new for multiple selections. Read the selected labels from selectionchange. For remote results, handle selectsearch and dispatch selectoptions with the new options.",
     },
     foundations: {
-      input: "Set the input type, name and autocomplete hint through attrs. Give the control a visible label or an aria-label. Use type=\"password\" to mask the value.",
+      input: "Choose an InputType and pass name, placeholder, value and autocomplete directly. Use InputType::Password to mask a value. Keep a visible label or supply aria-label through attrs.",
       floating: "Floating supplies positioning options for panels. This example passes FloatingSide::Top to popover_content to open above its trigger. The browser can flip the panel if space is limited.",
       tabs: "Set hidden: true on inactive tabs_content panels. Match each tab’s aria-controls to its panel ID. Use the arrow keys, Home or End to select a panel and listen for tabchange. Set aria-orientation to vertical for Up and Down navigation.",
       dropdown_menu: "Match the trigger target to the menu ID. Use Up or Down to open the menu and move between actions. Escape closes the current menu and returns focus to its trigger.",
@@ -1517,56 +1543,58 @@
         select: ['Use select for native options. Use custom_select with select_option for icons, groups and rich labels. Include <code>&lt;span data-value=""&gt;&lt;/span&gt;</code> inside a custom trigger for the selected label.', "foundation_select::{select, custom_select, select_trigger, select_option, select_group}"],
         combobox: ["Use select_option and select_group to build a searchable list. Set multiple to collect several values under one name. Only the Input Group example needs input_group.", "combobox::combobox, foundation_select::{select_group, select_option}, input_group::*"],
         button: [
-          'Choose a variant and size, then pass text or an icon as children. Give icon-only buttons an <code>aria-label</code>. Use <code>type="button"</code> for actions inside forms and <code>type="submit"</code> to submit. Use an anchor with <code>button_variants</code> for navigation.',
+          'Choose a variant and size, then pass text or an icon as children. Give icon-only buttons an <code>aria-label</code>. Use <code>button_type: ButtonType::Button</code> inside forms for actions, or <code>ButtonType::Submit</code> to submit. Use an anchor with <code>button_variants</code> for navigation.',
           "button::*, spinner::spinner",
         ],
         button_group: [
           'Give related actions a shared label. Set the size on each button. Place menu and popover triggers inside the group and their panels outside it. Nest groups to separate sets of actions. For persistent selections, use Toggle Group.',
-          "button::*, button_group::*, checkbox::checkbox, dropdown_menu::*, floating::FloatingAlign, foundation_popover::*, foundation_select::select, input::input, input_group::*",
+          "button::*, button_group::*, checkbox::checkbox, dropdown_menu::*, floating::FloatingAlign, foundation_popover::*, foundation_select::select, input::{input, InputType}, input_group::*",
         ],
         checkbox: [
-          'Pass <code>checked</code>, <code>required</code> or <code>disabled</code> through attrs. Give the input a label. Use <code>indeterminate: true</code> for a partial selection. Checkbox Group maintains the parent state automatically for lists and tables.',
+          'Set <code>checked: true</code> for an initial selection. Use <code>required: true</code> for consent. Give the input a label. Use <code>indeterminate: true</code> for a partial selection. Checkbox Group maintains the parent state automatically for lists and tables.',
           "checkbox::checkbox, checkbox_group::checkbox_group, field::*",
         ],
         checkbox_group: [
-          'Give each checkbox a distinct value. Pass a shared name to the group and read selections with <code>new FormData(form).getAll(name)</code>. Add an unnamed checkbox with <code>data-select-all</code> for a parent that reflects all enabled children.',
+          'Give each checkbox a distinct value. Pass a shared name to the group and read selections with <code>new FormData(form).getAll(name)</code>. Add an unnamed checkbox with <code>select_all: true</code> for a parent that reflects all enabled children.',
           "checkbox::checkbox, checkbox_group::checkbox_group, field::*",
         ],
         radio_group: [
-          'Use one name per group. Pass <code>value</code> and label content directly to each item. For a choice card or an external label, pass the native value inside <code>attrs</code> instead. Group defaults and form reset use the shared script.',
+          'Use one name per group. Pass <code>value</code> and label content directly to each item. Set checked for the initial choice or disabled for unavailable items. For a choice card or an external label, pass the native value inside <code>attrs</code> instead. Group defaults and form reset use the shared script.',
           "radio_group::*, field::*",
         ],
         switch: [
-          'Use a switch for a setting that takes effect immediately. Pass <code>checked</code> for an initial on state and listen for <code>change</code> to read <code>event.target.checked</code>. The thumb follows the text direction.',
+          'Use a switch for a setting that takes effect immediately. Pass <code>checked</code> for an initial on state and listen for <code>change</code> to read <code>event.target.checked</code>. Set value to control what a checked switch submits.',
           "switch::{switch, SwitchSize}, field::*",
         ],
         field: [
           'Wrap one control and its text in <code>field_choice</code> for a clickable card. Use spans inside the label and link supporting text with <code>aria-describedby</code>.',
-          "field::*, input::input, checkbox::checkbox, radio_group::*, switch::switch, textarea::textarea, foundation_select::select, slider::slider, input_group::*",
+          "field::*, input::{input, InputType}, checkbox::checkbox, radio_group::*, switch::switch, textarea::textarea, foundation_select::select, slider::slider, input_group::*",
         ],
         toggle: [
           'Use a toggle for an action that stays on until you switch it off. Add <code>checked</code> to start selected and listen for the native <code>change</code> event. Give an icon-only toggle an <code>aria-label</code>. The bookmark example uses <code>peer-checked:fill-current</code> to fill the icon when selected.',
           "toggle::{toggle, ToggleSize, ToggleVariant}",
         ],
         toggle_group: [
-          'By default, only one toggle can be active. Set <code>required</code> to keep one selected or use <code>ToggleGroupMode::Multiple</code> for independent choices. Give each toggle the same name and a distinct value. Mark initial selections with <code>checked</code>. Read <code>new FormData(form).getAll(name)</code> on submit or listen for <code>change</code> as in the font weight example.</p><p>Tab into the group, use the arrow keys to move focus, and press Space to change a selection. Home and End move to the first and last enabled items.',
+          'By default, only one toggle can be active. Set <code>required</code> to keep one selected or use <code>ToggleGroupMode::Multiple</code> for independent choices. Give the group a name and each toggle a distinct value. Mark initial selections with <code>checked</code>. Read <code>new FormData(form).getAll(name)</code> on submit or listen for <code>change</code> as in the font weight example.</p><p>Tab into the group, use the arrow keys to move focus, and press Space to change a selection. Home and End move to the first and last enabled items.',
           "toggle::{toggle, ToggleSize, ToggleVariant}, toggle_group::{toggle_group, ToggleGroupMode, ToggleGroupOrientation}",
         ],
       }[row.id];
       panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Keep the imports your example uses. Place the example inside <code>view!</code>.</p>");
       panel.append(copyable(`use crate::components::{${imports}};\nuse topcoat::{icon::{icon, iconify::iconify_icon}, view::{attributes, view}};`, "rust"));
     }
+    if (row.lib === "foundations" && row.id === "input")
+      panel.append(copyable("use crate::components::input::{input, InputType};", "rust"));
     if (row.lib === "foundations" && row.id === "field")
       panel.insertAdjacentHTML("beforeend",
-        "<p>Choose one example below. Match each label’s <code>for</code> to the control’s <code>id</code> and link supporting text with <code>aria-describedby</code>. Responsive fields switch to a row when their <code>field_group</code> has enough space.</p>");
+        "<p>Choose one example below. Match each label’s <code>for_id</code> to the control’s <code>id</code> and link supporting text with <code>aria-describedby</code>. Responsive fields switch to a row when their <code>field_group</code> has enough space.</p>");
     if (row.lib === "foundations" && row.id === "input_group") {
       panel.insertAdjacentHTML("beforeend",
         "<p>Place the input or textarea first so keyboard users reach it before any actions. Use <code>InlineStart</code> and <code>InlineEnd</code> for the sides, or <code>BlockStart</code> and <code>BlockEnd</code> for rows above and below. Set <code>disabled</code> on the group to disable every control.</p><p>For password visibility, start with <code>type=&quot;password&quot;</code> and place <code>input_group_password_toggle()</code> in an end addon. Add <code>input_group_copy_button()</code> alongside it to copy the current value, even while masked. Clipboard access requires HTTPS or localhost.</p>");
-      panel.append(copyable("use crate::components::{input::input, input_group::*, kbd::kbd, spinner::spinner, textarea::textarea};\nuse topcoat::{icon::{icon, iconify::iconify_icon}, view::{attributes, view}};", "rust"));
+      panel.append(copyable("use crate::components::{input::{input, InputType}, input_group::*, kbd::kbd, spinner::spinner, textarea::textarea};\nuse topcoat::{icon::{icon, iconify::iconify_icon}, view::{attributes, view}};", "rust"));
     }
     if (row.lib === "foundations" && row.id === "input_otp") {
       panel.insertAdjacentHTML("beforeend",
-        "<p>The default is a six-digit code. Set <code>pattern</code> to allow letters or a mix of letters and numbers. Use <code>group_size</code> to show separators. Pasting <code>123-456</code> into a six-digit field submits <code>123456</code>.</p>");
+        "<p>Pass <code>required: false</code> for an optional code. The default is a required six-digit code. Set <code>pattern</code> to allow letters or a mix of letters and numbers. Use <code>group_size</code> to show separators. Pasting <code>123-456</code> into a six-digit field submits <code>123456</code>.</p>");
       panel.append(copyable("use crate::components::input_otp::{input_otp, OtpPattern};\nuse topcoat::view::{attributes, view};", "rust"));
     }
     if (row.lib === "prompt" && row.id === "copy_button") {
@@ -1578,7 +1606,7 @@
       panel.append(copyable("topcoat-blocks add input input_group"));
       panel.append(copyable(`input_group(
     label: "Share link",
-    input(attrs: attributes! { aria-label="Link" value="https://example.com/share" })
+    input(value: "https://example.com/share", attrs: attributes! { aria-label="Link" })
     input_group_addon(
         align: InputGroupAlign::InlineEnd,
         input_group_copy_button()
@@ -1765,6 +1793,7 @@
   // Each set of registry names links both ways. Keep distinct controls such as
   // foundation_select and select separate even when their page IDs match.
   const relatedSets = [
+    "input input_group input_otp field",
     "accordion foundation_tabs",
     "alert badge",
     "aspect_ratio image",
@@ -1785,7 +1814,6 @@
     "table dropdown_menu",
     "textarea field",
     "typography markdown_reader",
-    "input input_group input_otp field",
     "label field",
     "label checkbox",
     "input textarea",
@@ -1907,6 +1935,16 @@
     "message_inbox comment_thread mention_input",
     "comment_thread reaction_bar feedback_bar",
     "presence_bar activity_feed",
+    "checkpoint conversation branch_picker",
+    "trace task subagent",
+    "trace steps tool_call",
+    "subagent agent_run tool_call",
+    "plan queue task",
+    "queue agent_run",
+    "test_results stack_trace terminal_console",
+    "stack_trace tool_call",
+    "test_results task",
+    "questionnaire prompt_input suggestion",
     "conversation message system_message",
     "message message_edit branch_picker",
     "conversation prompt_input",
@@ -2011,20 +2049,20 @@
           const guide = {
             select: "custom_select supports selected, placeholder, clearable, required, disabled, invalid and align_item. Each select_option has a value and a label. Group options with select_group. Arrow keys move through enabled choices, Enter selects and Escape closes. Listen for change on the underlying select.",
             combobox: "auto_highlight and clearable default to true. Set multiple for tags or inline to keep results visible. Filtering matches labels and keywords. Use arrows and Enter to choose a result. Escape closes the popup. Read the underlying select on change or use new FormData(form).getAll(name) for multiple values.",
-            checkbox: 'The native checkbox accepts <code>name</code>, <code>value</code>, checked, required and disabled through <code>attrs</code>. <code>indeterminate</code> defaults to false. The script sets the DOM property on load and reset. The mixed mark is visual and does not change the submitted checked value.',
-            checkbox_group: '<code>label</code> names the fieldset. An optional <code>name</code> applies to its children. Set <code>min</code> for form validation and <code>max</code> to cap selections. Both default to zero (no limit). The <code>data-select-all</code> checkbox counts enabled items only, selects up to the cap and clears the selection on the next click. The parent is never submitted. Set <code>disabled: true</code> to disable the entire group.',
-            radio_group: '<code>name</code> groups the native radios. Supply <code>label</code> or aria-labelledby. <code>default_value</code> matches an item value. <code>disabled</code> and <code>required</code> default to false. <code>RadioGroupOrientation</code> supports Vertical (default) and Horizontal. <code>spacing</code> defaults to 3 in quarter-rem units. Pass a nonempty <code>value</code> to create an inline label around the item and its children. Without it, the item renders the original standalone control.',
-            switch: '<code>SwitchSize</code> supports Sm, Md (default) and Lg. Pass name, value, checked, disabled and required through <code>attrs</code>. The input has <code>role="switch"</code>. Use a class on the wrapper to customize <code>--primary</code> for the on color.',
-            field: '<code>FieldOrientation</code> defaults to Vertical. Horizontal places the label beside the control. Responsive switches to a row when the surrounding <code>field_group</code> has enough space. <code>field_choice</code> renders a label around one control and its text. It reflects checked, disabled, focus and invalid states. Pass extra label attributes through <code>attrs</code>. Avoid nesting other labels or buttons inside it.',
+            checkbox: 'The checkbox accepts name, value, checked, required, disabled and invalid directly. Set select_all on the parent checkbox in a group. <code>indeterminate</code> defaults to false. The script sets the DOM property on load and reset. The mixed mark is visual and does not change the submitted checked value.',
+            checkbox_group: '<code>label</code> names the fieldset. An optional <code>name</code> applies to its children. Set <code>min</code> for form validation and <code>max</code> to cap selections. Both default to zero (no limit). The <code>select_all: true</code> checkbox counts enabled items only, selects up to the cap and clears the selection on the next click. The parent is never submitted. Set <code>disabled: true</code> to disable the entire group.',
+            radio_group: 'Use invalid on the group or an individual item. Set checked or disabled on radio_group_item for its initial state. <code>name</code> groups the native radios. Supply <code>label</code> or aria-labelledby. <code>default_value</code> matches an item value. <code>disabled</code> and <code>required</code> default to false. <code>RadioGroupOrientation</code> supports Vertical (default) and Horizontal. <code>spacing</code> defaults to 3 in quarter-rem units. Pass a nonempty <code>value</code> to create an inline label around the item and its children. Without it, the item renders the original standalone control.',
+            switch: '<code>SwitchSize</code> supports Sm, Md (default) and Lg. Pass name, value, checked, disabled, required and invalid directly. The input has <code>role="switch"</code>. Use a class on the wrapper to customize <code>--primary</code> for the on color.',
+            field: '<code>FieldOrientation</code> defaults to Vertical. Use for_id on field_label to target a control. Set invalid on field for error styling and on the control for accessibility. Horizontal places the label beside the control. Responsive switches to a row when the surrounding <code>field_group</code> has enough space. <code>field_choice</code> renders a label around one control and its text. It reflects checked, disabled, focus and invalid states. Pass extra label attributes through <code>attrs</code>. Avoid nesting other labels or buttons inside it.',
           }[row.id];
           if (guide && ["select", "combobox"].includes(row.id)) panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p>");
-          else if (guide) panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Set <code>aria-invalid=&quot;true&quot;</code> on an invalid input and connect its error message with <code>aria-describedby</code>.</p>");
+          else if (guide) panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Set <code>invalid: true</code> on an invalid control and connect its error message with <code>aria-describedby</code>.</p>");
         }
         if (row.lib === "foundations" && row.id === "button")
           panel.insertAdjacentHTML("beforeend",
             '<p><code>ButtonVariant</code> defaults to <code>Primary</code>. Other styles are Secondary, Outline, Ghost, Destructive and Link.</p>' +
             '<p><code>ButtonSize</code> supports Xs, Sm, Md (default), Lg, IconXs, IconSm, Icon and IconLg. The square sizes match the four text heights.</p>' +
-            '<p><code>child</code> holds the label and icons. Mark icons with <code>data-icon="inline-start"</code> or <code>data-icon="inline-end"</code> for direction-aware padding. Pass native attributes such as type, disabled and aria-busy through <code>attrs</code>. Add <code>style="border-radius:9999px"</code> for a pill.</p>' +
+            '<p><code>child</code> holds the label and icons. Mark icons with <code>data-icon="inline-start"</code> or <code>data-icon="inline-end"</code> for direction-aware padding. Set <code>button_type</code> to ButtonType::Button, Submit or Reset. Omit it to keep native form behavior. Set disabled to block interaction. The loading flag disables the button and sets aria-busy. Supply the progress label or spinner as a child. Add <code>style="border-radius:9999px"</code> for a pill.</p>' +
             '<p><code>button_variants(variant, size)</code> returns the same classes for links and other controls. Link changes appearance only.</p>');
         if (row.lib === "foundations" && row.id === "button_group")
           panel.insertAdjacentHTML("beforeend",
@@ -2034,30 +2072,30 @@
           panel.insertAdjacentHTML("beforeend",
             '<p><code>ToggleVariant</code> supports <code>Default</code> and <code>Outline</code>. <code>ToggleSize</code> supports Sm, Md (default) and Lg. Pass text, icons or both as children.</p>' +
             '<p><code>ToggleKind::Independent</code> (default) uses a checkbox. <code>Exclusive</code> uses a radio input with a shared name. Use independent children inside Toggle Group.</p>' +
-            '<p>Pass name, value, checked, disabled and aria-label through <code>attrs</code>. The class attribute styles the label. Set <code>--primary</code> and <code>--primary-foreground</code> there to customize the selected colors. Direct children can use <code>peer-checked:</code> styles.</p>' +
+            '<p>Pass name, value, checked and disabled directly. Keep aria-label in <code>attrs</code>. The class attribute styles the label. Set <code>--primary</code> and <code>--primary-foreground</code> there to customize the selected colors. Direct children can use <code>peer-checked:</code> styles.</p>' +
             '<p><code>toggle::toggle_group</code> is deprecated. Use <a href="/components/foundations/toggle_group/api">Toggle Group</a> for managed selection.</p>');
         if (row.lib === "foundations" && row.id === "toggle_group")
           panel.insertAdjacentHTML("beforeend",
             '<p><code>label</code> names the fieldset. <code>ToggleGroupMode::Single</code> (default) permits one checked option. <code>Multiple</code> allows several. Set <code>required: true</code> to prevent clearing the last selection and reject empty submissions.</p>' +
             '<p><code>variant: ToggleVariant::Outline</code> outlines all items. Default preserves individual borders. Set <code>size</code> to ToggleSize::Sm, Md or Lg to override the child sizes. <code>spacing</code> defaults to 2 in quarter-rem units. Zero joins adjacent borders.</p>' +
             '<p><code>ToggleGroupOrientation</code> supports Horizontal (default) and Vertical. The older <code>vertical: true</code> still forces vertical layout. Arrow keys follow the axis and text direction, skip disabled items and wrap unless <code>loop_focus: false</code>.</p>' +
-            '<p>Pass fieldset attributes through <code>attrs</code>. Set <code>disabled: true</code> on the group to disable every input or pass disabled to a single toggle. Both disabled and required default to false. The shared script manages selection and keyboard focus.</p>');
+            '<p>The group name applies to every child toggle when the shared script initializes. Set <code>disabled: true</code> on the group to disable every input or pass disabled to a single toggle. Both disabled and required default to false. The shared script manages selection and keyboard focus.</p>');
         if (row.lib === "foundations" && row.id === "input_group")
           panel.insertAdjacentHTML("beforeend",
-            "<p>The required <code>label</code> names the fieldset. Pass <code>disabled</code> through its <code>attrs</code> to disable all controls.</p><p><code>InputGroupAlign</code> supports <code>InlineStart</code> (default), <code>InlineEnd</code>, <code>BlockStart</code> and <code>BlockEnd</code>.</p>" +
+            "<p>The required <code>label</code> names the fieldset. Set <code>disabled: true</code> to disable the control and all addon buttons together.</p><p><code>InputGroupAlign</code> supports <code>InlineStart</code> (default), <code>InlineEnd</code>, <code>BlockStart</code> and <code>BlockEnd</code>.</p>" +
             "<p><code>InputGroupButtonSize</code> supports <code>Xs</code>, <code>Sm</code> (default), <code>IconXs</code> and <code>IconSm</code>. Buttons default to <code>type=button</code>. Give icon buttons an accessible name with <code>aria-label</code>.</p>" +
             "<p>Use <code>input_group_text</code> inside an addon for prefixes and suffixes. Wrap a custom editor in <code>input_group_control</code> to receive focus when a passive addon is clicked.</p>" +
             "<p><code>input_group_password_toggle()</code> switches a password input between masked and visible. <code>input_group_copy_button()</code> copies the current input or textarea value, including read-only text. Both take optional button attributes through <code>attrs</code> and act only on their own group. Clipboard access requires HTTPS or localhost.</p>");
         if (row.lib === "foundations" && row.id === "input_otp")
           panel.insertAdjacentHTML("beforeend",
-            "<p>The required <code>name</code> identifies the submitted code and <code>label</code> names the input. Separators are excluded from the value.</p><p><code>digits</code> sets the length from 1 to 12 characters and defaults to 6. Set <code>group_size</code> to 0 for no grouping or 3 for groups of three. The default separator is an en dash (–).</p><p><code>OtpPattern::Digits</code> accepts 0–9 and uses a numeric keyboard. <code>OtpPattern::Letters</code> accepts A–Z and a–z. <code>OtpPattern::Alphanumeric</code> accepts both letters and digits. Letter case is preserved.</p>");
+            "<p>The required <code>name</code> identifies the submitted code and <code>label</code> names the input. Set placeholder and value directly. The code is required by default. Pass required: false for optional codes. Use disabled to prevent editing and invalid to mark a rejected code. Separators are excluded from the value.</p><p><code>digits</code> sets the length from 1 to 12 characters and defaults to 6. Set <code>group_size</code> to 0 for no grouping or 3 for groups of three. The default separator is an en dash (–).</p><p><code>OtpPattern::Digits</code> accepts 0–9 and uses a numeric keyboard. <code>OtpPattern::Letters</code> accepts A–Z and a–z. <code>OtpPattern::Alphanumeric</code> accepts both letters and digits. Letter case is preserved.</p>");
         if (row.lib === "foundations" && row.id === "slider")
           panel.insertAdjacentHTML("beforeend",
             "<p><code>show_labels</code> defaults to <code>false</code>. Set it to <code>true</code> to show a scale starting at <code>min</code>.</p>" +
             "<p><code>label_step</code> sets the distance between labels. If omitted or zero, it uses <code>step</code>. Only <code>step</code> controls how far the thumb moves. The scale skips intermediate labels when they would overlap.</p>");
         if (row.lib === "foundations" && row.id === "input")
           panel.insertAdjacentHTML("beforeend",
-            "<p>Pass native attributes and event handlers through <code>attrs</code>. The default type is <code>text</code>. Use <code>type=&quot;password&quot;</code> to mask text and <code>aria-invalid=&quot;true&quot;</code> for the error style. Add actions with <a href='/components/foundations/input_group/api'>Input Group</a>.</p>");
+            "<p>Use <code>attrs</code> for additional attributes and event handlers. The default type is text. Set <code>input_type</code> to InputType::Email, Password, Number, Search, Date, File or another native input type. Use name and value for form data, placeholder and autocomplete for hints, and disabled, readonly, required and invalid for state. Add actions with <a href='/components/foundations/input_group/api'>Input Group</a>.</p>");
         if (supportsBackdrop(row))
           panel.insertAdjacentHTML(
             "beforeend",

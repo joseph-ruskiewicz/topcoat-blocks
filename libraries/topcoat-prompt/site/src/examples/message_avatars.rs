@@ -18,9 +18,7 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
         <div class="flex w-full flex-col gap-6">
             message(
                 role: MessageRole::User,
-                // The image covers the initials. The message names its author nearby, so
-                // `alt` stays empty here; give it text when nothing else does.
-                message_avatar(src: Some(PORTRAIT), fallback: "AM")
+                message_avatar(src: Some(PORTRAIT), alt: "Alex Morgan", fallback: "AM")
                 message_content("Is it too late to plant garlic?")
             )
             message(

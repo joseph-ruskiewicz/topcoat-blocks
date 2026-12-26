@@ -73,8 +73,8 @@ async fn composer(cx: &Cx) -> Result<impl View> {
                     })
                 },
                 prompt_input_textarea(
+                    placeholder: "Ask for a packing list…",
                     attrs: attributes! {
-                        placeholder="Ask for a packing list…"
                         :value=$(draft.get())
                         @input=$(|e: Event| draft.set(e.target.value))
                     }

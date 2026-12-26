@@ -61,17 +61,13 @@ async fn answer(cx: &Cx) -> Result<impl View> {
                     branch_picker(
                         label: "Answer versions",
                         branch_picker_previous(
-                            attrs: attributes! {
-                                disabled=(current == 1)
-                                @click=$(|_e: Event| shown.decrement())
-                            }
+                            disabled: current == 1,
+                            attrs: attributes! { @click=$(|_e: Event| shown.decrement()) }
                         )
                         branch_picker_count(current: current, total: total)
                         branch_picker_next(
-                            attrs: attributes! {
-                                disabled=(current == total)
-                                @click=$(|_e: Event| shown.increment())
-                            }
+                            disabled: current == total,
+                            attrs: attributes! { @click=$(|_e: Event| shown.increment()) }
                         )
                     )
                 }

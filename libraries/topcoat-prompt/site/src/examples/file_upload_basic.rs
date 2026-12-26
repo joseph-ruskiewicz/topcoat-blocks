@@ -38,7 +38,7 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                 prompt_input(
                     attrs: attributes! { @submit=$(|e: Event| e.prevent_default()) },
                     prompt_input_textarea(
-                        attrs: attributes! { placeholder="Describe the files…" }
+                        placeholder: "Describe the files…"
                     )
                     prompt_input_toolbar(
                         prompt_input_tools(

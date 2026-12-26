@@ -5,7 +5,7 @@ use topcoat::{
 };
 
 /// Group related checkboxes with optional selection limits.
-/// Place a checkbox with data-select-all inside the group for bulk selection.
+/// Place a checkbox with `select_all: true` inside the group for bulk selection.
 /// The parent is excluded from counts and form submission.
 #[component]
 pub async fn checkbox_group(

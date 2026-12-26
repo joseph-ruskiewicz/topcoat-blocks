@@ -244,7 +244,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-address" data-example="Workspace address" class="w-full min-w-0">
                                     input_group(
                                         label: "Workspace address",
-                                        input(attrs: attributes! { aria-label="Workspace" placeholder="studio" })
+                                        input(placeholder: "studio", attrs: attributes! { aria-label="Workspace" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineStart,
                                             input_group_text("https://")
@@ -258,7 +258,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-search" data-example="Search and shortcut" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Search and shortcut",
-                                        input(attrs: attributes! { type="search" aria-label="Search" placeholder="Search" accesskey="s" })
+                                        input(input_type: InputType::Search, placeholder: "Search", attrs: attributes! { aria-label="Search"  accesskey="s" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineStart,
                                             icon(data: iconify_icon!("lucide:search"))
@@ -272,7 +272,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-price" data-example="Currency dropdown" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Currency dropdown",
-                                        input(attrs: attributes! { inputmode="decimal" aria-label="Amount" placeholder="0.00" })
+                                        input(placeholder: "0.00", attrs: attributes! { inputmode="decimal" aria-label="Amount" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
                                             <select aria-label="Currency"><option>"USD"</option><option>"EUR"</option><option>"CAD"</option></select>
@@ -282,7 +282,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-notes" data-example="Textarea and action" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Textarea and action",
-                                        textarea(attrs: attributes! { aria-label="Notes" placeholder="Write a note…" })
+                                        textarea(placeholder: "Write a note…", attrs: attributes! { aria-label="Notes" })
                                         input_group_addon(
                                             align: InputGroupAlign::BlockStart,
                                             "Notes"
@@ -300,7 +300,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-password" data-example="Password with visibility toggle" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Password with visibility toggle",
-                                        input(attrs: attributes! { type="password" aria-label="Password" autocomplete="current-password" placeholder="Password" })
+                                        input(input_type: InputType::Password, autocomplete: "current-password", placeholder: "Password", attrs: attributes! { aria-label="Password" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
                                             input_group_password_toggle()
@@ -310,7 +310,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-copy" data-example="Copy button" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Copy button",
-                                        input(attrs: attributes! { aria-label="Share link" value="https://example.com/share/7Q2-KD9" })
+                                        input(value: "https://example.com/share/7Q2-KD9", attrs: attributes! { aria-label="Share link" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
                                             input_group_copy_button()
@@ -320,7 +320,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-combined" data-example="Password with copy and reveal" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Password with copy and reveal",
-                                        input(attrs: attributes! { type="password" aria-label="Temporary password" autocomplete="new-password" value="demo-only" })
+                                        input(input_type: InputType::Password, autocomplete: "new-password", value: "demo-only", attrs: attributes! { aria-label="Temporary password" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
                                             input_group_password_toggle()
@@ -331,7 +331,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-loading" data-example="Loading and spinner" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Check username",
-                                        input(attrs: attributes! { aria-label="Username" value="studio" autocomplete="off" })
+                                        input(value: "studio", autocomplete: "off", attrs: attributes! { aria-label="Username" })
                                         input_group_addon(
                                             input_group_text("@")
                                         )
@@ -370,7 +370,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-actions" data-example="Multiple actions" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Quantity",
-                                        input(attrs: attributes! { type="number" aria-label="Seats" min="1" max="99" value="3" })
+                                        input(input_type: InputType::Number, value: "3", attrs: attributes! { aria-label="Seats" min="1" max="99" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
                                             input_group_text("Seats")
@@ -390,7 +390,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-clear" data-example="Compact icon button" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Project filter",
-                                        input(attrs: attributes! { aria-label="Filter projects" placeholder="Filter projects" value="Dashboard" })
+                                        input(placeholder: "Filter projects", value: "Dashboard", attrs: attributes! { aria-label="Filter projects" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
                                             input_group_button(
@@ -404,7 +404,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-invalid" data-example="Invalid" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Invalid",
-                                        input(attrs: attributes! { aria-label="Amount" aria-invalid="true" value="12x" })
+                                        input(invalid: true, value: "12x", attrs: attributes! { aria-label="Amount" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineStart,
                                             "$"
@@ -418,8 +418,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="group-disabled" data-example="Disabled" class="w-full min-w-0" hidden=(true)>
                                     input_group(
                                         label: "Disabled",
-                                        attrs: attributes! { disabled=(true) },
-                                        input(attrs: attributes! { aria-label="Amount" value="25" })
+                                        disabled: true,
+                                        input(value: "25", attrs: attributes! { aria-label="Amount" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
                                             <select aria-label="Currency"><option>"USD"</option><option>"EUR"</option></select>
@@ -430,7 +430,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     input_group(
                                         label: "Right to left",
                                         attrs: attributes! { dir="rtl" },
-                                        input(attrs: attributes! { aria-label="رمز" value="١٢٣٤٥" })
+                                        input(value: "١٢٣٤٥", attrs: attributes! { aria-label="رمز" })
                                         input_group_addon(
                                             align: InputGroupAlign::InlineEnd,
                                             input_group_copy_button()
@@ -567,8 +567,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <form data-project-search="">
                                         button_group(
                                             label: "Project search",
-                                            input(attrs: attributes! { type="search" aria-label="Project name" placeholder="Search projects" })
-                                            button(attrs: attributes! { type="submit" }, "Search")
+                                            input(input_type: InputType::Search, placeholder: "Search projects", attrs: attributes! { aria-label="Project name" })
+                                            button(button_type: ButtonType::Submit, "Search")
                                         )
                                         <output class="mt-2 block text-sm">"Atlas, Studio, North"</output>
                                     </form>
@@ -578,7 +578,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         label: "Documentation link",
                                         input_group(
                                             label: "Address",
-                                            input(attrs: attributes! { aria-label="Documentation URL" value="https://topcoat-blocks.dev/docs/start" readonly=(true) })
+                                            input(value: "https://topcoat-blocks.dev/docs/start", readonly: true, attrs: attributes! { aria-label="Documentation URL" })
                                             input_group_addon(align: InputGroupAlign::InlineEnd, input_group_copy_button())
                                         )
                                         <a href="https://topcoat-blocks.dev/docs/start" target="_blank" rel="noopener"
@@ -634,7 +634,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 <div id="button_group-disabled" data-example="Disabled action" class="min-w-0 max-w-full" hidden=(true)>
                                     button_group(
                                         label: "Pages",
-                                        button(variant: ButtonVariant::Outline, attrs: attributes! { disabled=(true) }, "Previous")
+                                        button(variant: ButtonVariant::Outline, disabled: true, "Previous")
                                         button(variant: ButtonVariant::Outline, "Next")
                                     )
                                 </div>
@@ -898,15 +898,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     checkbox_group(
                                         label: "Topics", name: "interests",
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="design" checked=(true) })
+                                            checkbox(value: "design", checked: true)
                                             <span>"Design"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="engineering" })
+                                            checkbox(value: "engineering")
                                             <span>"Engineering"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="research" })
+                                            checkbox(value: "research")
                                             <span>"Research"</span>
                                         </label>
                                     )
@@ -915,19 +915,19 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     checkbox_group(
                                         label: "Topics", name: "sections",
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { data-select-all="" })
+                                            checkbox(select_all: true)
                                             <span>"Select all"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="design" checked=(true) })
+                                            checkbox(value: "design", checked: true)
                                             <span>"Design"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="engineering" })
+                                            checkbox(value: "engineering")
                                             <span>"Engineering"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="research" })
+                                            checkbox(value: "research")
                                             <span>"Research"</span>
                                         </label>
                                     )
@@ -938,15 +938,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         checkbox_group(
                                             label: "Topics", name: "min-topics", min: 2,
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                checkbox(value: "design", checked: true)
                                                 <span>"Design"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="engineering" })
+                                                checkbox(value: "engineering")
                                                 <span>"Engineering"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="research" })
+                                                checkbox(value: "research")
                                                 <span>"Research"</span>
                                             </label>
                                         )
@@ -958,15 +958,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         checkbox_group(
                                             label: "Topics", name: "max-topics", max: 2,
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                checkbox(value: "design", checked: true)
                                                 <span>"Design"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="engineering" })
+                                                checkbox(value: "engineering")
                                                 <span>"Engineering"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="research" })
+                                                checkbox(value: "research")
                                                 <span>"Research"</span>
                                             </label>
                                         )
@@ -978,15 +978,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         checkbox_group(
                                             label: "Topics", name: "range", min: 1, max: 2,
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                checkbox(value: "design", checked: true)
                                                 <span>"Design"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="engineering" })
+                                                checkbox(value: "engineering")
                                                 <span>"Engineering"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="research" })
+                                                checkbox(value: "research")
                                                 <span>"Research"</span>
                                             </label>
                                         )
@@ -996,19 +996,19 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     checkbox_group(
                                         label: "Topics", name: "limited",
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { data-select-all="" })
+                                            checkbox(select_all: true)
                                             <span>"Select all"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="design" checked=(true) })
+                                            checkbox(value: "design", checked: true)
                                             <span>"Design"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="engineering" })
+                                            checkbox(value: "engineering")
                                             <span>"Engineering"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="research" disabled=(true) })
+                                            checkbox(value: "research", disabled: true)
                                             <span>"Research"</span>
                                         </label>
                                     )
@@ -1017,15 +1017,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     checkbox_group(
                                         label: "Topics", name: "locked", disabled: true,
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="design" checked=(true) })
+                                            checkbox(value: "design", checked: true)
                                             <span>"Design"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="engineering" })
+                                            checkbox(value: "engineering")
                                             <span>"Engineering"</span>
                                         </label>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { value="research" })
+                                            checkbox(value: "research")
                                             <span>"Research"</span>
                                         </label>
                                     )
@@ -1034,14 +1034,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     checkbox_group(
                                         label: "Storage", name: "services",
                                         field_choice(
-                                            checkbox(attrs: attributes! { value="backup" aria-describedby="backup-help" })
+                                            checkbox(value: "backup", attrs: attributes! { aria-describedby="backup-help" })
                                             <span class="grid min-w-0 gap-1">
                                                 <strong>"Cloud backup"</strong>
                                                 <span id="backup-help" class="text-xs text-muted-foreground">"Save files nightly"</span>
                                             </span>
                                         )
                                         field_choice(
-                                            checkbox(attrs: attributes! { value="local" aria-describedby="local-help" })
+                                            checkbox(value: "local", attrs: attributes! { aria-describedby="local-help" })
                                             <span class="grid min-w-0 gap-1">
                                                 <strong>"Offline access"</strong>
                                                 <span id="local-help" class="text-xs text-muted-foreground">"Keep files on this device"</span>
@@ -1054,13 +1054,13 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         label: "Files", name: "project-files",
                                         <table class="w-full text-sm">
                                             <thead><tr class="border-b border-border">
-                                                <th class="p-2">checkbox(attrs: attributes! { data-select-all="" aria-label="Select all files" })</th>
+                                                <th class="p-2">checkbox(select_all: true, attrs: attributes! { aria-label="Select all files" })</th>
                                                 <th class="p-2 text-start">"File"</th>
                                             </tr></thead>
                                             <tbody>
                                                 for file in ["Notes.md", "Design.svg", "Budget.csv"] {
                                                     <tr class="border-b border-border has-[:checked]:bg-primary/5">
-                                                        <td class="p-2">checkbox(attrs: attributes! { value=(file) aria-label=(file) })</td>
+                                                        <td class="p-2">checkbox(value: file, attrs: attributes! { aria-label=(file) })</td>
                                                         <td class="p-2">(file)</td>
                                                     </tr>
                                                 }
@@ -1073,15 +1073,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         checkbox_group(
                                             label: "المواضيع", name: "ar-topics",
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { data-select-all="" })
+                                                checkbox(select_all: true)
                                                 <span>"تحديد الكل"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="design" })
+                                                checkbox(value: "design")
                                                 <span>"التصميم"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="research" })
+                                                checkbox(value: "research")
                                                 <span>"البحث"</span>
                                             </label>
                                         )
@@ -1092,144 +1092,144 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 name: "toggle_group",
                                 <div id="toggle_group-alignment" data-example="Text alignment" class="min-w-0 max-w-full">
                                     toggle_group(
-                                        label: "Text alignment",
+                                        name: "alignment", label: "Text alignment",
                                         required: true, size: ToggleSize::Sm, variant: ToggleVariant::Outline, spacing: 0,
-                                        toggle(attrs: attributes! { name="alignment" value="left" checked=(true) }, "Left")
-                                        toggle(attrs: attributes! { name="alignment" value="center" }, "Center")
-                                        toggle(attrs: attributes! { name="alignment" value="right" }, "Right")
+                                        toggle(value: "left", checked: true, "Left")
+                                        toggle(value: "center", "Center")
+                                        toggle(value: "right", "Right")
                                     )
                                 </div>
                                 <div id="toggle_group-optional" data-example="Single · optional" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Time range",
-                                        toggle(attrs: attributes! { name="optional" value="day" }, "Day")
-                                        toggle(attrs: attributes! { name="optional" value="week" }, "Week")
-                                        toggle(attrs: attributes! { name="optional" value="month" }, "Month")
+                                        name: "optional", label: "Time range",
+                                        toggle(value: "day", "Day")
+                                        toggle(value: "week", "Week")
+                                        toggle(value: "month", "Month")
                                     )
                                 </div>
                                 <div id="toggle_group-multiple" data-example="Multiple" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Formatting",
+                                        name: "multiple", label: "Formatting",
                                         mode: ToggleGroupMode::Multiple,
-                                        toggle(attrs: attributes! { name="multiple" value="bold" checked=(true) aria-label="Bold" }, icon(data: iconify_icon!("lucide:bold")))
-                                        toggle(attrs: attributes! { name="multiple" value="italic" aria-label="Italic" }, icon(data: iconify_icon!("lucide:italic")))
-                                        toggle(attrs: attributes! { name="multiple" value="underline" aria-label="Underline" }, icon(data: iconify_icon!("lucide:underline")))
+                                        toggle(value: "bold", checked: true, attrs: attributes! { aria-label="Bold" }, icon(data: iconify_icon!("lucide:bold")))
+                                        toggle(value: "italic", attrs: attributes! { aria-label="Italic" }, icon(data: iconify_icon!("lucide:italic")))
+                                        toggle(value: "underline", attrs: attributes! { aria-label="Underline" }, icon(data: iconify_icon!("lucide:underline")))
                                     )
                                 </div>
                                 <div id="toggle_group-required-many" data-example="Multiple · required" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Channels",
+                                        name: "required-many", label: "Channels",
                                         mode: ToggleGroupMode::Multiple, required: true, size: ToggleSize::Sm,
-                                        toggle(attrs: attributes! { name="required-many" value="email" checked=(true) }, "Email")
-                                        toggle(attrs: attributes! { name="required-many" value="sms" }, "SMS")
-                                        toggle(attrs: attributes! { name="required-many" value="push" }, "Push")
+                                        toggle(value: "email", checked: true, "Email")
+                                        toggle(value: "sms", "SMS")
+                                        toggle(value: "push", "Push")
                                     )
                                 </div>
                                 <div id="toggle_group-outline" data-example="Outline" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Calls",
+                                        name: "outline", label: "Calls",
                                         variant: ToggleVariant::Outline,
-                                        toggle(attrs: attributes! { name="outline" value="all" checked=(true) }, "All")
-                                        toggle(attrs: attributes! { name="outline" value="missed" }, "Missed")
+                                        toggle(value: "all", checked: true, "All")
+                                        toggle(value: "missed", "Missed")
                                     )
                                 </div>
                                 <div id="toggle_group-sizes" data-example="Sizes" class="min-w-0 max-w-full" hidden=(true)>
                                     <div class="grid justify-items-center gap-3">
                                         toggle_group(
-                                            label: "Small",
+                                            name: "sizes-Sm", label: "Small",
                                             variant: ToggleVariant::Outline, size: ToggleSize::Sm,
-                                            toggle(attrs: attributes! { name="sizes-Sm" value="day" checked=(true) }, "Day")
-                                            toggle(attrs: attributes! { name="sizes-Sm" value="week" }, "Week")
+                                            toggle(value: "day", checked: true, "Day")
+                                            toggle(value: "week", "Week")
                                         )
                                         toggle_group(
-                                            label: "Medium",
+                                            name: "sizes-Md", label: "Medium",
                                             variant: ToggleVariant::Outline, size: ToggleSize::Md,
-                                            toggle(attrs: attributes! { name="sizes-Md" value="day" checked=(true) }, "Day")
-                                            toggle(attrs: attributes! { name="sizes-Md" value="week" }, "Week")
+                                            toggle(value: "day", checked: true, "Day")
+                                            toggle(value: "week", "Week")
                                         )
                                         toggle_group(
-                                            label: "Large",
+                                            name: "sizes-Lg", label: "Large",
                                             variant: ToggleVariant::Outline, size: ToggleSize::Lg,
-                                            toggle(attrs: attributes! { name="sizes-Lg" value="day" checked=(true) }, "Day")
-                                            toggle(attrs: attributes! { name="sizes-Lg" value="week" }, "Week")
+                                            toggle(value: "day", checked: true, "Day")
+                                            toggle(value: "week", "Week")
                                         )
                                     </div>
                                 </div>
                                 <div id="toggle_group-connected" data-example="Connected" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Layout",
+                                        name: "connected", label: "Layout",
                                         variant: ToggleVariant::Outline, spacing: 0,
-                                        toggle(attrs: attributes! { name="connected" value="list" checked=(true) }, "List")
-                                        toggle(attrs: attributes! { name="connected" value="grid" }, "Grid")
-                                        toggle(attrs: attributes! { name="connected" value="map" }, "Map")
+                                        toggle(value: "list", checked: true, "List")
+                                        toggle(value: "grid", "Grid")
+                                        toggle(value: "map", "Map")
                                     )
                                 </div>
                                 <div id="toggle_group-spacing" data-example="Spacing" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Shirt size",
+                                        name: "spacing", label: "Shirt size",
                                         variant: ToggleVariant::Outline, spacing: 3, size: ToggleSize::Sm,
-                                        toggle(attrs: attributes! { name="spacing" value="xs" }, "XS")
-                                        toggle(attrs: attributes! { name="spacing" value="s" checked=(true) }, "S")
-                                        toggle(attrs: attributes! { name="spacing" value="m" }, "M")
-                                        toggle(attrs: attributes! { name="spacing" value="l" }, "L")
+                                        toggle(value: "xs", "XS")
+                                        toggle(value: "s", checked: true, "S")
+                                        toggle(value: "m", "M")
+                                        toggle(value: "l", "L")
                                     )
                                 </div>
                                 <div id="toggle_group-vertical" data-example="Vertical" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "View",
+                                        name: "vertical", label: "View",
                                         variant: ToggleVariant::Outline, orientation: ToggleGroupOrientation::Vertical, spacing: 0,
-                                        toggle(attrs: attributes! { name="vertical" value="list" checked=(true) }, "List")
-                                        toggle(attrs: attributes! { name="vertical" value="grid" }, "Grid")
-                                        toggle(attrs: attributes! { name="vertical" value="board" }, "Board")
+                                        toggle(value: "list", checked: true, "List")
+                                        toggle(value: "grid", "Grid")
+                                        toggle(value: "board", "Board")
                                     )
                                 </div>
                                 <div id="toggle_group-icons" data-example="Icon with text" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Display",
+                                        name: "icons", label: "Display",
                                         variant: ToggleVariant::Outline,
-                                        toggle(attrs: attributes! { name="icons" value="list" checked=(true) }, icon(data: iconify_icon!("lucide:list")) "List")
-                                        toggle(attrs: attributes! { name="icons" value="grid" }, icon(data: iconify_icon!("lucide:grid-2x2")) "Grid")
+                                        toggle(value: "list", checked: true, icon(data: iconify_icon!("lucide:list")) "List")
+                                        toggle(value: "grid", icon(data: iconify_icon!("lucide:grid-2x2")) "Grid")
                                     )
                                 </div>
                                 <div id="toggle_group-disabled" data-example="Disabled option" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Theme",
+                                        name: "disabled", label: "Theme",
                                         required: true, size: ToggleSize::Sm,
-                                        toggle(attrs: attributes! { name="disabled" value="light" checked=(true) }, "Light")
-                                        toggle(attrs: attributes! { name="disabled" value="dark" disabled=(true) }, "Dark")
-                                        toggle(attrs: attributes! { name="disabled" value="auto" }, "Auto")
+                                        toggle(value: "light", checked: true, "Light")
+                                        toggle(value: "dark", disabled: true, "Dark")
+                                        toggle(value: "auto", "Auto")
                                     )
                                 </div>
                                 <div id="toggle_group-disabled-group" data-example="Disabled group" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "Billing period",
+                                        name: "disabled-group", label: "Billing period",
                                         variant: ToggleVariant::Outline, disabled: true,
-                                        toggle(attrs: attributes! { name="disabled-group" value="day" checked=(true) }, "Day")
-                                        toggle(attrs: attributes! { name="disabled-group" value="week" }, "Week")
+                                        toggle(value: "day", checked: true, "Day")
+                                        toggle(value: "week", "Week")
                                     )
                                 </div>
                                 <div id="toggle_group-weight" data-example="Live font weight" class="min-w-0 max-w-full" hidden=(true)>
                                     <div class="grid justify-items-center gap-4">
                                         toggle_group(
-                                            label: "Font weight", required: true,
+                                            name: "weight", label: "Font weight", required: true,
                                             variant: ToggleVariant::Outline, size: ToggleSize::Sm, spacing: 0,
                                             attrs: attributes! { onchange="this.nextElementSibling.style.fontWeight = this.querySelector(':checked').value" },
-                                            toggle(attrs: attributes! { name="weight" value="300" }, "Light")
-                                            toggle(attrs: attributes! { name="weight" value="400" checked=(true) }, "Normal")
-                                            toggle(attrs: attributes! { name="weight" value="500" }, "Medium")
-                                            toggle(attrs: attributes! { name="weight" value="700" }, "Bold")
+                                            toggle(value: "300", "Light")
+                                            toggle(value: "400", checked: true, "Normal")
+                                            toggle(value: "500", "Medium")
+                                            toggle(value: "700", "Bold")
                                         )
                                         <p class="text-xl font-normal">"The quick brown fox"</p>
                                     </div>
                                 </div>
                                 <div id="toggle_group-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
                                     toggle_group(
-                                        label: "الفترة",
+                                        name: "rtl", label: "الفترة",
                                         variant: ToggleVariant::Outline, spacing: 0,
                                         attrs: attributes! { dir="rtl" lang="ar" },
-                                        toggle(attrs: attributes! { name="rtl" value="يوم" checked=(true) }, "يوم")
-                                        toggle(attrs: attributes! { name="rtl" value="أسبوع" }, "أسبوع")
-                                        toggle(attrs: attributes! { name="rtl" value="شهر" }, "شهر")
+                                        toggle(value: "يوم", checked: true, "يوم")
+                                        toggle(value: "أسبوع", "أسبوع")
+                                        toggle(value: "شهر", "شهر")
                                     )
                                 </div>
                             )
@@ -1239,7 +1239,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     input_otp(
                                         label: "Verification code",
                                         name: "code",
-                                        attrs: attributes! { placeholder="000000" }
+                                        placeholder: "000000"
                                     )
                                 </div>
                                 <div id="otp-grouped" data-example="With separator" hidden=(true)>
@@ -1247,7 +1247,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         label: "Grouped code",
                                         name: "grouped",
                                         group_size: 3,
-                                        attrs: attributes! { placeholder="000000" }
+                                        placeholder: "000000"
                                     )
                                 </div>
                                 <div id="otp-pin" data-example="Four-digit PIN" hidden=(true)>
@@ -1255,7 +1255,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         label: "PIN",
                                         name: "pin",
                                         digits: 4,
-                                        attrs: attributes! { placeholder="0000" }
+                                        placeholder: "0000"
                                     )
                                 </div>
                                 <div id="otp-alphanumeric" data-example="Alphanumeric" hidden=(true)>
@@ -1264,7 +1264,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         name: "access",
                                         group_size: 2,
                                         pattern: OtpPattern::Alphanumeric,
-                                        attrs: attributes! { placeholder="A7B2C9" }
+                                        placeholder: "A7B2C9"
                                     )
                                 </div>
                                 <div id="otp-letters" data-example="Letters only" hidden=(true)>
@@ -1272,7 +1272,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         label: "Letter code",
                                         name: "letters",
                                         pattern: OtpPattern::Letters,
-                                        attrs: attributes! { placeholder="ABCDEF" }
+                                        placeholder: "ABCDEF"
                                     )
                                 </div>
                                 <div id="otp-custom" data-example="Custom separator" hidden=(true)>
@@ -1281,21 +1281,27 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         name: "custom",
                                         group_size: 2,
                                         separator: "·",
-                                        attrs: attributes! { placeholder="000000" }
+                                        placeholder: "000000"
                                     )
+                                </div>
+                                <div id="otp-optional" data-example="Optional referral code" hidden=(true)>
+                                    input_otp(label: "Referral code", name: "referral", required: false, pattern: OtpPattern::Alphanumeric, placeholder: "JOIN24")
                                 </div>
                                 <div id="otp-disabled" data-example="Disabled" hidden=(true)>
                                     input_otp(
                                         label: "Disabled code",
                                         name: "disabled_code",
-                                        attrs: attributes! { disabled=(true) value="123456" }
+                                        disabled: true,
+                                        value: "123456"
                                     )
                                 </div>
                                 <div id="otp-invalid" data-example="Invalid" hidden=(true)>
                                     input_otp(
                                         label: "Invalid code",
                                         name: "invalid_code",
-                                        attrs: attributes! { aria-invalid="true" aria-describedby="otp-error" value="123456" }
+                                        invalid: true,
+                                        value: "123456",
+                                        attrs: attributes! { aria-describedby="otp-error" }
                                     )
                                     <p id="otp-error" class="mt-2 text-sm text-destructive">"This code has expired. Request a new one."</p>
                                 </div>
@@ -1595,10 +1601,9 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                     </div>
                                                     toggle(
                                                         variant: ToggleVariant::Outline,
-                                                        attrs: attributes! {
-                                                            aria-label=(format!("Save {title}"))
-                                                            name="saved-trails" value=(title)
-                                                        },
+                                                        name: "saved-trails",
+                                                        value: title,
+                                                        attrs: attributes! { aria-label=(format!("Save {title}")) },
                                                         icon(data: iconify_icon!("lucide:bookmark"), attrs: attributes! { class="peer-checked:fill-current" })
                                                     )
                                                 </div>
@@ -1701,7 +1706,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             progress(
                                                 value: 12.0,
                                                 max: 20.0,
-                                                attrs: attributes! { aria-label="Miles hiked" }
+                                                label: "Miles hiked"
                                             )
                                         </section>
                                         <blockquote>
@@ -1873,7 +1878,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         accordion(
                                             for (title, text) in [("Personal", "For one creator."), ("Team", "Invite up to eight editors."), ("Studio", "Unlimited collaborators.")] {
                                                 accordion_item(
-                                                    attrs: attributes! { name="plan-options" },
+                                                    name: "plan-options",
                                                     accordion_trigger((title))
                                                     accordion_content((text))
                                                 )
@@ -1901,9 +1906,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         <div class="flex w-full flex-col items-center gap-3">
                                             button(
                                                 variant: ButtonVariant::Outline,
-                                                attrs: attributes! {
-                                                    type="button" aria-expanded="true" aria-controls="save-alert"
-                                                },
+                                                button_type: ButtonType::Button,
+                                                attrs: attributes! { aria-expanded="true" aria-controls="save-alert" },
                                                 "Hide alert"
                                             )
                                             alert(
@@ -1956,7 +1960,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         alert_dialog(
                                             open: false,
                                             close_on_backdrop: true,
-                                            attrs: attributes! { aria-label="Preview" },
+                                            label: "Preview",
                                             dialog_content(
                                                 <p>"Preview"</p>
                                                 <form method="dialog"><button>"Close"</button></form>
@@ -1967,7 +1971,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         <button type="button" data-open="" class="rounded-md border px-3 py-2">"Publish"</button>
                                         alert_dialog(
                                             open: false, compact: true,
-                                            attrs: attributes! { aria-label="Publish draft?" },
+                                            label: "Publish draft?",
                                             dialog_content(
 
                                                 dialog_header(dialog_title("Publish draft?") dialog_description("Your team will see this version."))
@@ -1980,7 +1984,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         <button type="button" data-open="" class="rounded-md border px-3 py-2">"Archive"</button>
                                         alert_dialog(
                                             open: false, compact: false,
-                                            attrs: attributes! { aria-label="Archive this project?" },
+                                            label: "Archive this project?",
                                             dialog_content(
                                                 alert_dialog_media(icon(data: iconify_icon!("lucide:archive")))
                                                 dialog_header(dialog_title("Archive this project?") dialog_description("You can restore it from the archive."))
@@ -1993,7 +1997,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         <button type="button" data-open="" class="rounded-md border px-3 py-2">"Delete draft"</button>
                                         alert_dialog(
                                             open: false, compact: true,
-                                            attrs: attributes! { aria-label="Delete draft?" },
+                                            label: "Delete draft?",
                                             dialog_content(
                                                 alert_dialog_media(icon(data: iconify_icon!("lucide:trash-2")))
                                                 dialog_header(dialog_title("Delete draft?") dialog_description("This action cannot be undone."))
@@ -2017,24 +2021,18 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 <div class="grid grid-rows-[4rem_4rem_auto] place-items-center gap-2">
                                                     avatar(
                                                         size: size,
-                                                        attrs: attributes! {
-                                                            class=(extra_class)
-                                                            role="img" aria-label="Joseph Ruskiewicz"
-                                                        },
+                                                        label: "Joseph Ruskiewicz",
+                                                        attrs: attributes! { class=(extra_class) },
                                                         avatar_image(
-                                                            attrs: attributes! {
-                                                                data-avatar-image=""
-                                                                src="https://avatars.githubusercontent.com/u/5123574?s=160"
-                                                            }
+                                                            src: "https://avatars.githubusercontent.com/u/5123574?s=160",
+                                                            attrs: attributes! { data-avatar-image="" }
                                                         )
                                                         avatar_fallback("JR")
                                                     )
                                                     avatar(
                                                         size: size,
-                                                        attrs: attributes! {
-                                                            class=(extra_class)
-                                                            role="img" aria-label="Joseph Ruskiewicz"
-                                                        },
+                                                        label: "Joseph Ruskiewicz",
+                                                        attrs: attributes! { class=(extra_class) },
                                                         avatar_fallback("JR")
                                                     )
                                                     <span class="text-xs text-muted-foreground">(label)</span>
@@ -2050,21 +2048,21 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     </div>
                                     <div id="avatar-group" data-example="Group" class="w-full min-w-0" hidden=(true)>
                                         avatar_group(label: "Editors",
-                                            avatar(attrs: attributes! { role="img" aria-label="Ali Kay" }, avatar_fallback("AK"))
-                                            avatar(attrs: attributes! { role="img" aria-label="Morgan Lee" }, avatar_fallback("ML"))
+                                            avatar(label: "Ali Kay", avatar_fallback("AK"))
+                                            avatar(label: "Morgan Lee", avatar_fallback("ML"))
                                         )
                                     </div>
                                     <div id="avatar-count" data-example="Group with overflow" class="w-full min-w-0" hidden=(true)>
                                         avatar_group(label: "Project members",
-                                            avatar(attrs: attributes! { role="img" aria-label="Ali Kay" }, avatar_fallback("AK"))
-                                            avatar(attrs: attributes! { role="img" aria-label="Morgan Lee" }, avatar_fallback("ML"))
+                                            avatar(label: "Ali Kay", avatar_fallback("AK"))
+                                            avatar(label: "Morgan Lee", avatar_fallback("ML"))
                                             avatar_count(count: 4)
                                         )
                                     </div>
                                     <div id="avatar-fallback" data-example="Unavailable image" class="w-full min-w-0" hidden=(true)>
                                         avatar(
-                                            attrs: attributes! { role="img" aria-label="Ali Kay" },
-                                            avatar_image(attrs: attributes! { src="data:," })
+                                            label: "Ali Kay",
+                                            avatar_image(src: "data:,")
                                             avatar_fallback("AK")
                                         )
                                     </div>
@@ -2091,7 +2089,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     </div>
                                     <div id="badge-loading" data-example="Loading" class="w-full min-w-0" hidden=(true)>
                                         <span role="status">
-                                            badge(variant: BadgeVariant::Secondary, spinner(attrs: attributes! { aria-hidden="true" }) "Syncing")
+                                            badge(variant: BadgeVariant::Secondary, spinner(decorative: true) "Syncing")
                                         </span>
                                     </div>
                                     <div id="badge-link" data-example="Link" class="w-full min-w-0" hidden=(true)>
@@ -2111,7 +2109,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 breadcrumb(
                                                     breadcrumb_list(
                                                         breadcrumb_item(
-                                                            breadcrumb_link(attrs: attributes! { href="#breadcrumb-home" }, "Home")
+                                                            breadcrumb_link(href: "#breadcrumb-home", "Home")
                                                         )
                                                         breadcrumb_separator()
                                                         breadcrumb_item(breadcrumb_page("Foundations"))
@@ -2144,7 +2142,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="breadcrumb-collapsed" data-example="Collapsed path" class="w-full min-w-0" hidden=(true)>
                                         breadcrumb(
                                             breadcrumb_list(
-                                                breadcrumb_item(breadcrumb_link(attrs: attributes! { href="/components" target="_top" }, "Components"))
+                                                breadcrumb_item(breadcrumb_link(href: "/components", target: "_top", "Components"))
                                                 breadcrumb_separator()
                                                 breadcrumb_item(
                                                     dropdown_menu(
@@ -2165,7 +2163,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="breadcrumb-separator" data-example="Custom separator" class="w-full min-w-0" hidden=(true)>
                                         breadcrumb(
                                             breadcrumb_list(
-                                                breadcrumb_item(breadcrumb_link(attrs: attributes! { href="/docs/start" target="_top" }, "Docs"))
+                                                breadcrumb_item(breadcrumb_link(href: "/docs/start", target: "_top", "Docs"))
                                                 <li aria-hidden="true">"/"</li>
                                                 breadcrumb_item(breadcrumb_page("Install"))
                                             )
@@ -2230,6 +2228,9 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="button-pill" data-example="Rounded" class="min-w-0 max-w-full" hidden=(true)>
                                         button(attrs: attributes! { style="border-radius:9999px" }, "Follow")
                                     </div>
+                                    <div id="button-busy" data-example="Saving" class="min-w-0" hidden=(true)>
+                                        button(button_type: ButtonType::Submit, loading: true, spinner(decorative: true) "Saving…")
+                                    </div>
                                     <div id="button-loading" data-example="Loading" class="min-w-0 max-w-full" hidden=(true)>
                                         button(
                                             attrs: attributes! { data-save="" class="min-w-28" },
@@ -2238,7 +2239,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         )
                                     </div>
                                     <div id="button-disabled" data-example="Disabled" class="min-w-0 max-w-full" hidden=(true)>
-                                        button(attrs: attributes! { disabled=(true) }, "Unavailable")
+                                        button(disabled: true, "Unavailable")
                                     </div>
                                     <div id="button-anchor" data-example="Link styled as a button" class="min-w-0 max-w-full" hidden=(true)>
                                         <a href="/docs/start" target="_blank" rel="noopener"
@@ -2305,7 +2306,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     </div>
                                     <div id="checkbox-checked" data-example="Initially checked" class="min-w-0 max-w-full" hidden=(true)>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            checkbox(attrs: attributes! { checked=(true) })
+                                            checkbox(checked: true)
                                             <span>"Save my preferences"</span>
                                         </label>
                                     </div>
@@ -2314,7 +2315,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             orientation: FieldOrientation::Horizontal,
                                             checkbox(attrs: attributes! { id="checkbox-notice" aria-describedby="checkbox-help" })
                                             field_content(
-                                                field_label(attrs: attributes! { for="checkbox-notice" }, "Weekly digest")
+                                                field_label(for_id: "checkbox-notice", "Weekly digest")
                                                 field_description(attrs: attributes! { id="checkbox-help" }, "Get a summary every Friday.")
                                             )
                                         )
@@ -2322,11 +2323,11 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="checkbox-disabled" data-example="Disabled" class="min-w-0 max-w-full" hidden=(true)>
                                         <div class="grid gap-3">
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { disabled=(true) })
+                                                checkbox(disabled: true)
                                                 <span>"Email"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { checked=(true) disabled=(true) })
+                                                checkbox(checked: true, disabled: true)
                                                 <span>"Security alerts"</span>
                                             </label>
                                         </div>
@@ -2334,7 +2335,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="checkbox-required" data-example="Required" class="min-w-0 max-w-full" hidden=(true)>
                                         <form class="grid gap-3" onsubmit="event.preventDefault(); this.querySelector('output').value = 'Confirmed'">
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { required=(true) name="consent" })
+                                                checkbox(required: true, name: "consent")
                                                 <span>"I accept the terms"</span>
                                             </label>
                                             <button type="submit" class="rounded-md border border-border px-3 py-1 text-sm">"Confirm"</button>
@@ -2343,9 +2344,9 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     </div>
                                     <div id="checkbox-invalid" data-example="Invalid" class="min-w-0 max-w-full" hidden=(true)>
                                         field(
-                                            attrs: attributes! { data-invalid="true" },
+                                            invalid: true,
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { aria-invalid="true" required=(true) aria-describedby="checkbox-error" })
+                                                checkbox(invalid: true, required: true, attrs: attributes! { aria-describedby="checkbox-error" })
                                                 <span>"Accept terms"</span>
                                             </label>
                                             field_error(attrs: attributes! { id="checkbox-error" }, "Accept the terms to continue.")
@@ -2361,15 +2362,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         checkbox_group(
                                             label: "Topics", name: "topics",
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                checkbox(value: "design", checked: true)
                                                 <span>"Design"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="engineering" })
+                                                checkbox(value: "engineering")
                                                 <span>"Engineering"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="research" })
+                                                checkbox(value: "research")
                                                 <span>"Research"</span>
                                             </label>
                                         )
@@ -2378,19 +2379,19 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         checkbox_group(
                                             label: "Topics", name: "bulk",
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { data-select-all="" })
+                                                checkbox(select_all: true)
                                                 <span>"Select all"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                checkbox(value: "design", checked: true)
                                                 <span>"Design"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="engineering" })
+                                                checkbox(value: "engineering")
                                                 <span>"Engineering"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                checkbox(attrs: attributes! { value="research" })
+                                                checkbox(value: "research")
                                                 <span>"Research"</span>
                                             </label>
                                         )
@@ -2400,13 +2401,13 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             label: "Files", name: "files",
                                             <table class="w-full text-sm">
                                                 <thead><tr class="border-b border-border">
-                                                    <th class="p-2">checkbox(attrs: attributes! { data-select-all="" aria-label="Select all files" })</th>
+                                                    <th class="p-2">checkbox(select_all: true, attrs: attributes! { aria-label="Select all files" })</th>
                                                     <th class="p-2 text-start">"File"</th>
                                                 </tr></thead>
                                                 <tbody>
                                                     for file in ["Notes.md", "Design.svg", "Budget.csv"] {
                                                         <tr class="border-b border-border has-[:checked]:bg-primary/5">
-                                                            <td class="p-2">checkbox(attrs: attributes! { value=(file) aria-label=(file) })</td>
+                                                            <td class="p-2">checkbox(value: file, attrs: attributes! { aria-label=(file) })</td>
                                                             <td class="p-2">(file)</td>
                                                         </tr>
                                                     }
@@ -2424,7 +2425,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 </span>
                                             )
                                             field_choice(
-                                                checkbox(attrs: attributes! { checked=(true) aria-describedby="events-help" })
+                                                checkbox(checked: true, attrs: attributes! { aria-describedby="events-help" })
                                                 <span class="grid min-w-0 gap-1">
                                                     <strong>"Events"</strong>
                                                     <span id="events-help" class="text-xs text-muted-foreground">"Upcoming workshops"</span>
@@ -2449,7 +2450,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         dialog(
                                             open: false,
                                             close_on_backdrop: true,
-                                            attrs: attributes! { aria-label="Preview" },
+                                            label: "Preview",
                                             dialog_content(
                                                 <p>"Preview"</p>
                                                 <form method="dialog"><button>"Close"</button></form>
@@ -2482,7 +2483,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="dialog-close" data-example="Custom close" class="w-full min-w-0" hidden=(true)>
                                         <button type="button" data-open="">"View shortcut"</button>
                                         dialog(
-                                            open: false, attrs: attributes! { aria-label="Keyboard shortcut" },
+                                            open: false, label: "Keyboard shortcut",
                                             dialog_content(
                                                 <p>"Press / to jump to search."</p>
                                                 <form method="dialog"><button aria-label="Close shortcut" autofocus=(true)>"Got it"</button></form>
@@ -2509,9 +2510,11 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         attrs: attributes! { class="w-full" },
                                         <div id="example-field-input" data-example="Input · vertical">
                                             field(
-                                                field_label(attrs: attributes! { for="email" }, "Email")
+                                                field_label(for_id: "email", "Email")
                                                 input(
-                                                    attrs: attributes! { id="email" type="email" placeholder="you@example.com" }
+                                                    input_type: InputType::Email,
+                                                    placeholder: "you@example.com",
+                                                    attrs: attributes! { id="email" }
                                                 )
                                             )
                                         </div>
@@ -2521,11 +2524,13 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                     orientation: FieldOrientation::Horizontal,
                                                     attrs: attributes! { class="@md/field-group:gap-4" },
                                                     field_label(
-                                                        attrs: attributes! { for="field-name" class="@md/field-group:min-w-1/3" },
+                                                        for_id: "field-name",
+                                                        attrs: attributes! { class="@md/field-group:min-w-1/3" },
                                                         "Name"
                                                     )
                                                     input(
-                                                        attrs: attributes! { id="field-name" placeholder="Alex Morgan" }
+                                                        placeholder: "Alex Morgan",
+                                                        attrs: attributes! { id="field-name" }
                                                     )
                                                 )
                                             )
@@ -2535,22 +2540,28 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 field(
                                                     orientation: FieldOrientation::Responsive,
                                                     field_label(
-                                                        attrs: attributes! { for="field-company" class="@md/field-group:self-center" },
+                                                        for_id: "field-company",
+                                                        attrs: attributes! { class="@md/field-group:self-center" },
                                                         "Company"
                                                     )
                                                     input(
-                                                        attrs: attributes! { id="field-company" autocomplete="organization" placeholder="Acme Studio" }
+                                                        autocomplete: "organization",
+                                                        placeholder: "Acme Studio",
+                                                        attrs: attributes! { id="field-company" }
                                                     )
                                                 )
                                             )
                                         </div>
                                         <div id="example-field-phone" data-example="Input with description">
                                             field(
-                                                field_label(attrs: attributes! { for="field-phone" }, "Phone")
+                                                field_label(for_id: "field-phone", "Phone")
                                                 input(
+                                                    input_type: InputType::Tel,
+                                                    autocomplete: "tel",
+                                                    placeholder: "+1 415 555 0123",
                                                     attrs: attributes! {
-                                                        id="field-phone" type="tel" autocomplete="tel"
-                                                        placeholder="+1 415 555 0123" aria-describedby="phone-help"
+                                                        id="field-phone"
+                                                         aria-describedby="phone-help"
                                                     }
                                                 )
                                                 field_description(
@@ -2561,10 +2572,10 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         </div>
                                         <div id="example-field-password" data-example="Password">
                                             field(
-                                                field_label(attrs: attributes! { for="field-password" }, "Password")
+                                                field_label(for_id: "field-password", "Password")
                                                 input_group(
                                                     label: "Password and visibility",
-                                                    input(attrs: attributes! { id="field-password" type="password" autocomplete="current-password" placeholder="Enter your password" })
+                                                    input(input_type: InputType::Password, autocomplete: "current-password", placeholder: "Enter your password", attrs: attributes! { id="field-password" })
                                                     input_group_addon(
                                                         align: InputGroupAlign::InlineEnd,
                                                         input_group_password_toggle(attrs: attributes! { aria-controls="field-password" })
@@ -2574,11 +2585,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         </div>
                                         <div id="example-field-validation" data-example="Live validation">
                                             field(
-                                                field_label(attrs: attributes! { for="field-website" }, "Website")
+                                                field_label(for_id: "field-website", "Website")
                                                 input(
+                                                    input_type: InputType::Url,
+                                                    value: "example.com",
+                                                    invalid: true,
                                                     attrs: attributes! {
-                                                        id="field-website" type="url" value="example.com"
-                                                        aria-invalid="true" aria-describedby="website-error"
+                                                        id="field-website"
+                                                         aria-describedby="website-error"
                                                     }
                                                 )
                                                 field_error(
@@ -2589,16 +2603,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         </div>
                                         <div id="example-field-textarea" data-example="Textarea" hidden=(true)>
                                             field(
-                                                field_label(attrs: attributes! { for="field-bio" }, "Bio")
-                                                textarea(attrs: attributes! {
-                                                    id="field-bio" placeholder="Tell us about yourself" maxlength="160" aria-describedby="bio-help"
-                                                })
+                                                field_label(for_id: "field-bio", "Bio")
+                                                textarea(placeholder: "Tell us about yourself", maxlength: 160, attrs: attributes! { id="field-bio" aria-describedby="bio-help" })
                                                 field_description(attrs: attributes! { id="bio-help" }, "Use up to 160 characters.")
                                             )
                                         </div>
                                         <div id="example-field-select" data-example="Select" hidden=(true)>
                                             field(
-                                                field_label(attrs: attributes! { for="field-team" }, "Team")
+                                                field_label(for_id: "field-team", "Team")
                                                 select(
                                                     attrs: attributes! { id="field-team" aria-describedby="team-help" },
                                                     <option>"Design"</option>
@@ -2613,7 +2625,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 orientation: FieldOrientation::Horizontal,
                                                 checkbox(attrs: attributes! { id="field-digest" aria-describedby="digest-help" })
                                                 field_content(
-                                                    field_label(attrs: attributes! { for="field-digest" }, "Weekly digest")
+                                                    field_label(for_id: "field-digest", "Weekly digest")
                                                     field_description(attrs: attributes! { id="digest-help" }, "Email me a summary every Friday.")
                                                 )
                                             )
@@ -2626,10 +2638,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                     for (id, title) in [("standard", "Standard"), ("express", "Express")] {
                                                         field(
                                                             orientation: FieldOrientation::Horizontal,
-                                                            radio_group_item(attrs: attributes! {
-                                                                id=(id) name="delivery" value=(id) checked=(id == "standard")
-                                                            })
-                                                            field_label(attrs: attributes! { for=(id) }, (title))
+                                                            radio_group_item(checked: id == "standard", attrs: attributes! { id=(id) name="delivery" value=(id) })
+                                                            field_label(for_id: id, (title))
                                                         )
                                                     }
                                                 )
@@ -2639,7 +2649,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             field(
                                                 orientation: FieldOrientation::Horizontal,
                                                 field_content(
-                                                    field_label(attrs: attributes! { for="field-sync" }, "Offline access")
+                                                    field_label(for_id: "field-sync", "Offline access")
                                                     field_description(attrs: attributes! { id="sync-help" }, "Keep a local copy on this device.")
                                                 )
                                                 switch(attrs: attributes! { id="field-sync" aria-describedby="sync-help" })
@@ -2656,10 +2666,10 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         </div>
                                         <div id="example-field-group" data-example="Input group" hidden=(true)>
                                             field(
-                                                field_label(attrs: attributes! { for="field-domain" }, "Workspace address")
+                                                field_label(for_id: "field-domain", "Workspace address")
                                                 input_group(
                                                     label: "Workspace URL",
-                                                    input(attrs: attributes! { id="field-domain" placeholder="studio" aria-describedby="domain-help" })
+                                                    input(placeholder: "studio", attrs: attributes! { id="field-domain"  aria-describedby="domain-help" })
                                                     input_group_addon("https://")
                                                     input_group_addon(align: InputGroupAlign::InlineEnd, ".dev")
                                                 )
@@ -2682,17 +2692,17 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 field_description(attrs: attributes! { id="shipping-help" }, "Where should we send your order?")
                                                 field_group(
                                                     field(
-                                                        field_label(attrs: attributes! { for="shipping-name" }, "Recipient")
-                                                        input(attrs: attributes! { id="shipping-name" autocomplete="shipping name" })
+                                                        field_label(for_id: "shipping-name", "Recipient")
+                                                        input(autocomplete: "shipping name", attrs: attributes! { id="shipping-name" })
                                                     )
                                                     field_separator("Address")
                                                     field(
-                                                        field_label(attrs: attributes! { for="shipping-street" }, "Street address")
-                                                        input(attrs: attributes! { id="shipping-street" autocomplete="shipping address-line1" })
+                                                        field_label(for_id: "shipping-street", "Street address")
+                                                        input(autocomplete: "shipping address-line1", attrs: attributes! { id="shipping-street" })
                                                     )
                                                     field(
-                                                        field_label(attrs: attributes! { for="shipping-city" }, "City")
-                                                        input(attrs: attributes! { id="shipping-city" autocomplete="shipping address-level2" })
+                                                        field_label(for_id: "shipping-city", "City")
+                                                        input(autocomplete: "shipping address-level2", attrs: attributes! { id="shipping-city" })
                                                     )
                                                 )
                                             )
@@ -2725,77 +2735,99 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div class="grid w-full gap-3">
                                         <div id="example-input-text" data-example="Text" class="min-w-0">
                                             input(
-                                                attrs: attributes! {
-                                                    aria-label="Full name" autocomplete="name" placeholder="Full name"
-                                                }
+                                                name: "full_name", autocomplete: "name",
+                                                placeholder: "Full name",
+                                                attrs: attributes! { aria-label="Full name" }
                                             )
                                         </div>
                                         <div id="example-input-email" data-example="Email" class="min-w-0">
                                             input(
-                                                attrs: attributes! {
-                                                    type="email" aria-label="Email address" autocomplete="email"
-                                                    placeholder="Email address"
-                                                }
+                                                input_type: InputType::Email,
+                                                autocomplete: "email",
+                                                placeholder: "Email address",
+                                                attrs: attributes! { aria-label="Email address" }
                                             )
                                         </div>
                                         <div id="example-input-tel" data-example="Phone number" class="min-w-0">
                                             input(
-                                                attrs: attributes! {
-                                                    type="tel" aria-label="Phone number" autocomplete="tel"
-                                                    placeholder="Phone number"
-                                                }
+                                                input_type: InputType::Tel,
+                                                autocomplete: "tel",
+                                                placeholder: "Phone number",
+                                                attrs: attributes! { aria-label="Phone number" }
                                             )
                                         </div>
                                         <div id="example-input-password" data-example="Password" class="min-w-0">
                                             input(
-                                                attrs: attributes! { type="password" aria-label="New password" autocomplete="new-password" placeholder="New password" }
+                                                input_type: InputType::Password,
+                                                autocomplete: "new-password",
+                                                placeholder: "New password",
+                                                attrs: attributes! { aria-label="New password" }
                                             )
                                         </div>
                                         <div id="example-input-search" data-example="Search" class="min-w-0" hidden=(true)>
                                             input(
-                                                attrs: attributes! { type="search" aria-label="Search projects" placeholder="Search projects" }
+                                                input_type: InputType::Search,
+                                                placeholder: "Search projects",
+                                                attrs: attributes! { aria-label="Search projects" }
                                             )
                                         </div>
                                         <div id="example-input-url" data-example="URL" class="min-w-0" hidden=(true)>
                                             input(
-                                                attrs: attributes! { type="url" aria-label="Website" autocomplete="url" placeholder="https://example.com" }
+                                                input_type: InputType::Url,
+                                                autocomplete: "url",
+                                                placeholder: "https://example.com",
+                                                attrs: attributes! { aria-label="Website" }
                                             )
                                         </div>
                                         <div id="example-input-number" data-example="Number" class="min-w-0" hidden=(true)>
                                             input(
-                                                attrs: attributes! { type="number" aria-label="Quantity" min="1" max="99" value="3" }
+                                                input_type: InputType::Number,
+                                                value: "3",
+                                                attrs: attributes! { aria-label="Quantity" min="1" max="99" }
                                             )
                                         </div>
                                         <div id="example-input-date" data-example="Date" class="min-w-0" hidden=(true)>
                                             input(
-                                                attrs: attributes! { type="date" aria-label="Start date" }
+                                                input_type: InputType::Date,
+                                                attrs: attributes! { aria-label="Start date" }
                                             )
                                         </div>
                                         <div id="example-input-file" data-example="File" class="min-w-0" hidden=(true)>
                                             input(
-                                                attrs: attributes! { type="file" aria-label="Choose a file" }
+                                                input_type: InputType::File,
+                                                attrs: attributes! { aria-label="Choose a file" }
                                             )
                                         </div>
                                         <div id="example-input-required" data-example="Required" class="min-w-0" hidden=(true)>
                                             input(
-                                                attrs: attributes! { aria-label="Project name" placeholder="Project name (required)" required=(true) }
+                                                placeholder: "Project name (required)",
+                                                required: true,
+                                                attrs: attributes! { aria-label="Project name" }
                                             )
                                         </div>
                                         <div id="example-input-readonly" data-example="Read-only" class="min-w-0" hidden=(true)>
                                             input(
-                                                attrs: attributes! { aria-label="Order number" value="Order #1024" readonly=(true) }
+                                                value: "Order #1024",
+                                                readonly: true,
+                                                attrs: attributes! { aria-label="Order number" }
                                             )
                                         </div>
                                         <div id="example-input-disabled" data-example="Disabled" class="min-w-0" hidden=(true)>
                                             input(
-                                                attrs: attributes! { aria-label="Account status" value="Account inactive" disabled=(true) }
+                                                value: "Account inactive",
+                                                disabled: true,
+                                                attrs: attributes! { aria-label="Account status" }
                                             )
                                         </div>
                                         <div id="example-input-invalid" data-example="Invalid email" class="min-w-0" hidden=(true)>
                                             input(
+                                                input_type: InputType::Email,
+                                                value: "alex.example.com",
+                                                required: true,
+                                                invalid: true,
                                                 attrs: attributes! {
-                                                    type="email" aria-label="Contact email" value="alex.example.com" required=(true)
-                                                    aria-invalid="true" aria-describedby="input-email-error"
+                                                    aria-label="Contact email"
+                                                     aria-describedby="input-email-error"
                                                     oninput="this.setAttribute('aria-invalid', String(!this.validity.valid)); this.nextElementSibling.hidden = this.validity.valid"
                                                 }
                                             )
@@ -2806,7 +2838,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         <div id="example-input-rtl" data-example="Right to left" class="min-w-0" hidden=(true)>
                                             <div dir="rtl" lang="ar">
                                                 input(
-                                                    attrs: attributes! { aria-label="اسم المشروع" value="مشروع جديد" }
+                                                    value: "مشروع جديد",
+                                                    attrs: attributes! { aria-label="اسم المشروع" }
                                                 )
                                             </div>
                                         </div>
@@ -2833,7 +2866,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="kbd-group" data-example="Input group" class="w-full min-w-0" hidden=(true)>
                                         input_group(
                                             label: "Search commands",
-                                            input(attrs: attributes! { type="search" aria-label="Search commands" data-search-shortcut="" aria-keyshortcuts="/" placeholder="Search" })
+                                            input(input_type: InputType::Search, placeholder: "Search", attrs: attributes! { aria-label="Search commands" data-search-shortcut="" aria-keyshortcuts="/" })
                                             input_group_addon(align: InputGroupAlign::InlineEnd, kbd("/"))
                                         )
                                     </div>
@@ -2842,12 +2875,12 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     core: true,
                                     name: "label",
                                     <div id="label-default" data-example="Checkbox" class="flex items-center justify-center gap-2 min-w-0">
-                                        label(attrs: attributes! { for="updates" }, "Updates")
+                                        label(for_id: "updates", "Updates")
                                         checkbox(attrs: attributes! { id="updates" })
                                     </div>
                                     <div id="label-explicit" data-example="Explicit association" class="flex items-center justify-center gap-2 min-w-0" hidden=(true)>
                                         <div class="grid gap-2">
-                                            label(attrs: attributes! { for="display-name" }, "Display name")
+                                            label(for_id: "display-name", "Display name")
                                             <input type="text" id="display-name" class="rounded border px-3 py-2">
                                         </div>
                                     </div>
@@ -2899,7 +2932,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                         attrs: attributes! { class="w-56 [&_a]:py-2!" },
                                                         for (name, description, href) in links {
                                                             navigation_menu_link(
-                                                                attrs: attributes! { href=(href) target="_top" },
+                                                                href: href,
+                                                                target: "_top",
                                                                 <span class="font-medium">(name)</span>
                                                                 <span class="text-xs text-muted-foreground">(description)</span>
                                                             )
@@ -2911,7 +2945,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 attrs: attributes! { class="hidden @sm:block" },
                                                 navigation_menu_link(
                                                     variant: NavigationMenuLinkVariant::Trigger,
-                                                    attrs: attributes! { href="/docs/themes" target="_top" },
+                                                    href: "/docs/themes",
+                                                    target: "_top",
                                                     "Themes"
                                                 )
                                             )
@@ -2928,7 +2963,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 for page in 1..=3 {
                                                     pagination_item(pagination_link(
                                                         active: page == 1,
-                                                        attrs: attributes! { href=(format!("#page-{page}")) data-page=(page) },
+                                                        href: format!("#page-{page}"),
+                                                        attrs: attributes! { data-page=(page) },
                                                         (page)
                                                     ))
                                                 }
@@ -2940,11 +2976,11 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         pagination(
                                             attrs: attributes! { data-pager="" },
                                             pagination_content(
-                                                pagination_item(pagination_link(attrs: attributes! { aria-label="Previous page" href="#pages" data-move="-1" }, "‹"))
-                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-1" data-page="1" }, "1"))
-                                                pagination_item(pagination_link(active: true, attrs: attributes! { href="#page-2" data-page="2" }, "2"))
-                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-3" data-page="3" }, "3"))
-                                                pagination_item(pagination_link(attrs: attributes! { aria-label="Next page" href="#pages" data-move="1" }, "›"))
+                                                pagination_item(pagination_link(href: "#pages", attrs: attributes! { aria-label="Previous page"  data-move="-1" }, "‹"))
+                                                pagination_item(pagination_link(active: false, href: "#page-1", attrs: attributes! { data-page="1" }, "1"))
+                                                pagination_item(pagination_link(active: true, href: "#page-2", attrs: attributes! { data-page="2" }, "2"))
+                                                pagination_item(pagination_link(active: false, href: "#page-3", attrs: attributes! { data-page="3" }, "3"))
+                                                pagination_item(pagination_link(href: "#pages", attrs: attributes! { aria-label="Next page"  data-move="1" }, "›"))
                                             )
                                         )
                                         <output class="block mt-2 text-center text-sm">"Page 2 of 3"</output>
@@ -2953,11 +2989,11 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         pagination(
                                             attrs: attributes! { data-pager="" },
                                             pagination_content(
-                                                pagination_item(pagination_previous(attrs: attributes! { aria-disabled="true" data-move="-1" }))
-                                                pagination_item(pagination_link(active: true, attrs: attributes! { href="#page-1" data-page="1" }, "1"))
-                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-2" data-page="2" }, "2"))
-                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-3" data-page="3" }, "3"))
-                                                pagination_item(pagination_next(attrs: attributes! { href="#pages" data-move="1" }))
+                                                pagination_item(pagination_previous(disabled: true, attrs: attributes! { data-move="-1" }))
+                                                pagination_item(pagination_link(active: true, href: "#page-1", attrs: attributes! { data-page="1" }, "1"))
+                                                pagination_item(pagination_link(active: false, href: "#page-2", attrs: attributes! { data-page="2" }, "2"))
+                                                pagination_item(pagination_link(active: false, href: "#page-3", attrs: attributes! { data-page="3" }, "3"))
+                                                pagination_item(pagination_next(href: "#pages", attrs: attributes! { data-move="1" }))
                                             )
                                         )
                                         <output class="block mt-2 text-center text-sm">"Page 1 of 3"</output>
@@ -2966,11 +3002,11 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         pagination(
                                             attrs: attributes! { data-pager="" },
                                             pagination_content(
-                                                pagination_item(pagination_previous(attrs: attributes! { href="#pages" data-move="-1" }))
-                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-1" data-page="1" }, "1"))
-                                                pagination_item(pagination_link(active: false, attrs: attributes! { href="#page-2" data-page="2" }, "2"))
-                                                pagination_item(pagination_link(active: true, attrs: attributes! { href="#page-3" data-page="3" }, "3"))
-                                                pagination_item(pagination_next(attrs: attributes! { aria-disabled="true" data-move="1" }))
+                                                pagination_item(pagination_previous(href: "#pages", attrs: attributes! { data-move="-1" }))
+                                                pagination_item(pagination_link(active: false, href: "#page-1", attrs: attributes! { data-page="1" }, "1"))
+                                                pagination_item(pagination_link(active: false, href: "#page-2", attrs: attributes! { data-page="2" }, "2"))
+                                                pagination_item(pagination_link(active: true, href: "#page-3", attrs: attributes! { data-page="3" }, "3"))
+                                                pagination_item(pagination_next(disabled: true, attrs: attributes! { data-move="1" }))
                                             )
                                         )
                                         <output class="block mt-2 text-center text-sm">"Page 3 of 3"</output>
@@ -2990,7 +3026,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             popover_trigger(target: "rename-start", "Rename project")
                                             popover_content(
                                                 id: "rename-start", align: FloatingAlign::Start,
-                                                attrs: attributes! { role="dialog" aria-label="Rename project" class="w-56" },
+                                                label: "Rename project",
+                                                attrs: attributes! { role="dialog"  class="w-56" },
                                                 <form data-rename="" class="grid gap-3">
                                                     <label class="grid gap-1">"Project name"
                                                         <input autofocus=(true) required=(true) name="project" value="Alpine" class="w-full rounded border p-2">
@@ -3009,7 +3046,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             popover_trigger(target: "rename-center", "Rename project")
                                             popover_content(
                                                 id: "rename-center", align: FloatingAlign::Center,
-                                                attrs: attributes! { role="dialog" aria-label="Rename project" class="w-56" },
+                                                label: "Rename project",
+                                                attrs: attributes! { role="dialog"  class="w-56" },
                                                 <form data-rename="" class="grid gap-3">
                                                     <label class="grid gap-1">"Project name"
                                                         <input autofocus=(true) required=(true) name="project" value="Alpine" class="w-full rounded border p-2">
@@ -3028,7 +3066,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             popover_trigger(target: "rename-end", "Rename project")
                                             popover_content(
                                                 id: "rename-end", align: FloatingAlign::End,
-                                                attrs: attributes! { role="dialog" aria-label="Rename project" class="w-56" },
+                                                label: "Rename project",
+                                                attrs: attributes! { role="dialog"  class="w-56" },
                                                 <form data-rename="" class="grid gap-3">
                                                     <label class="grid gap-1">"Project name"
                                                         <input autofocus=(true) required=(true) name="project" value="Alpine" class="w-full rounded border p-2">
@@ -3049,7 +3088,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="progress-default" data-example="Default" class="w-full min-w-0">
                                         progress(
                                             value: 62.0,
-                                            attrs: attributes! { aria-label="Uploading" }
+                                            label: "Uploading"
                                         )
                                     </div>
                                     <div id="progress-labeled" data-example="Label and value" class="w-full min-w-0" hidden=(true)>
@@ -3182,7 +3221,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             name: "available", label: "Billing period",
                                             default_value: "monthly",
                                             radio_group_item(value: "monthly", "Monthly")
-                                            radio_group_item(value: "annual", attrs: attributes! { disabled=(true) }, "Annual")
+                                            radio_group_item(value: "annual", disabled: true, "Annual")
                                         )
                                     </div>
                                     <div id="radio_group-disabled-group" data-example="Disabled group" class="min-w-0 max-w-full" hidden=(true)>
@@ -3209,9 +3248,9 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         <div class="grid gap-3">
                                             radio_group(
                                                 name: "invalid-plan", label: "Billing period",
-                                                required: true, attrs: attributes! { aria-invalid="true" aria-describedby="plan-error" },
-                                                radio_group_item(value: "monthly", attrs: attributes! { aria-invalid="true" }, "Monthly")
-                                                radio_group_item(value: "annual", attrs: attributes! { aria-invalid="true" }, "Annual")
+                                                required: true, invalid: true, attrs: attributes! { aria-describedby="plan-error" },
+                                                radio_group_item(value: "monthly", invalid: true, "Monthly")
+                                                radio_group_item(value: "annual", invalid: true, "Annual")
                                             )
                                             field_error(attrs: attributes! { id="plan-error" }, "Choose a billing period.")
                                         </div>
@@ -3433,7 +3472,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         sheet(
                                             open: false,
                                             close_on_backdrop: true,
-                                            attrs: attributes! { aria-label="Preview" },
+                                            label: "Preview",
                                             sheet_content(
                                                 <p>"Preview"</p>
                                                 <form method="dialog"><button>"Close"</button></form>
@@ -3443,7 +3482,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="sheet-left" data-example="Left" class="w-full min-w-0" hidden=(true)>
                                         <button type="button" data-open="">"Open Left sheet"</button>
                                         sheet(
-                                            open: false, close_on_backdrop: true, attrs: attributes! { aria-label="Reading list" },
+                                            open: false, close_on_backdrop: true, label: "Reading list",
                                             sheet_content(
                                                 side: SheetSide::Left,
                                                 attrs: attributes! { class="max-h-[85dvh]!" },
@@ -3462,7 +3501,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="sheet-top" data-example="Top" class="w-full min-w-0" hidden=(true)>
                                         <button type="button" data-open="">"Open Top sheet"</button>
                                         sheet(
-                                            open: false, close_on_backdrop: true, attrs: attributes! { aria-label="Reading list" },
+                                            open: false, close_on_backdrop: true, label: "Reading list",
                                             sheet_content(
                                                 side: SheetSide::Top,
                                                 attrs: attributes! { class="max-h-[85dvh]!" },
@@ -3481,7 +3520,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="sheet-bottom" data-example="Bottom" class="w-full min-w-0" hidden=(true)>
                                         <button type="button" data-open="">"Open Bottom sheet"</button>
                                         sheet(
-                                            open: false, close_on_backdrop: true, attrs: attributes! { aria-label="Reading list" },
+                                            open: false, close_on_backdrop: true, label: "Reading list",
                                             sheet_content(
                                                 side: SheetSide::Bottom,
                                                 attrs: attributes! { class="max-h-[85dvh]!" },
@@ -3500,7 +3539,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="sheet-custom" data-example="Custom close" class="w-full min-w-0" hidden=(true)>
                                         <button type="button" data-open="">"Open Right sheet"</button>
                                         sheet(
-                                            open: false, close_on_backdrop: true, attrs: attributes! { aria-label="Reading list" },
+                                            open: false, close_on_backdrop: true, label: "Reading list",
                                             sheet_content(
                                                 side: SheetSide::Right,
                                                 attrs: attributes! { class="max-h-[85dvh]!" },
@@ -3627,10 +3666,10 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                             )
                                                             sidebar_menu_sub(
                                                                 sidebar_menu_sub_item(
-                                                                    sidebar_menu_sub_button(attrs: attributes! { href="/docs/themes" target="_top" }, "Themes")
+                                                                    sidebar_menu_sub_button(href: "/docs/themes", attrs: attributes! { target="_top" }, "Themes")
                                                                 )
                                                                 sidebar_menu_sub_item(
-                                                                    sidebar_menu_sub_button(attrs: attributes! { href="/docs/install" target="_top" }, "Install")
+                                                                    sidebar_menu_sub_button(href: "/docs/install", attrs: attributes! { target="_top" }, "Install")
                                                                 )
                                                             )
                                                         )
@@ -3715,23 +3754,24 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     </div>
                                     <div id="spinner-button" data-example="Loading button" class="w-full min-w-0" hidden=(true)>
                                         button(
-                                            attrs: attributes! { type="button" disabled=(true) aria-busy="true" },
-                                            spinner(attrs: attributes! { aria-hidden="true" }) "Saving…"
+                                            button_type: ButtonType::Button,
+                                            loading: true,
+                                            spinner(decorative: true) "Saving…"
                                         )
                                     </div>
                                     <div id="spinner-badge" data-example="Status badge" class="w-full min-w-0" hidden=(true)>
                                         <span role="status">
-                                            badge(variant: BadgeVariant::Outline, spinner(attrs: attributes! { aria-hidden="true" }) "Processing")
+                                            badge(variant: BadgeVariant::Outline, spinner(decorative: true) "Processing")
                                         </span>
                                     </div>
                                     <div id="spinner-input" data-example="Input group" class="w-full min-w-0" hidden=(true)>
                                         input_group(
                                             label: "Project lookup",
-                                            input(attrs: attributes! { type="search" aria-label="Project" value="Alpine" })
+                                            input(input_type: InputType::Search, value: "Alpine", attrs: attributes! { aria-label="Project" })
                                             input_group_addon(
                                                 align: InputGroupAlign::InlineEnd,
                                                 <span role="status" class="flex items-center gap-2">
-                                                    spinner(attrs: attributes! { aria-hidden="true" }) "Searching"
+                                                    spinner(decorative: true) "Searching"
                                                 </span>
                                             )
                                         )
@@ -3748,7 +3788,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     </div>
                                     <div id="switch-checked" data-example="Initially checked" class="min-w-0 max-w-full" hidden=(true)>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            switch(attrs: attributes! { checked=(true) })
+                                            switch(checked: true)
                                             <span>"Auto-save"</span>
                                         </label>
                                     </div>
@@ -3773,7 +3813,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             orientation: FieldOrientation::Horizontal,
                                             switch(attrs: attributes! { id="switch-notice" aria-describedby="switch-help" })
                                             field_content(
-                                                field_label(attrs: attributes! { for="switch-notice" }, "Offline mode")
+                                                field_label(for_id: "switch-notice", "Offline mode")
                                                 field_description(attrs: attributes! { id="switch-help" }, "Save a copy on this device.")
                                             )
                                         )
@@ -3781,20 +3821,20 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="switch-disabled" data-example="Disabled" class="min-w-0 max-w-full" hidden=(true)>
                                         <div class="grid gap-3">
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                switch(attrs: attributes! { disabled=(true) })
+                                                switch(disabled: true)
                                                 <span>"Location"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                switch(attrs: attributes! { disabled=(true) checked=(true) })
+                                                switch(disabled: true, checked: true)
                                                 <span>"Security alerts"</span>
                                             </label>
                                         </div>
                                     </div>
                                     <div id="switch-invalid" data-example="Invalid" class="min-w-0 max-w-full" hidden=(true)>
                                         field(
-                                            attrs: attributes! { data-invalid="true" },
+                                            invalid: true,
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                switch(attrs: attributes! { aria-invalid="true" required=(true) aria-describedby="switch-error" })
+                                                switch(invalid: true, required: true, attrs: attributes! { aria-describedby="switch-error" })
                                                 <span>"Enable backup"</span>
                                             </label>
                                             field_error(attrs: attributes! { id="switch-error" }, "Enable backup to continue.")
@@ -3803,7 +3843,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="switch-required" data-example="Required" class="min-w-0 max-w-full" hidden=(true)>
                                         <form class="grid gap-3" onsubmit="event.preventDefault(); this.querySelector('output').value = 'Confirmed'">
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                switch(attrs: attributes! { required=(true) name="consent" })
+                                                switch(required: true, name: "consent")
                                                 <span>"Enable encryption"</span>
                                             </label>
                                             <button type="submit" class="rounded-md border border-border px-3 py-1 text-sm">"Confirm"</button>
@@ -3822,22 +3862,22 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="switch-preferences" data-example="Notification preferences" class="min-w-0 max-w-full" hidden=(true)>
                                         <div class="grid gap-3">
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                switch(attrs: attributes! { name="email" })
+                                                switch(name: "email")
                                                 <span>"Email"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                switch(attrs: attributes! { name="sms" })
+                                                switch(name: "sms")
                                                 <span>"SMS"</span>
                                             </label>
                                             <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                                switch(attrs: attributes! { name="push" })
+                                                switch(name: "push")
                                                 <span>"Push"</span>
                                             </label>
                                         </div>
                                     </div>
                                     <div id="switch-colors" data-example="Custom colors" class="min-w-0 max-w-full" hidden=(true)>
                                         <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
-                                            switch(attrs: attributes! { checked=(true) class="[--primary:#047857]" })
+                                            switch(checked: true, attrs: attributes! { class="[--primary:#047857]" })
                                             <span>"Available"</span>
                                         </label>
                                     </div>
@@ -3856,15 +3896,13 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     <div id="table-default" data-example="Orders and totals" class="w-full min-w-0">
                                         <div class="w-full overflow-hidden rounded-lg border border-border">
                                             table(
-                                                attrs: attributes! {
-                                                    aria-label="Recent orders"
-                                                    class="tabular-nums [&_td]:px-3! [&_td]:py-2! [&_th]:px-3! [&_th]:py-2!"
-                                                },
+                                                label: "Recent orders",
+                                                attrs: attributes! { class="tabular-nums [&_td]:px-3! [&_td]:py-2! [&_th]:px-3! [&_th]:py-2!" },
                                                 table_header(
                                                     table_row(
-                                                        table_head(attrs: attributes! { scope="col" }, "Order")
-                                                        table_head(attrs: attributes! { scope="col" }, "Status")
-                                                        table_head(attrs: attributes! { scope="col" class="text-right!" }, "Total")
+                                                        table_head(scope: TableScope::Col, "Order")
+                                                        table_head(scope: TableScope::Col, "Status")
+                                                        table_head(scope: TableScope::Col, attrs: attributes! { class="text-right!" }, "Total")
                                                     )
                                                 )
                                                 table_body(
@@ -3898,7 +3936,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 )
                                                 table_footer(
                                                     table_row(
-                                                        table_cell(attrs: attributes! { colspan="2" }, "3 orders")
+                                                        table_cell(colspan: 2, "3 orders")
                                                         table_cell(attrs: attributes! { class="text-right" }, "$248.00")
                                                     )
                                                 )
@@ -3912,15 +3950,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 table_caption("Invoices · October")
                                                 table_header(
                                                     table_row(
-                                                        table_head(attrs: attributes! { scope="col" }, "Invoice")
-                                                        table_head(attrs: attributes! { scope="col" }, "Total")
-                                                        table_head(attrs: attributes! { scope="col" }, "Actions")
+                                                        table_head(scope: TableScope::Col, "Invoice")
+                                                        table_head(scope: TableScope::Col, "Total")
+                                                        table_head(scope: TableScope::Col, "Actions")
                                                     )
                                                 )
                                                 table_body(
                                                     for (reference, total) in [("INV-12", "$80"), ("INV-13", "$45"), ("INV-14", "$120")] {
                                                         table_row(
-                                                            table_head(attrs: attributes! { scope="row" }, (reference))
+                                                            table_head(scope: TableScope::Row, (reference))
                                                             table_cell((total))
                                                             table_cell(
                                                                 <button type="button" class="underline" data-invoice=(reference) aria-label=(format!("View {reference}"))>"View"</button>
@@ -3932,6 +3970,21 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         </div>
                                         <output class="block text-sm"></output>
                                     </div>
+                                    <div id="table-span" data-example="Grouped rows" class="w-full min-w-0" hidden=(true)>
+                                        table(
+                                            label: "Office hours",
+                                            table_header(table_row(
+                                                table_head(scope: TableScope::Col, "Day")
+                                                table_head(scope: TableScope::Col, "Session")
+                                                table_head(scope: TableScope::Col, "Time")
+                                            ))
+                                            table_body(
+                                                table_row(table_cell(rowspan: 2, "Monday") table_cell("Design") table_cell("10 AM"))
+                                                table_row(table_cell("Code review") table_cell("2 PM"))
+                                                table_row(table_cell("Tuesday") table_cell(colspan: 2, "Closed"))
+                                            )
+                                        )
+                                    </div>
                                     <div id="table-scroll" data-example="Horizontal overflow" class="w-full min-w-0" hidden=(true)>
                                         <div class="w-full overflow-x-auto [&>[data-slot=table]]:overflow-visible" tabindex="0" role="region" aria-label="Invoices">
                                             table(
@@ -3939,15 +3992,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                 table_caption("Invoices · October")
                                                 table_header(
                                                     table_row(
-                                                        table_head(attrs: attributes! { scope="col" }, "Invoice")
-                                                        table_head(attrs: attributes! { scope="col" }, "Total")
-                                                        table_head(attrs: attributes! { scope="col" }, "Billing period")
+                                                        table_head(scope: TableScope::Col, "Invoice")
+                                                        table_head(scope: TableScope::Col, "Total")
+                                                        table_head(scope: TableScope::Col, "Billing period")
                                                     )
                                                 )
                                                 table_body(
                                                     for (reference, total) in [("INV-12", "$80"), ("INV-13", "$45"), ("INV-14", "$120")] {
                                                         table_row(
-                                                            table_head(attrs: attributes! { scope="row" }, (reference))
+                                                            table_head(scope: TableScope::Row, (reference))
                                                             table_cell((total))
                                                             table_cell("October 1 – October 31")
                                                         )
@@ -3967,15 +4020,17 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                             attrs: attributes! { role="tablist" aria-label="Component libraries" },
                                             tabs_trigger(
                                                 active: true,
+                                                href: "#blocks-panel",
                                                 attrs: attributes! {
-                                                    role="tab" id="blocks-tab" href="#blocks-panel"
+                                                    role="tab" id="blocks-tab"
                                                     aria-controls="blocks-panel" aria-selected="true"
                                                 },
                                                 "Blocks"
                                             )
                                             tabs_trigger(
+                                                href: "#ui-panel",
                                                 attrs: attributes! {
-                                                    role="tab" id="ui-tab" href="#ui-panel"
+                                                    role="tab" id="ui-tab"
                                                     aria-controls="ui-panel" aria-selected="false" tabindex="-1"
                                                 },
                                                 "Topcoat UI"
@@ -4007,30 +4062,34 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     name: "textarea",
                                     <div id="textarea-default" data-example="Default" class="w-full min-w-0">
                                         textarea(
-                                            attrs: attributes! { aria-label="Notes" placeholder="Write a note" }
+                                            rows: 4, maxlength: 500, placeholder: "Write a note",
+                                            attrs: attributes! { aria-label="Notes" }
                                         )
                                     </div>
                                     <div id="textarea-field" data-example="Field with description" class="w-full min-w-0" hidden=(true)>
                                         field(
-                                            field_label(attrs: attributes! { for="summary" }, "Summary")
+                                            field_label(for_id: "summary", "Summary")
                                             textarea(attrs: attributes! { id="summary" aria-describedby="summary-help" })
                                             field_description(attrs: attributes! { id="summary-help" }, "Include the project goal and timeline.")
                                         )
+                                    </div>
+                                    <div id="textarea-readonly" data-example="Read only" class="w-full min-w-0" hidden=(true)>
+                                        textarea(name: "receipt", readonly: true, rows: 2, attrs: attributes! { aria-label="Receipt" }, "Order 4312 has shipped.")
                                     </div>
                                     <div id="textarea-disabled" data-example="Disabled" class="w-full min-w-0" hidden=(true)>
                                         textarea(disabled: true, attrs: attributes! { aria-label="Archived notes" }, "This record is archived.")
                                     </div>
                                     <div id="textarea-invalid" data-example="Invalid" class="w-full min-w-0" hidden=(true)>
                                         field(
-                                            field_label(attrs: attributes! { for="comment" }, "Comment")
-                                            textarea(attrs: attributes! { id="comment" aria-invalid="true" aria-describedby="comment-error" }, "Hi")
+                                            field_label(for_id: "comment", "Comment")
+                                            textarea(invalid: true, attrs: attributes! { id="comment"  aria-describedby="comment-error" }, "Hi")
                                             <p id="comment-error" class="text-sm text-destructive">"Enter at least 10 characters."</p>
                                         )
                                     </div>
                                     <div id="textarea-submit" data-example="Submit a message" class="w-full min-w-0" hidden=(true)>
                                         <form data-message-form="" class="grid gap-3">
                                             <label for="message-body">"Message"</label>
-                                            textarea(required: true, attrs: attributes! { id="message-body" name="message" placeholder="Write a message" })
+                                            textarea(required: true, name: "message", placeholder: "Write a message", attrs: attributes! { id="message-body" })
                                             <button type="submit" class="justify-self-end rounded-md border px-3 py-1">"Preview message"</button>
                                             <output class="whitespace-pre-wrap break-words"></output>
                                         </form>
@@ -4069,17 +4128,18 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         </div>
                                     </div>
                                     <div id="toggle-selected" data-example="Initially selected" class="min-w-0 max-w-full" hidden=(true)>
-                                        toggle(attrs: attributes! { name="pinned" checked=(true) }, "Pin")
+                                        toggle(name: "pinned", checked: true, "Pin")
                                     </div>
                                     <div id="toggle-disabled" data-example="Disabled" class="min-w-0 max-w-full" hidden=(true)>
                                         <div class="flex gap-2">
-                                            toggle(attrs: attributes! { disabled=(true) }, "Off")
-                                            toggle(attrs: attributes! { checked=(true) disabled=(true) }, "On")
+                                            toggle(disabled: true, "Off")
+                                            toggle(checked: true, disabled: true, "On")
                                         </div>
                                     </div>
                                     <div id="toggle-colors" data-example="Custom colors" class="min-w-0 max-w-full" hidden=(true)>
                                         toggle(
-                                            attrs: attributes! { class="[--primary:#047857] [--primary-foreground:white]" checked=(true) },
+                                            checked: true,
+                                            attrs: attributes! { class="[--primary:#047857] [--primary-foreground:white]" },
                                             icon(data: iconify_icon!("lucide:check"))
                                             "Approved"
                                         )
@@ -4121,9 +4181,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                             button(
                                                                 variant: ButtonVariant::Outline,
                                                                 size: ButtonSize::Sm,
-                                                                attrs: attributes! {
-                                                                    type="button" aria-describedby=(&id)
-                                                                },
+                                                                button_type: ButtonType::Button,
+                                                                attrs: attributes! { aria-describedby=(&id) },
                                                                 (label)
                                                             )
                                                             tooltip_content(

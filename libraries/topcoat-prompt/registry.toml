@@ -118,3 +118,36 @@ source = "components/message_edit.rs"
 
 [components.tool_approval]
 source = "components/tool_approval.rs"
+
+[components.checkpoint]
+source = "components/checkpoint.rs"
+
+[components.trace]
+source = "components/trace.rs"
+
+[components.task]
+source = "components/task.rs"
+dependencies = ["trace"]
+
+[components.subagent]
+source = "components/subagent.rs"
+dependencies = ["trace"]
+
+[components.plan]
+source = "components/plan.rs"
+dependencies = ["trace"]
+
+[components.queue]
+source = "components/queue.rs"
+dependencies = ["trace"]
+
+[components.stack_trace]
+source = "components/stack_trace.rs"
+dependencies = ["trace"]
+
+[components.test_results]
+source = "components/test_results.rs"
+dependencies = ["trace"]
+
+[components.questionnaire]
+source = "components/questionnaire.rs"

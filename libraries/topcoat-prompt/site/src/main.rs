@@ -132,7 +132,7 @@ const SOCIAL_ALT: &str = "Build AI chat in Rust with topcoat-prompt. A sample ch
 
 /// Only use public catalog copy in previews, including on session-specific pages.
 fn share_copy(path: &str) -> (&'static str, &'static str) {
-    const SUMMARY: &str = "Install 28 editable Rust components for Topcoat, including streaming Markdown, tool calls, prompt inputs and response branching.";
+    const SUMMARY: &str = "Install 37 editable Rust components for Topcoat, including streaming Markdown, tool calls, prompt inputs and response branching.";
     if let Some(doc) = path.strip_prefix("/docs/").and_then(catalog::component) {
         return (doc.title, doc.description);
     }

@@ -2,7 +2,7 @@ use topcoat::{
     Result,
     context::Cx,
     icon::iconify::iconify_icon,
-    view::{View, attributes, component, view},
+    view::{View, component, view},
 };
 
 use crate::components::system_message::{SystemMessageVariant, system_message, system_message_cta};
@@ -27,7 +27,7 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                 "You have 3 messages left today."
                 // With an `href`, the action is a link.
                 system_message_cta(
-                    attrs: attributes! { href="https://topcoat-blocks.dev/prompt/docs/system_message" },
+                    href: "https://topcoat-blocks.dev/prompt/docs/system_message",
                     "See plans"
                 )
             )

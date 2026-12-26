@@ -126,10 +126,14 @@ pub async fn field_group(
 #[component]
 pub async fn field(
     cx: &Cx,
+    #[default] invalid: bool,
     #[default] orientation: FieldOrientation,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if invalid {
+        attrs.insert(cx, "data-invalid", "true");
+    }
     Ok(view! {
         <div
             role="group"
@@ -169,9 +173,15 @@ pub async fn field_content(
 #[component]
 pub async fn field_label(
     cx: &Cx,
+    #[into]
+    #[default]
+    for_id: String,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if !for_id.is_empty() {
+        attrs.insert(cx, "for", for_id);
+    }
     Ok(view! {
         label(
             attrs: attributes! {

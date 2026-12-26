@@ -26,7 +26,7 @@ use topcoat::{
 ///                 navigation_menu_content(
 ///                     attrs: attributes! { class="w-80" },
 ///                     navigation_menu_link(
-///                         attrs: attributes! { href="/guides/start" },
+///                         href: "/guides/start",
 ///                         <span class="font-medium">"Getting started"</span>
 ///                         <span class="text-muted-foreground">"Install and run an app."</span>
 ///                     )
@@ -36,7 +36,7 @@ use topcoat::{
 ///                 navigation_menu_link(
 ///                     variant: NavigationMenuLinkVariant::Trigger,
 ///                     active: true,
-///                     attrs: attributes! { href="/blog" },
+///                     href: "/blog",
 ///                     "Blog"
 ///                 )
 ///             )
@@ -243,6 +243,12 @@ pub async fn navigation_menu_link(
     #[into]
     #[default(false.into())]
     active: Expr<bool>,
+    #[into]
+    #[default]
+    href: String,
+    #[into]
+    #[default]
+    target: String,
     /// Extra attributes for the `<a>` element.
     #[default]
     mut attrs: Attributes,
@@ -250,6 +256,12 @@ pub async fn navigation_menu_link(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !href.is_empty() {
+        attrs.insert(cx, "href", href);
+    }
+    if !target.is_empty() {
+        attrs.insert(cx, "target", target);
+    }
     Ok(view! {
         <a
             :aria-current=$(active.then_some("page"))

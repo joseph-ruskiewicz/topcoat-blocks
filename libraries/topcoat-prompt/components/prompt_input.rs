@@ -52,7 +52,7 @@ const PROMPT_INPUT: StaticClass = class!(
 ///         prompt_input_toolbar(
 ///             prompt_input_tools(
 ///                 prompt_input_button(
-///                     attrs: attributes! { aria-label="Attach files" },
+///                     label: "Attach files",
 ///                     icon(data: iconify_icon!("lucide:paperclip"))
 ///                 )
 ///             )
@@ -100,6 +100,16 @@ const TEXTAREA: StaticClass = class!(
 #[component]
 pub async fn prompt_input_textarea(
     cx: &Cx,
+    /// Hint shown when the draft is empty.
+    #[into]
+    #[default]
+    placeholder: String,
+    /// Allow selection without editing.
+    #[default]
+    readonly: bool,
+    /// Prevent interaction with this control.
+    #[default]
+    disabled: bool,
     /// Extra attributes for the `<textarea>` element.
     #[default]
     mut attrs: Attributes,
@@ -107,6 +117,15 @@ pub async fn prompt_input_textarea(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !placeholder.is_empty() {
+        attrs.insert(cx, "placeholder", placeholder);
+    }
+    if readonly {
+        attrs.insert(cx, "readonly", true);
+    }
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
     let labelled = attrs.contains_key("aria-label") || attrs.contains_key("aria-labelledby");
 
     Ok(view! {
@@ -185,7 +204,7 @@ pub async fn prompt_input_tools(
 /// A ghost button in [`prompt_input_tools`], such as "Attach" or a model picker.
 ///
 /// `size` defaults to `Icon`; use `Sm` for a button with text. Give an icon-only
-/// button an `aria-label` in `attrs`. `attrs` are forwarded to the `<button>`, with
+/// button a `label`. `attrs` are forwarded to the `<button>`, with
 /// extra classes added to its classes.
 #[component]
 pub async fn prompt_input_button(
@@ -193,13 +212,26 @@ pub async fn prompt_input_button(
     /// The button size.
     #[default(ButtonSize::Icon)]
     size: ButtonSize,
+    /// Accessible name of the control.
+    #[into]
+    #[default]
+    label: String,
+    /// Prevent interaction with this control.
+    #[default]
+    disabled: bool,
     /// Extra attributes for the `<button>` element.
     #[default]
-    attrs: Attributes,
+    mut attrs: Attributes,
     /// The button's icon or text.
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !label.is_empty() {
+        attrs.insert(cx, "aria-label", label);
+    }
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
     Ok(view! {
         button(
             variant: ButtonVariant::Ghost,

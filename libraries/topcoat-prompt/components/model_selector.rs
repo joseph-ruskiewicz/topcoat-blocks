@@ -11,12 +11,18 @@ pub async fn model_selector(
     /// Accessible name for the selector.
     #[default("Model")]
     label: &str,
+    /// Form field name.
+    #[default]
+    name: &str,
     /// Model options, optionally grouped with optgroup.
     child: Child<'_>,
     /// Extra attributes for the outer element.
     #[default]
     mut attrs: Attributes,
 ) -> Result<impl View> {
+    if !name.is_empty() {
+        attrs.insert(cx, "name", name.to_owned());
+    }
     Ok(view! {
         <select
             data-slot="model-selector"
@@ -30,4 +36,30 @@ pub async fn model_selector(
             (child)
         </select>
     })
+}
+
+/// A separate reasoning budget. Offer only levels supported by the active model.
+#[component]
+pub async fn effort_selector(
+    cx: &Cx,
+    /// Accessible name of the control.
+    #[default("Reasoning effort")]
+    label: &str,
+    /// Form field name.
+    #[default("effort")]
+    name: &str,
+    /// Prevent interaction with this control.
+    #[default]
+    disabled: bool,
+    /// Extra attributes for the outer element.
+    #[default]
+    attrs: Attributes,
+    /// Nested content.
+    child: Child<'_>,
+) -> Result<impl View> {
+    let mut attrs = attrs;
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
+    Ok(view! { model_selector(label: label, name: name, attrs: attrs, (child)) })
 }

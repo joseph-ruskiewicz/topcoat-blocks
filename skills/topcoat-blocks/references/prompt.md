@@ -6,6 +6,8 @@ description: Build or debug AI conversations, streamed Markdown, tool calls and 
 
 Use conversation and message for history, prompt_input for drafts, tool_call for tool state and branch_picker for alternatives. Install optional parts by component name. Keep model calls and stream state in the app. Update the active answer as chunks arrive.
 
+Use `checkpoint` to restore saved turns and `questionnaire` to collect answers. Pair `model_selector` with `effort_selector` when the provider supports reasoning budgets. For visible progress, use `plan` for ordered steps, `queue` for outstanding work, `task` for a log and `subagent` for delegated results. These install `trace` and its `TraceStatus` enum. Render sanitized failures with `stack_trace` and per-suite outcomes with `test_results`.
+
 ## Add the component
 
 ```sh

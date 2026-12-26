@@ -78,3 +78,21 @@ pub mod tooltip;
 #[allow(dead_code, unused_imports)]
 #[path = "../../../topcoat-graph/helpers/mod.rs"]
 pub mod topcoat_graph;
+#[path = "../../components/checkpoint.rs"]
+pub mod checkpoint;
+#[path = "../../components/trace.rs"]
+pub mod trace;
+#[path = "../../components/task.rs"]
+pub mod task;
+#[path = "../../components/subagent.rs"]
+pub mod subagent;
+#[path = "../../components/plan.rs"]
+pub mod plan;
+#[path = "../../components/queue.rs"]
+pub mod queue;
+#[path = "../../components/stack_trace.rs"]
+pub mod stack_trace;
+#[path = "../../components/test_results.rs"]
+pub mod test_results;
+#[path = "../../components/questionnaire.rs"]
+pub mod questionnaire;

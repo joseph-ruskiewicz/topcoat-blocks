@@ -38,10 +38,16 @@ pub async fn progress(
     /// The amount that counts as complete.
     #[default(100.0)]
     max: f32,
+    #[into]
+    #[default]
+    label: String,
     /// Extra attributes for the `<progress>` element.
     #[default]
     mut attrs: Attributes,
 ) -> Result<impl View> {
+    if !label.is_empty() {
+        attrs.insert(cx, "aria-label", label);
+    }
     Ok(view! {
         <progress
             class=(class!(PROGRESS, attrs.remove("class")))

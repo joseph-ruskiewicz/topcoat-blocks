@@ -19,6 +19,7 @@ pub enum RadioGroupOrientation {
 #[component]
 pub async fn radio_group(
     cx: &Cx,
+    #[default] invalid: bool,
     #[default] name: &str,
     #[default] label: &str,
     #[default] default_value: &str,
@@ -29,6 +30,9 @@ pub async fn radio_group(
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if invalid {
+        attrs.insert(cx, "aria-invalid", "true");
+    }
     let layout = match orientation {
         RadioGroupOrientation::Vertical => class!("grid"),
         RadioGroupOrientation::Horizontal => class!("flex flex-wrap items-center"),
@@ -73,10 +77,22 @@ const DOT: StaticClass = class!(
 #[component]
 pub async fn radio_group_item(
     cx: &Cx,
+    #[default] checked: bool,
+    #[default] disabled: bool,
+    #[default] invalid: bool,
     #[default] value: &str,
     #[default] mut attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
+    if checked {
+        attrs.insert(cx, "checked", true);
+    }
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
+    if invalid {
+        attrs.insert(cx, "aria-invalid", "true");
+    }
     if !value.is_empty() {
         attrs.insert(cx, "value", value.to_owned());
     }

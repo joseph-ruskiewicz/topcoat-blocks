@@ -54,6 +54,9 @@ pub async fn avatar(
     /// The dimensions of the circle.
     #[default]
     size: AvatarSize,
+    #[into]
+    #[default]
+    label: String,
     /// Extra attributes for the `<span>` element.
     #[default]
     mut attrs: Attributes,
@@ -61,6 +64,12 @@ pub async fn avatar(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !label.is_empty() {
+        if !attrs.contains_key("role") {
+            attrs.insert(cx, "role", "img");
+        }
+        attrs.insert(cx, "aria-label", label);
+    }
     Ok(view! {
         <span class=(class!(AVATAR, size.classes(), attrs.remove("class"))) (attrs)>
             (child)
@@ -70,7 +79,7 @@ pub async fn avatar(
 
 /// An image that fills the avatar and covers its fallback.
 ///
-/// Pass `src` in `attrs`. The image is cropped to fit without changing its aspect
+/// Pass the image URL as `src`. The image is cropped to fit without changing its aspect
 /// ratio.
 #[component]
 pub async fn avatar_image(
@@ -83,10 +92,16 @@ pub async fn avatar_image(
     #[into]
     #[default]
     alt: String,
+    #[into]
+    #[default]
+    src: String,
     /// Extra attributes for the `<img>` element.
     #[default]
     mut attrs: Attributes,
 ) -> Result<impl View> {
+    if !src.is_empty() {
+        attrs.insert(cx, "src", src);
+    }
     Ok(view! {
         <img
             alt=(alt)

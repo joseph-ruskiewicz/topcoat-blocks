@@ -92,6 +92,8 @@ const registry = {
     "alert_dialog",
     "button",
     "checkbox_group",
+    "label",
+    "pagination",
     "field",
     "checkbox",
     "dialog",
@@ -221,7 +223,16 @@ const registry = {
     "diff",
     "model_selector",
     "message_edit",
-    "tool_approval"
+    "tool_approval",
+    "checkpoint",
+    "trace",
+    "task",
+    "subagent",
+    "plan",
+    "queue",
+    "stack_trace",
+    "test_results",
+    "questionnaire"
   ],
   "query": [
     "query_builder"

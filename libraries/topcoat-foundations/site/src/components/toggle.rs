@@ -87,7 +87,7 @@ const BASE: StaticClass = class!(
 /// ```ignore
 /// view! {
 ///     toggle(
-///         attrs: attributes! { name="bold" checked="" },
+///         name: "bold", checked: true,
 ///         icon(data: iconify_icon!("lucide:bold"), label: "Bold")
 ///     )
 /// }
@@ -102,6 +102,14 @@ pub async fn toggle(
     /// The dimensions of the toggle.
     #[default]
     size: ToggleSize,
+    #[into]
+    #[default]
+    name: String,
+    #[into]
+    #[default]
+    value: String,
+    #[default] checked: bool,
+    #[default] disabled: bool,
     /// Extra attributes for the `<input>` element.
     #[default]
     mut attrs: Attributes,
@@ -109,6 +117,18 @@ pub async fn toggle(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !name.is_empty() {
+        attrs.insert(cx, "name", name);
+    }
+    if !value.is_empty() {
+        attrs.insert(cx, "value", value);
+    }
+    if checked {
+        attrs.insert(cx, "checked", true);
+    }
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
     // The input is taken out of the layout rather than hidden outright: a
     // `display: none` control is neither focusable nor announced, while an
     // `sr-only` one still takes keyboard focus and reads as the checkbox or

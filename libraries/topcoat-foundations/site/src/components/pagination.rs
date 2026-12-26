@@ -17,15 +17,15 @@ use super::button::{ButtonSize, ButtonVariant, button_variants};
 /// view! {
 ///     pagination(
 ///         pagination_content(
-///             pagination_item(pagination_previous(attrs: attributes! { href="?page=1" }))
+///             pagination_item(pagination_previous(href: "?page=1"))
 ///             pagination_item(
-///                 pagination_link(attrs: attributes! { href="?page=1" }, "1")
+///                 pagination_link(href: "?page=1", "1")
 ///             )
 ///             pagination_item(
-///                 pagination_link(active: true, attrs: attributes! { href="?page=2" }, "2")
+///                 pagination_link(active: true, href: "?page=2", "2")
 ///             )
 ///             pagination_item(pagination_ellipsis())
-///             pagination_item(pagination_next(attrs: attributes! { href="?page=3" }))
+///             pagination_item(pagination_next(href: "?page=3"))
 ///         )
 ///     )
 /// }
@@ -85,7 +85,7 @@ pub async fn pagination_item(
 
 /// A link to a page in the list.
 ///
-/// Pass its destination as `href` in `attrs`. Set `active` for the current page to
+/// Pass its destination as `href`. Set `active` for the current page to
 /// apply selected styling and `aria-current="page"`.
 #[component]
 pub async fn pagination_link(
@@ -93,6 +93,10 @@ pub async fn pagination_link(
     /// Whether this link points at the page being read.
     #[default]
     active: bool,
+    #[into]
+    #[default]
+    href: String,
+    #[default] disabled: bool,
     /// Extra attributes for the `<a>` element.
     #[default]
     mut attrs: Attributes,
@@ -100,6 +104,14 @@ pub async fn pagination_link(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if !href.is_empty() {
+        attrs.insert(cx, "href", href);
+    }
+    if disabled {
+        attrs.remove("href");
+        attrs.insert(cx, "aria-disabled", "true");
+        attrs.insert(cx, "tabindex", "-1");
+    }
     let variant = if active {
         ButtonVariant::Outline
     } else {
@@ -132,10 +144,22 @@ pub async fn pagination_previous(
     #[into]
     #[default(String::from("Previous"))]
     label: String,
+    #[into]
+    #[default]
+    href: String,
+    #[default] disabled: bool,
     /// Extra attributes for the `<a>` element.
     #[default]
     mut attrs: Attributes,
 ) -> Result<impl View> {
+    if !href.is_empty() {
+        attrs.insert(cx, "href", href);
+    }
+    if disabled {
+        attrs.remove("href");
+        attrs.insert(cx, "aria-disabled", "true");
+        attrs.insert(cx, "tabindex", "-1");
+    }
     Ok(view! {
         <a
             class=(class!(
@@ -158,10 +182,22 @@ pub async fn pagination_next(
     #[into]
     #[default(String::from("Next"))]
     label: String,
+    #[into]
+    #[default]
+    href: String,
+    #[default] disabled: bool,
     /// Extra attributes for the `<a>` element.
     #[default]
     mut attrs: Attributes,
 ) -> Result<impl View> {
+    if !href.is_empty() {
+        attrs.insert(cx, "href", href);
+    }
+    if disabled {
+        attrs.remove("href");
+        attrs.insert(cx, "aria-disabled", "true");
+        attrs.insert(cx, "tabindex", "-1");
+    }
     Ok(view! {
         <a
             class=(class!(

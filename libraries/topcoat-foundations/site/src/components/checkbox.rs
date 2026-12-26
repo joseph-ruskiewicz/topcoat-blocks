@@ -18,7 +18,7 @@ const CHECKBOX: StaticClass = class!(
 
 /// A styled native checkbox.
 ///
-/// Pass input attributes and event handlers through `attrs`. Classes apply to the
+/// Use named options for input state and `attrs` for event handlers. Classes apply to the
 /// wrapper, while other attributes go on the `<input>`. Use `checked` for the initial
 /// state. Load the shared Foundations script to initialize indeterminate inputs.
 ///
@@ -26,7 +26,7 @@ const CHECKBOX: StaticClass = class!(
 /// view! {
 ///     <div class="flex items-center gap-2">
 ///         let terms = element_id(cx);
-///         checkbox(attrs: attributes! { id=(&terms) name="terms" checked="" })
+///         checkbox(name: "terms", checked: true, attrs: attributes! { id=(&terms) })
 ///         label(attrs: attributes! { for=(&terms) }, "Accept terms")
 ///     </div>
 /// }
@@ -34,9 +34,41 @@ const CHECKBOX: StaticClass = class!(
 #[component]
 pub async fn checkbox(
     cx: &Cx,
+    #[into]
+    #[default]
+    name: String,
+    #[into]
+    #[default]
+    value: String,
+    #[default] checked: bool,
+    #[default] disabled: bool,
+    #[default] required: bool,
+    #[default] invalid: bool,
+    #[default] select_all: bool,
     #[default] indeterminate: bool,
     #[default] mut attrs: Attributes,
 ) -> Result<impl View> {
+    if !name.is_empty() {
+        attrs.insert(cx, "name", name);
+    }
+    if !value.is_empty() {
+        attrs.insert(cx, "value", value);
+    }
+    if checked {
+        attrs.insert(cx, "checked", true);
+    }
+    if disabled {
+        attrs.insert(cx, "disabled", true);
+    }
+    if required {
+        attrs.insert(cx, "required", true);
+    }
+    if invalid {
+        attrs.insert(cx, "aria-invalid", "true");
+    }
+    if select_all {
+        attrs.insert(cx, "data-select-all", true);
+    }
     // The checkmark cannot be drawn by the `<input>` itself, which renders no
     // children or pseudo-elements: it is a sibling icon overlaid on the
     // control, revealed by the input's `peer` state while checked.

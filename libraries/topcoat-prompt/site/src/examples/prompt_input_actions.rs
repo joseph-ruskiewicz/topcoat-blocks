@@ -42,8 +42,8 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                 })
             },
             prompt_input_textarea(
+                placeholder: "Plan a weekend in Lisbon…",
                 attrs: attributes! {
-                    placeholder="Plan a weekend in Lisbon…"
                     :value=$(draft.get())
                     @input=$(|e: Event| draft.set(e.target.value))
                 }
@@ -51,7 +51,7 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
             prompt_input_toolbar(
                 prompt_input_tools(
                     prompt_input_button(
-                        attrs: attributes! { aria-label="Attach files" },
+                        label: "Attach files",
                         icon(data: iconify_icon!("lucide:plus"))
                     )
                     prompt_input_button(
@@ -61,7 +61,7 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                         "Search"
                     )
                     prompt_input_button(
-                        attrs: attributes! { aria-label="More tools" },
+                        label: "More tools",
                         icon(data: iconify_icon!("lucide:ellipsis"))
                     )
                 )
