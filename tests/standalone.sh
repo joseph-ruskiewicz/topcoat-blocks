@@ -31,6 +31,15 @@ test -f src/components/dialog.rs
 topcoat-blocks remove sheet input
 cmp ../original.rs src/components/input.rs
 test ! -f src/components/dialog.rs
+topcoat-blocks add checkbox_group radio_group switch field
+grep -q 'indeterminate: bool' src/components/checkbox.rs
+grep -q 'tf-checkbox_group' src/components/topcoat_foundations/foundations.js
+grep -q 'field_choice' src/components/field.rs
+test -f src/components/label.rs
+cargo check --quiet
+topcoat-blocks remove checkbox_group switch field
+grep -q tf-radio_group src/components/topcoat_foundations/foundations.js
+topcoat-blocks remove radio_group
 topcoat-blocks add toggle_group
 test -f src/components/toggle.rs
 grep -q ToggleGroupMode src/components/toggle_group.rs
@@ -70,7 +79,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 state = json.loads(Path('topcoat-blocks.json').read_text())
-assert len(state["requested"]) == 142
+assert len(state["requested"]) == 144
 for name in state["hashes"]:
     assert (Path("src/components") / name).is_file(), name
 manifest = Path("Cargo.toml").read_text()

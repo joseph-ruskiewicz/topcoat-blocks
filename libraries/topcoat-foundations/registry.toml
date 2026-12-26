@@ -56,7 +56,16 @@ dependencies = ["dialog"]
 [components.button]
 source = "site/src/components/button.rs"
 
+[components.checkbox_group]
+source = "components/checkbox_group.rs"
+dependencies = ["checkbox"]
+
+[components.field]
+source = "site/src/components/field.rs"
+dependencies = [{ registry = "topcoat", name = "label" }]
+
 [components.checkbox]
+shared_assets = true
 source = "site/src/components/checkbox.rs"
 
 [components.dialog]
@@ -66,6 +75,7 @@ source = "site/src/components/dialog.rs"
 source = "site/src/components/input.rs"
 
 [components.radio_group]
+shared_assets = true
 source = "site/src/components/radio_group.rs"
 
 [components.foundation_select]

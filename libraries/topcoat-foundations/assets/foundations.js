@@ -1,5 +1,65 @@
 (() => {
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+  for (const input of all(".tf-checkbox[data-mixed]")) {
+    input.indeterminate = true;
+    input.form?.addEventListener("reset", () => queueMicrotask(() => input.indeterminate = true));
+  }
+  for (const group of all(".tf-radio_group")) {
+    const {radioName, radioDefault, required} = group.dataset;
+    for (const item of all('input[type="radio"]', group)) {
+      if (item.closest(".tf-radio_group") !== group) continue;
+      if (radioName) item.name = radioName;
+      if (radioDefault) item.defaultChecked = item.value === radioDefault;
+      if (required === "true") item.required = true;
+    }
+  }
+  for (const group of all(".tf-checkbox_group")) {
+    const min = Number(group.dataset.min);
+    const max = Number(group.dataset.max) || Infinity;
+    const controls = all('input[type="checkbox"]', group)
+      .filter(item => item.closest(".tf-checkbox_group") === group);
+    const parent = controls.find(item => item.hasAttribute("data-select-all"));
+    const children = controls.filter(item => item !== parent);
+    if (parent) parent.removeAttribute("name");
+    if (group.dataset.name) for (const item of children) item.name = group.dataset.name;
+    const enabled = () => children.filter(item => !item.matches(":disabled"));
+    function sync() {
+      const items = enabled();
+      const count = items.filter(item => item.checked).length;
+      if (parent) {
+        parent.checked = count > 0 && count === items.length;
+        parent.indeterminate = count > 0 && count < items.length;
+      }
+      const error = count < min ? "Choose at least " + min + "." :
+        count > max ? "Choose at most " + max + "." : "";
+      for (const item of children) item.setCustomValidity(item === items[0] ? error : "");
+    }
+    group.addEventListener("click", event => {
+      const item = event.target;
+      if (children.includes(item) && item.checked && enabled().filter(el => el.checked).length > max)
+        event.preventDefault();
+    });
+    group.addEventListener("input", event => {
+      if (!controls.includes(event.target)) return;
+      if (event.target === parent) {
+        const items = enabled();
+        const selected = items.filter(el => el.checked).length;
+        const clear = !parent.checked || selected >= max;
+        let remaining = max - selected;
+        for (const item of items) {
+          if (clear) item.checked = false;
+          else if (!item.checked && remaining > 0) {
+            item.checked = true;
+            remaining--;
+          }
+        }
+      }
+      sync();
+    });
+    group.form?.addEventListener("reset", () => queueMicrotask(sync));
+    new MutationObserver(sync).observe(group, {subtree:true, attributes:true, attributeFilter:["disabled"]});
+    sync();
+  }
   for (const group of all(".tf-toggle_group")) {
     const items = () => all('input[type="checkbox"]', group)
       .filter(el => el.closest(".tf-toggle_group") === group);

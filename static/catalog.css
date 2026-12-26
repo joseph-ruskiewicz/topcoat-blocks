@@ -208,6 +208,20 @@ footer {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px 20px;
 }
+#cards > .catalog-section {
+  grid-column: 1 / -1;
+  margin: 16px 0 -6px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+#cards > .catalog-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 #cards article {
   min-width: 0;
 }

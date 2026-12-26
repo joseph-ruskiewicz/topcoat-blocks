@@ -11,7 +11,7 @@ const assert = require("node:assert/strict");
     const $ = selector => page.locator(selector);
     await page.goto(process.argv[2] || "https://topcoat-blocks.dev/foundations");
     assert.equal(await $("#built-ins .fb-sample").count(),34);
-    assert.equal(await $("#extensions .fb-sample").count(),16);
+    assert.equal(await $("#extensions .fb-sample").count(),17);
     assert.deepEqual(await $("#spinner .fb-preview svg").evaluateAll(nodes =>
       nodes.map(node => [node.clientWidth, node.clientHeight])), [[16,16],[24,24],[32,32],[48,48]]);
     assert.equal(await $("#table tbody tr").count(), 3);
@@ -403,7 +403,7 @@ const assert = require("node:assert/strict");
     }
     await page.goto(new URL("/docs?library=foundations", page.url()).href);
     await $("#guide").waitFor();
-    assert.equal(await $("#modules button").count(),50);
+    assert.equal(await $("#modules button").count(),51);
     await $("#modules button").filter({hasText:/^button$/}).click();
     assert.equal(await $("#commands").innerText(),"topcoat-blocks add button");
     await $("#modules button").filter({hasText:/^button_group$/}).click();

@@ -25,7 +25,7 @@ Use --global once for Codex, Claude Code and Antigravity CLI (agy).
 Run upgrade to update the CLI and shared skill. After cargo install, the first
 CLI command refreshes an unmodified shared skill offline. Local edits are preserved.
 A client name installs only in this project.
-Use topcoat-blocks add input dialog for customized controls or add topcoat-foundations for all 40.
+Use topcoat-blocks add input dialog for customized controls or add topcoat-foundations for all 43.
 Use foundation_select for the native Select, select for the separate block and topcoat-sheet for spreadsheets.
 Use topcoat-<library> for a whole group. Component names accept hyphens or underscores.";
 

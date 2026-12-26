@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
 const base = process.argv[2] || "http://127.0.0.1:4000";
 const variants = ["input", "horizontal", "responsive", "phone", "password", "validation",
-  "textarea", "select", "checkbox", "radio", "switch", "slider", "group", "fieldset"];
+  "textarea", "select", "checkbox", "radio", "switch", "slider", "group", "choice", "fieldset"];
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
@@ -47,7 +47,7 @@ const variants = ["input", "horizontal", "responsive", "phone", "password", "val
             assert.equal(await control.getAttribute("aria-describedby"), invalid ? "website-error" : null);
             assert.equal(await example.locator("#website-error").isVisible(), invalid);
           }
-        } else if (key === "checkbox" || key === "switch") {
+        } else if (key === "checkbox" || key === "switch" || key === "choice") {
           const before = await control.isChecked();
           await example.locator("label").click();
           assert.equal(await control.isChecked(), !before);
@@ -70,7 +70,7 @@ const variants = ["input", "horizontal", "responsive", "phone", "password", "val
       }
     }
     assert.deepEqual(errors, []);
-    console.log("All 14 Field examples passed at desktop and mobile widths");
+    console.log("All 15 Field examples passed at desktop and mobile widths");
   } finally {
     await browser.close();
   }

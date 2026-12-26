@@ -6,7 +6,7 @@ use topcoat::{
 
 /// Classes for the checkbox input that forms the switch track.
 const SWITCH: StaticClass = class!(
-    "peer h-4.5 w-8 shrink-0 appearance-none rounded-full",
+    "peer border border-transparent aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/25 shrink-0 appearance-none rounded-full",
     "bg-foreground/20 shadow-xs motion-safe:transition-colors outline-hidden checked:bg-primary",
     "focus-visible:inset-ring-1 focus-visible:inset-ring-ring focus-visible:ring-2 focus-visible:ring-ring/15",
     "checked:focus-visible:inset-ring-1 checked:focus-visible:inset-ring-primary-foreground",
@@ -16,9 +16,19 @@ const SWITCH: StaticClass = class!(
 /// Classes that position the thumb at either end of the track according to the checked
 /// state.
 const THUMB: StaticClass = class!(
-    "pointer-events-none absolute top-1/2 left-0.5 size-3.5 -translate-y-1/2",
-    "rounded-full bg-background shadow-xs motion-safe:transition-transform peer-checked:translate-x-3.5",
+    "pointer-events-none absolute top-1/2 start-0.5 -translate-y-1/2",
+    "rounded-full bg-background shadow-xs motion-safe:transition-transform",
 );
+
+/// Track and thumb dimensions.
+#[derive(Clone, Copy, Default)]
+#[allow(dead_code)]
+pub enum SwitchSize {
+    Sm,
+    #[default]
+    Md,
+    Lg,
+}
 
 /// An on/off control for a setting.
 ///
@@ -36,10 +46,19 @@ const THUMB: StaticClass = class!(
 /// }
 /// ```
 #[component]
-pub async fn switch(cx: &Cx, #[default] mut attrs: Attributes) -> Result<impl View> {
+pub async fn switch(
+    cx: &Cx,
+    #[default] size: SwitchSize,
+    #[default] mut attrs: Attributes,
+) -> Result<impl View> {
     // The thumb cannot be drawn by the `<input>` itself, which renders no
     // children or pseudo-elements: it is a sibling overlaid on the track,
     // slid to the far end by the input's `peer` state while checked.
+    let (track, thumb) = match size {
+        SwitchSize::Sm => (class!("h-4 w-7"), class!("size-3 peer-checked:translate-x-3 rtl:peer-checked:-translate-x-3")),
+        SwitchSize::Md => (class!("h-4.5 w-8"), class!("size-3.5 peer-checked:translate-x-3.5 rtl:peer-checked:-translate-x-3.5")),
+        SwitchSize::Lg => (class!("h-6 w-11"), class!("size-5 peer-checked:translate-x-5 rtl:peer-checked:-translate-x-5")),
+    };
     Ok(view! {
         <span
             class=(class!(
@@ -47,8 +66,8 @@ pub async fn switch(cx: &Cx, #[default] mut attrs: Attributes) -> Result<impl Vi
                 attrs.remove("class"),
             ))
         >
-            <input type="checkbox" role="switch" class=(SWITCH) (attrs)>
-            <span class=(THUMB)></span>
+            <input type="checkbox" role="switch" class=(class!(SWITCH, track)) (attrs)>
+            <span class=(class!(THUMB, thumb))></span>
         </span>
     })
 }

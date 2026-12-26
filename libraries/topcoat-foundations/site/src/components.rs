@@ -7,6 +7,8 @@ pub mod breadcrumb;
 pub mod button;
 pub mod card;
 pub mod checkbox;
+#[path = "../../components/checkbox_group.rs"]
+pub mod checkbox_group;
 pub mod dialog;
 pub mod dropdown_menu;
 pub mod field;

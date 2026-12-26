@@ -87,6 +87,8 @@ const registry = {
     "menubar",
     "alert_dialog",
     "button",
+    "checkbox_group",
+    "field",
     "checkbox",
     "dialog",
     "input",

@@ -33,6 +33,7 @@ use crate::components::button_group::*;
 use crate::components::card::*;
 use crate::components::carousel::*;
 use crate::components::checkbox::*;
+use crate::components::checkbox_group::*;
 use crate::components::collapsible::*;
 use crate::components::context_menu::*;
 use crate::components::dialog::*;
@@ -164,7 +165,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 aria-label="Find a component"
                             >
                             <a href="#built-ins">"Topcoat UI · 34"</a>
-                            <a href="#extensions">"Blocks · 16"</a>
+                            <a href="#extensions">"Blocks · 17"</a>
                         </div>
                         <p hidden=(true) data-no-results="">
                             "No matching components."
@@ -597,6 +598,202 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                         button(variant: ButtonVariant::Outline, "السابق")
                                         button(variant: ButtonVariant::Outline, "التالي")
                                     )
+                                </div>
+                            )
+                            sample(
+                                name: "checkbox_group",
+                                <div id="checkbox_group-default" data-example="Default" class="min-w-0 max-w-full">
+                                    checkbox_group(
+                                        label: "Topics", name: "interests",
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="design" checked=(true) })
+                                            <span>"Design"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="engineering" })
+                                            <span>"Engineering"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="research" })
+                                            <span>"Research"</span>
+                                        </label>
+                                    )
+                                </div>
+                                <div id="checkbox_group-all" data-example="Select all" class="min-w-0 max-w-full" hidden=(true)>
+                                    checkbox_group(
+                                        label: "Topics", name: "sections",
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { data-select-all="" })
+                                            <span>"Select all"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="design" checked=(true) })
+                                            <span>"Design"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="engineering" })
+                                            <span>"Engineering"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="research" })
+                                            <span>"Research"</span>
+                                        </label>
+                                    )
+                                </div>
+                                <div id="checkbox_group-min" data-example="Minimum selection" class="min-w-0 max-w-full" hidden=(true)>
+                                    <div class="grid gap-3">
+                                        field_description("Select at least two topics.")
+                                        checkbox_group(
+                                            label: "Topics", name: "min-topics", min: 2,
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                <span>"Design"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="engineering" })
+                                                <span>"Engineering"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="research" })
+                                                <span>"Research"</span>
+                                            </label>
+                                        )
+                                    </div>
+                                </div>
+                                <div id="checkbox_group-max" data-example="Maximum selection" class="min-w-0 max-w-full" hidden=(true)>
+                                    <div class="grid gap-3">
+                                        field_description("Choose up to two topics.")
+                                        checkbox_group(
+                                            label: "Topics", name: "max-topics", max: 2,
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                <span>"Design"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="engineering" })
+                                                <span>"Engineering"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="research" })
+                                                <span>"Research"</span>
+                                            </label>
+                                        )
+                                    </div>
+                                </div>
+                                <div id="checkbox_group-range" data-example="Selection range" class="min-w-0 max-w-full" hidden=(true)>
+                                    <div class="grid gap-3">
+                                        field_description("Choose one or two topics.")
+                                        checkbox_group(
+                                            label: "Topics", name: "range", min: 1, max: 2,
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                <span>"Design"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="engineering" })
+                                                <span>"Engineering"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="research" })
+                                                <span>"Research"</span>
+                                            </label>
+                                        )
+                                    </div>
+                                </div>
+                                <div id="checkbox_group-disabled" data-example="Disabled option" class="min-w-0 max-w-full" hidden=(true)>
+                                    checkbox_group(
+                                        label: "Topics", name: "limited",
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { data-select-all="" })
+                                            <span>"Select all"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="design" checked=(true) })
+                                            <span>"Design"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="engineering" })
+                                            <span>"Engineering"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="research" disabled=(true) })
+                                            <span>"Research"</span>
+                                        </label>
+                                    )
+                                </div>
+                                <div id="checkbox_group-disabled-group" data-example="Disabled group" class="min-w-0 max-w-full" hidden=(true)>
+                                    checkbox_group(
+                                        label: "Topics", name: "locked", disabled: true,
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="design" checked=(true) })
+                                            <span>"Design"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="engineering" })
+                                            <span>"Engineering"</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { value="research" })
+                                            <span>"Research"</span>
+                                        </label>
+                                    )
+                                </div>
+                                <div id="checkbox_group-cards" data-example="Choice cards" class="min-w-0 max-w-full" hidden=(true)>
+                                    checkbox_group(
+                                        label: "Storage", name: "services",
+                                        field_choice(
+                                            checkbox(attrs: attributes! { value="backup" aria-describedby="backup-help" })
+                                            <span class="grid min-w-0 gap-1">
+                                                <strong>"Cloud backup"</strong>
+                                                <span id="backup-help" class="text-xs text-muted-foreground">"Save files nightly"</span>
+                                            </span>
+                                        )
+                                        field_choice(
+                                            checkbox(attrs: attributes! { value="local" aria-describedby="local-help" })
+                                            <span class="grid min-w-0 gap-1">
+                                                <strong>"Offline access"</strong>
+                                                <span id="local-help" class="text-xs text-muted-foreground">"Keep files on this device"</span>
+                                            </span>
+                                        )
+                                    )
+                                </div>
+                                <div id="checkbox_group-table" data-example="Table row selection" class="min-w-0 max-w-full" hidden=(true)>
+                                    checkbox_group(
+                                        label: "Files", name: "project-files",
+                                        <table class="w-full text-sm">
+                                            <thead><tr class="border-b border-border">
+                                                <th class="p-2">checkbox(attrs: attributes! { data-select-all="" aria-label="Select all files" })</th>
+                                                <th class="p-2 text-start">"File"</th>
+                                            </tr></thead>
+                                            <tbody>
+                                                for file in ["Notes.md", "Design.svg", "Budget.csv"] {
+                                                    <tr class="border-b border-border has-[:checked]:bg-primary/5">
+                                                        <td class="p-2">checkbox(attrs: attributes! { value=(file) aria-label=(file) })</td>
+                                                        <td class="p-2">(file)</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    )
+                                </div>
+                                <div id="checkbox_group-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
+                                    <div dir="rtl" lang="ar">
+                                        checkbox_group(
+                                            label: "المواضيع", name: "ar-topics",
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { data-select-all="" })
+                                                <span>"تحديد الكل"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="design" })
+                                                <span>"التصميم"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="research" })
+                                                <span>"البحث"</span>
+                                            </label>
+                                        )
+                                    </div>
                                 </div>
                             )
                             sample(
@@ -1166,10 +1363,149 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "checkbox",
-                                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                                        checkbox()
-                                        <span>"Email updates"</span>
-                                    </label>
+                                    <div id="checkbox-default" data-example="Default" class="min-w-0 max-w-full">
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox()
+                                            <span>"Email updates"</span>
+                                        </label>
+                                    </div>
+                                    <div id="checkbox-checked" data-example="Initially checked" class="min-w-0 max-w-full" hidden=(true)>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(attrs: attributes! { checked=(true) })
+                                            <span>"Save my preferences"</span>
+                                        </label>
+                                    </div>
+                                    <div id="checkbox-description" data-example="With description" class="min-w-0 max-w-full" hidden=(true)>
+                                        field(
+                                            orientation: FieldOrientation::Horizontal,
+                                            checkbox(attrs: attributes! { id="checkbox-notice" aria-describedby="checkbox-help" })
+                                            field_content(
+                                                field_label(attrs: attributes! { for="checkbox-notice" }, "Weekly digest")
+                                                field_description(attrs: attributes! { id="checkbox-help" }, "Get a summary every Friday.")
+                                            )
+                                        )
+                                    </div>
+                                    <div id="checkbox-disabled" data-example="Disabled" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="grid gap-3">
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { disabled=(true) })
+                                                <span>"Email"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { checked=(true) disabled=(true) })
+                                                <span>"Security alerts"</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="checkbox-required" data-example="Required" class="min-w-0 max-w-full" hidden=(true)>
+                                        <form class="grid gap-3" onsubmit="event.preventDefault(); this.querySelector('output').value = 'Confirmed'">
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { required=(true) name="consent" })
+                                                <span>"I accept the terms"</span>
+                                            </label>
+                                            <button type="submit" class="rounded-md border border-border px-3 py-1 text-sm">"Confirm"</button>
+                                            <output class="text-sm"></output>
+                                        </form>
+                                    </div>
+                                    <div id="checkbox-invalid" data-example="Invalid" class="min-w-0 max-w-full" hidden=(true)>
+                                        field(
+                                            attrs: attributes! { data-invalid="true" },
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { aria-invalid="true" required=(true) aria-describedby="checkbox-error" })
+                                                <span>"Accept terms"</span>
+                                            </label>
+                                            field_error(attrs: attributes! { id="checkbox-error" }, "Accept the terms to continue.")
+                                        )
+                                    </div>
+                                    <div id="checkbox-mixed" data-example="Indeterminate" class="min-w-0 max-w-full" hidden=(true)>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            checkbox(indeterminate: true)
+                                            <span>"Some items selected"</span>
+                                        </label>
+                                    </div>
+                                    <div id="checkbox-group" data-example="Checkbox group" class="min-w-0 max-w-full" hidden=(true)>
+                                        checkbox_group(
+                                            label: "Topics", name: "topics",
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                <span>"Design"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="engineering" })
+                                                <span>"Engineering"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="research" })
+                                                <span>"Research"</span>
+                                            </label>
+                                        )
+                                    </div>
+                                    <div id="checkbox-all" data-example="Select all" class="min-w-0 max-w-full" hidden=(true)>
+                                        checkbox_group(
+                                            label: "Topics", name: "bulk",
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { data-select-all="" })
+                                                <span>"Select all"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="design" checked=(true) })
+                                                <span>"Design"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="engineering" })
+                                                <span>"Engineering"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox(attrs: attributes! { value="research" })
+                                                <span>"Research"</span>
+                                            </label>
+                                        )
+                                    </div>
+                                    <div id="checkbox-table" data-example="Table row selection" class="min-w-0 max-w-full" hidden=(true)>
+                                        checkbox_group(
+                                            label: "Files", name: "files",
+                                            <table class="w-full text-sm">
+                                                <thead><tr class="border-b border-border">
+                                                    <th class="p-2">checkbox(attrs: attributes! { data-select-all="" aria-label="Select all files" })</th>
+                                                    <th class="p-2 text-start">"File"</th>
+                                                </tr></thead>
+                                                <tbody>
+                                                    for file in ["Notes.md", "Design.svg", "Budget.csv"] {
+                                                        <tr class="border-b border-border has-[:checked]:bg-primary/5">
+                                                            <td class="p-2">checkbox(attrs: attributes! { value=(file) aria-label=(file) })</td>
+                                                            <td class="p-2">(file)</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        )
+                                    </div>
+                                    <div id="checkbox-cards" data-example="Choice cards" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="grid gap-3">
+                                            field_choice(
+                                                checkbox(attrs: attributes! { aria-describedby="product-help" })
+                                                <span class="grid min-w-0 gap-1">
+                                                    <strong>"Updates"</strong>
+                                                    <span id="product-help" class="text-xs text-muted-foreground">"Product announcements"</span>
+                                                </span>
+                                            )
+                                            field_choice(
+                                                checkbox(attrs: attributes! { checked=(true) aria-describedby="events-help" })
+                                                <span class="grid min-w-0 gap-1">
+                                                    <strong>"Events"</strong>
+                                                    <span id="events-help" class="text-xs text-muted-foreground">"Upcoming workshops"</span>
+                                                </span>
+                                            )
+                                        </div>
+                                    </div>
+                                    <div id="checkbox-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div dir="rtl" lang="ar">
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                checkbox()
+                                                <span>"تحديثات البريد الإلكتروني"</span>
+                                            </label>
+                                        </div>
+                                    </div>
                                 )
                                 sample(
                                     core: true,
@@ -1359,6 +1695,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                                     input_group_addon(align: InputGroupAlign::InlineEnd, ".dev")
                                                 )
                                                 field_description(attrs: attributes! { id="domain-help" }, "Enter the name that comes before .dev.")
+                                            )
+                                        </div>
+                                        <div id="example-field-choice" data-example="Choice card" class="min-w-0 max-w-full" hidden=(true)>
+                                            field_choice(
+                                                checkbox(attrs: attributes! { aria-describedby="news-help" })
+                                                <span class="grid min-w-0 gap-1">
+                                                    <strong>"Product news"</strong>
+                                                    <span id="news-help" class="text-xs text-muted-foreground">"Receive a monthly newsletter"</span>
+                                                </span>
                                             )
                                         </div>
                                         <div id="example-field-fieldset" data-example="Grouped fields" hidden=(true)>
@@ -1605,19 +1950,161 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "radio_group",
-                                    radio_group(
-                                        attrs: attributes! { aria-label="Billing period" },
-                                        for (value, title) in [("monthly", "Monthly"), ("annual", "Annual")] {
-                                            <label class="inline-flex items-center gap-2 cursor-pointer">
-                                                radio_group_item(
-                                                    attrs: attributes! {
-                                                        name="plan" value=(value) checked=(value == "monthly")
-                                                    }
+                                    <div id="radio_group-default" data-example="Default" class="min-w-0 max-w-full">
+                                        radio_group(
+                                            name: "billing", label: "Billing period",
+                                            default_value: "monthly",
+                                            radio_group_item(value: "monthly", "Monthly")
+                                            radio_group_item(value: "annual", "Annual")
+                                        )
+                                    </div>
+                                    <div id="radio_group-horizontal" data-example="Horizontal" class="min-w-0 max-w-full" hidden=(true)>
+                                        radio_group(
+                                            name: "row", label: "Billing period",
+                                            orientation: RadioGroupOrientation::Horizontal,
+                                            radio_group_item(value: "monthly", "Monthly")
+                                            radio_group_item(value: "annual", "Annual")
+                                        )
+                                    </div>
+                                    <div id="radio_group-vertical" data-example="Vertical" class="min-w-0 max-w-full" hidden=(true)>
+                                        radio_group(
+                                            name: "column", label: "Billing period",
+                                            orientation: RadioGroupOrientation::Vertical,
+                                            radio_group_item(value: "monthly", "Monthly")
+                                            radio_group_item(value: "annual", "Annual")
+                                        )
+                                    </div>
+                                    <div id="radio_group-description" data-example="With descriptions" class="min-w-0 max-w-full" hidden=(true)>
+                                        radio_group(
+                                            name: "shipping", label: "Delivery speed",
+                                            radio_group_item(value: "standard",
+                                                "Standard" <span class="block text-xs text-muted-foreground">"3–5 business days"</span>
+                                            )
+                                            radio_group_item(value: "express",
+                                                "Express" <span class="block text-xs text-muted-foreground">"Next business day"</span>
+                                            )
+                                        )
+                                    </div>
+                                    <div id="radio_group-cards" data-example="Choice cards" class="min-w-0 max-w-full" hidden=(true)>
+                                        radio_group(
+                                            name: "plan", label: "Plan",
+                                            default_value: "free",
+                                            field_choice(
+                                                radio_group_item(attrs: attributes! { value="free" aria-describedby="planFree-help" })
+                                                <span class="grid min-w-0 gap-1">
+                                                    <strong>"Free"</strong>
+                                                    <span id="planFree-help" class="text-xs text-muted-foreground">"For personal projects"</span>
+                                                </span>
+                                            )
+                                            field_choice(
+                                                radio_group_item(attrs: attributes! { value="pro" aria-describedby="planPro-help" })
+                                                <span class="grid min-w-0 gap-1">
+                                                    <strong>"Pro"</strong>
+                                                    <span id="planPro-help" class="text-xs text-muted-foreground">"For teams of up to ten"</span>
+                                                </span>
+                                            )
+                                        )
+                                    </div>
+                                    <div id="radio_group-plans" data-example="Subscription plans" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="grid gap-3">
+                                            radio_group(
+                                                name: "subscription", label: "Subscription",
+                                                default_value: "free",
+                                                attrs: attributes! { onchange="this.nextElementSibling.value = this.querySelector(':checked').value === 'pro' ? '$24 / month' : '$0 / month'" },
+                                                field_choice(
+                                                    radio_group_item(attrs: attributes! { value="free" aria-describedby="subscriptionFree-help" })
+                                                    <span class="grid min-w-0 gap-1">
+                                                        <strong>"Free"</strong>
+                                                        <span id="subscriptionFree-help" class="text-xs text-muted-foreground">"For personal projects"</span>
+                                                    </span>
                                                 )
-                                                <span>(title)</span>
-                                            </label>
-                                        }
-                                    )
+                                                field_choice(
+                                                    radio_group_item(attrs: attributes! { value="pro" aria-describedby="subscriptionPro-help" })
+                                                    <span class="grid min-w-0 gap-1">
+                                                        <strong>"Pro"</strong>
+                                                        <span id="subscriptionPro-help" class="text-xs text-muted-foreground">"For teams of up to ten"</span>
+                                                    </span>
+                                                )
+                                            )
+                                            <output class="text-sm font-medium">"$0 / month"</output>
+                                        </div>
+                                    </div>
+                                    <div id="radio_group-fieldset" data-example="Fieldset and legend" class="min-w-0 max-w-full" hidden=(true)>
+                                        field_set(
+                                            field_legend("Billing period")
+                                            field_description("Choose how often you pay.")
+                                            radio_group(
+                                                name: "period", label: "Billing period",
+                                                radio_group_item(value: "monthly", "Monthly")
+                                                radio_group_item(value: "annual", "Annual")
+                                            )
+                                        )
+                                    </div>
+                                    <div id="radio_group-selected" data-example="Default selection" class="min-w-0 max-w-full" hidden=(true)>
+                                        radio_group(
+                                            name: "start", label: "Billing period",
+                                            default_value: "annual",
+                                            radio_group_item(value: "monthly", "Monthly")
+                                            radio_group_item(value: "annual", "Annual")
+                                        )
+                                    </div>
+                                    <div id="radio_group-disabled" data-example="Disabled item" class="min-w-0 max-w-full" hidden=(true)>
+                                        radio_group(
+                                            name: "available", label: "Billing period",
+                                            default_value: "monthly",
+                                            radio_group_item(value: "monthly", "Monthly")
+                                            radio_group_item(value: "annual", attrs: attributes! { disabled=(true) }, "Annual")
+                                        )
+                                    </div>
+                                    <div id="radio_group-disabled-group" data-example="Disabled group" class="min-w-0 max-w-full" hidden=(true)>
+                                        radio_group(
+                                            name: "locked-plan", label: "Billing period",
+                                            default_value: "monthly", disabled: true,
+                                            radio_group_item(value: "monthly", "Monthly")
+                                            radio_group_item(value: "annual", "Annual")
+                                        )
+                                    </div>
+                                    <div id="radio_group-required" data-example="Required" class="min-w-0 max-w-full" hidden=(true)>
+                                        <form class="grid gap-3" onsubmit="event.preventDefault(); this.querySelector('output').value = 'Confirmed'">
+                                            radio_group(
+                                                name: "required-plan", label: "Billing period",
+                                                required: true,
+                                                radio_group_item(value: "monthly", "Monthly")
+                                                radio_group_item(value: "annual", "Annual")
+                                            )
+                                            <button type="submit" class="rounded-md border border-border px-3 py-1 text-sm">"Confirm"</button>
+                                            <output class="text-sm"></output>
+                                        </form>
+                                    </div>
+                                    <div id="radio_group-invalid" data-example="Invalid" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="grid gap-3">
+                                            radio_group(
+                                                name: "invalid-plan", label: "Billing period",
+                                                required: true, attrs: attributes! { aria-invalid="true" aria-describedby="plan-error" },
+                                                radio_group_item(value: "monthly", attrs: attributes! { aria-invalid="true" }, "Monthly")
+                                                radio_group_item(value: "annual", attrs: attributes! { aria-invalid="true" }, "Annual")
+                                            )
+                                            field_error(attrs: attributes! { id="plan-error" }, "Choose a billing period.")
+                                        </div>
+                                    </div>
+                                    <div id="radio_group-spacing" data-example="Custom spacing" class="min-w-0 max-w-full" hidden=(true)>
+                                        radio_group(
+                                            name: "spaced", label: "Billing period",
+                                            spacing: 6,
+                                            radio_group_item(value: "monthly", "Monthly")
+                                            radio_group_item(value: "annual", "Annual")
+                                        )
+                                    </div>
+                                    <div id="radio_group-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div dir="rtl" lang="ar">
+                                            radio_group(
+                                                name: "ar-period", label: "الفترة",
+                                                orientation: RadioGroupOrientation::Horizontal,
+                                                radio_group_item(value: "monthly", "شهري")
+                                                radio_group_item(value: "annual", "سنوي")
+                                            )
+                                        </div>
+                                    </div>
                                 )
                                 sample(
                                     core: true,
@@ -1684,10 +2171,115 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                 sample(
                                     core: true,
                                     name: "switch",
-                                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                                        switch()
-                                        <span>"Notifications"</span>
-                                    </label>
+                                    <div id="switch-default" data-example="Default" class="min-w-0 max-w-full">
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            switch()
+                                            <span>"Notifications"</span>
+                                        </label>
+                                    </div>
+                                    <div id="switch-checked" data-example="Initially checked" class="min-w-0 max-w-full" hidden=(true)>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            switch(attrs: attributes! { checked=(true) })
+                                            <span>"Auto-save"</span>
+                                        </label>
+                                    </div>
+                                    <div id="switch-sizes" data-example="Sizes" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="grid gap-3">
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(size: SwitchSize::Sm)
+                                                <span>"Small"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(size: SwitchSize::Md)
+                                                <span>"Medium"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(size: SwitchSize::Lg)
+                                                <span>"Large"</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="switch-description" data-example="With description" class="min-w-0 max-w-full" hidden=(true)>
+                                        field(
+                                            orientation: FieldOrientation::Horizontal,
+                                            switch(attrs: attributes! { id="switch-notice" aria-describedby="switch-help" })
+                                            field_content(
+                                                field_label(attrs: attributes! { for="switch-notice" }, "Offline mode")
+                                                field_description(attrs: attributes! { id="switch-help" }, "Save a copy on this device.")
+                                            )
+                                        )
+                                    </div>
+                                    <div id="switch-disabled" data-example="Disabled" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="grid gap-3">
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(attrs: attributes! { disabled=(true) })
+                                                <span>"Location"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(attrs: attributes! { disabled=(true) checked=(true) })
+                                                <span>"Security alerts"</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="switch-invalid" data-example="Invalid" class="min-w-0 max-w-full" hidden=(true)>
+                                        field(
+                                            attrs: attributes! { data-invalid="true" },
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(attrs: attributes! { aria-invalid="true" required=(true) aria-describedby="switch-error" })
+                                                <span>"Enable backup"</span>
+                                            </label>
+                                            field_error(attrs: attributes! { id="switch-error" }, "Enable backup to continue.")
+                                        )
+                                    </div>
+                                    <div id="switch-required" data-example="Required" class="min-w-0 max-w-full" hidden=(true)>
+                                        <form class="grid gap-3" onsubmit="event.preventDefault(); this.querySelector('output').value = 'Confirmed'">
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(attrs: attributes! { required=(true) name="consent" })
+                                                <span>"Enable encryption"</span>
+                                            </label>
+                                            <button type="submit" class="rounded-md border border-border px-3 py-1 text-sm">"Confirm"</button>
+                                            <output class="text-sm"></output>
+                                        </form>
+                                    </div>
+                                    <div id="switch-card" data-example="Choice card" class="min-w-0 max-w-full" hidden=(true)>
+                                        field_choice(
+                                            switch(attrs: attributes! { aria-describedby="quiet-help" })
+                                            <span class="grid min-w-0 gap-1">
+                                                <strong>"Focus mode"</strong>
+                                                <span id="quiet-help" class="text-xs text-muted-foreground">"Silence alerts for an hour"</span>
+                                            </span>
+                                        )
+                                    </div>
+                                    <div id="switch-preferences" data-example="Notification preferences" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div class="grid gap-3">
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(attrs: attributes! { name="email" })
+                                                <span>"Email"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(attrs: attributes! { name="sms" })
+                                                <span>"SMS"</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch(attrs: attributes! { name="push" })
+                                                <span>"Push"</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="switch-colors" data-example="Custom colors" class="min-w-0 max-w-full" hidden=(true)>
+                                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                            switch(attrs: attributes! { checked=(true) class="[--primary:#047857]" })
+                                            <span>"Available"</span>
+                                        </label>
+                                    </div>
+                                    <div id="switch-rtl" data-example="Right to left" class="min-w-0 max-w-full" hidden=(true)>
+                                        <div dir="rtl" lang="ar">
+                                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer has-[:disabled]:text-muted-foreground">
+                                                switch()
+                                                <span>"الإشعارات"</span>
+                                            </label>
+                                        </div>
+                                    </div>
                                 )
                                 sample(
                                     core: true,

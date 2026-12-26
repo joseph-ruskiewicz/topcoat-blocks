@@ -55,7 +55,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     assert(await backToTop.isHidden());
     assert.equal(await el("#next-page").count(), 0);
     const initial = await samples.count();
-    assert(initial < 151);
+    assert(initial < 152);
     await samples.first().focus();
     await samples.last().scrollIntoViewIfNeeded();
     await samples.nth(initial).waitFor();
@@ -102,10 +102,31 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     await page.goBack();
     await page.waitForURL(base + "/components");
     await el("#cards .sample").first().waitFor();
-    assert.equal(await count(), "151 components");
+    assert.equal(await count(), "152 components");
     await expand();
     const all = await commands();
-    assert.equal(new Set(all).size, 151);
+    assert.equal(new Set(all).size, 152);
+    const sections = await el("#cards .catalog-section").allTextContents();
+    const categories = await el("[data-category]").evaluateAll(nodes =>
+      nodes.slice(1, -1).map(el => el.textContent.trim()));
+    assert.deepEqual(sections, categories);
+    await page.setViewportSize({width:390, height:820});
+    assert.equal(await el("#browse").getAttribute("aria-expanded"), "false");
+    assert(await el('[data-category="foundations"]').isHidden());
+    const grouped = await el("#cards").evaluate(grid => {
+      const byHeading = {};
+      let current;
+      for (const node of grid.children) {
+        if (node.matches("h3")) current = byHeading[node.textContent] = [];
+        else current.push(node.querySelector(".catalog-caption a").pathname);
+      }
+      return byHeading;
+    });
+    assert.deepEqual(Object.keys(grouped), categories);
+    assert.equal(Object.values(grouped).flat().length, 152);
+    assert(await el("#cards .catalog-section").evaluateAll(nodes => nodes.every(h =>
+      h.offsetWidth === h.parentElement.clientWidth && h.offsetHeight > 0)));
+    await page.setViewportSize({width:1280, height:820});
     const links = await el("#cards .catalog-caption a:first-child").evaluateAll(
       (nodes) => nodes.map((n) => n.pathname),
     );
@@ -148,15 +169,19 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     }
     assert.equal(
       all.filter((command) => command.startsWith("topcoat ui add ")).length,
-      9,
+      8,
     );
-    for (const id of ["input", "button", "checkbox", "dialog", "alert_dialog", "sheet", "toggle", "switch", "radio_group", "textarea", "foundation_select", "accordion", "breadcrumb", "dropdown_menu", "floating", "hover_card", "navigation_menu", "foundation_popover", "progress", "foundation_sidebar", "skeleton", "spinner", "table", "foundation_tabs", "tooltip"])
+    for (const id of ["input", "button", "field", "checkbox_group", "checkbox", "dialog", "alert_dialog", "sheet", "toggle", "switch", "radio_group", "textarea", "foundation_select", "accordion", "breadcrumb", "dropdown_menu", "floating", "hover_card", "navigation_menu", "foundation_popover", "progress", "foundation_sidebar", "skeleton", "spinner", "table", "foundation_tabs", "tooltip"])
       assert(all.includes("topcoat-blocks add " + id), id);
     const collected = [];
     for (const name of await el("[data-category]").evaluateAll((ns) =>
       ns.map((n) => n.dataset.category).slice(1),
     )) {
       await category(name);
+      if (name !== "templates") {
+        const label = (await el('[data-category="' + name + '"]').textContent()).trim();
+        assert.deepEqual(await el("aside .subitems a").evaluateAll(nodes => nodes.map(a => a.pathname)), grouped[label]);
+      }
       await expand();
       const paths = await el("#cards a, #cards img").evaluateAll((nodes) =>
         nodes.map((n) => n.getAttribute("href") || n.getAttribute("src")),
@@ -254,9 +279,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     await find.fill("not-a-real-component");
     await el("#no-match button").click();
     await el("#no-match").waitFor({ state: "hidden" });
-    assert.equal(await count(), "151 components");
+    assert.equal(await count(), "152 components");
     await category("foundations");
-    assert.equal(await count(), "50 components");
+    assert.equal(await count(), "51 components");
     await el("#cli summary").click();
     await checkCopy("#cli");
     assert.equal(

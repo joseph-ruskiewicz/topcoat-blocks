@@ -209,6 +209,9 @@
         return plate(
           `<b class="mini-action">Overview</b>　　 Activity　　 Team`,
         );
+      case "checkbox_group":
+        return plate(line("Design", '<b class="mini-checkbox">✓</b>') +
+          line("Research", '<b class="mini-checkbox"></b>'));
       case "switch":
       case "toggle":
       case "checkbox":
@@ -560,7 +563,10 @@
         : category === "templates" || (category === "all" && q)
           ? templates.filter(matches)
           : [];
-    const rows = [...blocks, ...apps];
+    // Match the sidebar on All components, including when Categories is collapsed.
+    // Search results keep exact matches first.
+    const grouped = category === "all" && !q;
+    const rows = grouped ? catalogSections : [...blocks, ...apps];
     if (q)
       rows.sort(
         (a, b) =>
@@ -588,8 +594,16 @@
       limit = moreCards ? restore : rows.length;
       cards.replaceChildren();
     }
-    const start = cards.childElementCount;
+    const start = cards.querySelectorAll(":scope > article").length;
+    let previous = rows[start - 1]?.group;
     for (const row of rows.slice(start, limit)) {
+      if (grouped && previous !== row.group) {
+        const section = document.createElement("h3");
+        section.className = "catalog-section";
+        section.textContent = groupsByName.get(row.group);
+        cards.append(section);
+        previous = row.group;
+      }
       const item = card(row);
       if (append) {
         item.classList.add("pending-card");
@@ -651,6 +665,9 @@
     filters.map((btn) => [btn.dataset.category, btn.textContent.trim()]),
   );
   groupsByName.set("favorites", "Favorites");
+  const sectionRows = key => all.filter(row => row.group === key)
+    .sort((a, b) => a.title.localeCompare(b.title));
+  const catalogSections = Object.keys(groups).flatMap(sectionRows);
   const route = (row) =>
     row.image ? `/templates/${row.id}` : `/components/${row.lib}/${row.id}`;
   const modulePath = (row) => `/modules/${row.lib}/${row.id}`;
@@ -768,9 +785,7 @@
       if (key !== selected || expanded === selected) continue;
       const list = document.createElement("div");
       list.className = "subitems";
-      for (const row of all
-        .filter((r) => r.group === key)
-        .sort((a, b) => a.title.localeCompare(b.title))) {
+      for (const row of sectionRows(key)) {
         const link = document.createElement("a");
         link.href = route(row);
         link.textContent = row.title;
@@ -1043,7 +1058,17 @@
           .observe(position, { childList: true });
         break;
       }
-      case "label": case "checkbox": case "switch": case "toggle":
+      case "checkbox": case "checkbox_group": case "switch": case "field":
+        listen("change", "input[type=checkbox], input[type=radio]", el => {
+          const group = el.closest(".tf-checkbox_group");
+          if (group) return [...group.querySelectorAll("input:checked:enabled:not([data-select-all])")]
+            .map(item => item.value).join(", ") || "None";
+          if (el.type === "radio") return el.value;
+          const state = el.checked ? "On" : "Off";
+          return el.name ? el.name + " · " + state : state;
+        });
+        break;
+      case "label": case "toggle":
         listen("change", "input", el => el.checked ? "On" : "Off");
         break;
       case "radio_group": case "select": case "slider":
@@ -1176,7 +1201,7 @@
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
     panel.append(heading);
-    const actionExamples = row.lib === "foundations" && ["button", "button_group", "toggle", "toggle_group"].includes(row.id);
+    const actionExamples = row.lib === "foundations" && ["button", "button_group", "toggle", "toggle_group", "checkbox", "checkbox_group", "radio_group", "switch", "field"].includes(row.id);
     if (actionExamples) {
       const [guide, imports] = {
         button: [
@@ -1186,6 +1211,26 @@
         button_group: [
           'Give related actions a shared label. Set the size on each button. Place menu and popover triggers inside the group and their panels outside it. Nest groups to separate sets of actions. For persistent selections, use Toggle Group.',
           "button::*, button_group::*, checkbox::checkbox, dropdown_menu::*, floating::FloatingAlign, foundation_popover::*, foundation_select::select, input::input, input_group::*",
+        ],
+        checkbox: [
+          'Pass <code>checked</code>, <code>required</code> or <code>disabled</code> through attrs. Give the input a label. Use <code>indeterminate: true</code> for a partial selection. Checkbox Group maintains the parent state automatically for lists and tables.',
+          "checkbox::checkbox, checkbox_group::checkbox_group, field::*",
+        ],
+        checkbox_group: [
+          'Give each checkbox a distinct value. Pass a shared name to the group and read selections with <code>new FormData(form).getAll(name)</code>. Add an unnamed checkbox with <code>data-select-all</code> for a parent that reflects all enabled children.',
+          "checkbox::checkbox, checkbox_group::checkbox_group, field::*",
+        ],
+        radio_group: [
+          'Use one name per group. Pass <code>value</code> and label content directly to each item. For a choice card or an external label, pass the native value inside <code>attrs</code> instead. Group defaults and form reset use the shared script.',
+          "radio_group::*, field::*",
+        ],
+        switch: [
+          'Use a switch for a setting that takes effect immediately. Pass <code>checked</code> for an initial on state and listen for <code>change</code> to read <code>event.target.checked</code>. The thumb follows the text direction.',
+          "switch::{switch, SwitchSize}, field::*",
+        ],
+        field: [
+          'Wrap one control and its text in <code>field_choice</code> for a clickable card. Use spans inside the label and link supporting text with <code>aria-describedby</code>.',
+          "field::*, input::input, checkbox::checkbox, radio_group::*, switch::switch, textarea::textarea, foundation_select::select, slider::slider, input_group::*",
         ],
         toggle: [
           'Use a toggle for an action that stays on until you switch it off. Add <code>checked</code> to start selected and listen for the native <code>change</code> event. Give an icon-only toggle an <code>aria-label</code>. The bookmark example uses <code>peer-checked:fill-current</code> to fill the icon when selected.',
@@ -1274,7 +1319,10 @@
     }
     if (row.lib === "foundations" && !row.builtin && !row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
-      if (row.id === "button_group") {
+      if (row.id === "checkbox_group") {
+        panel.append(copyable(row.command, "sh"));
+        panel.insertAdjacentHTML("beforeend", "<p>Checkbox is included. For choice cards and descriptions also run <code>topcoat-blocks add field</code>.</p>");
+      } else if (row.id === "button_group") {
         panel.append(copyable(row.command + " button", "sh"));
         panel.insertAdjacentHTML("beforeend", "<p>For the mixed examples, add the controls you use.</p>");
         panel.append(copyable("topcoat-blocks add input input_group dropdown_menu foundation_select foundation_popover checkbox", "sh"));
@@ -1294,8 +1342,17 @@
     }
     if (row.builtin || row.customized) {
       panel.insertAdjacentHTML("beforeend", "<h2>Installation</h2>");
+      if (["checkbox", "radio_group", "switch"].includes(row.id)) {
+        panel.append(copyable(row.command, "sh"));
+        panel.insertAdjacentHTML("beforeend", "<p>For descriptions, errors and cards add <code>topcoat-blocks add field</code>.</p>");
+        if (row.id === "checkbox")
+          panel.insertAdjacentHTML("beforeend", "<p>For lists and tables add <code>topcoat-blocks add checkbox_group</code>.</p>");
+        if (row.id !== "switch")
+          panel.insertAdjacentHTML("beforeend", "<p>Load <code>crate::components::topcoat_foundations::JS</code> once as a deferred script for mixed state and group behavior.</p>");
+        return;
+      }
       if (row.id === "field") {
-        panel.insertAdjacentHTML("beforeend", "<p>Install only the controls your example uses. The password example combines Input with the visibility toggle from Input Group. For the Select example, import <code>foundation_select::select</code>. For Slider and Input Group, load the Foundations stylesheet and script once.</p>");
+        panel.insertAdjacentHTML("beforeend", "<p>Install only the controls your example uses. The password example combines Input with the visibility toggle from Input Group. For the Select example, import <code>foundation_select::select</code>. Load the Foundations stylesheet and deferred script once for grouped controls and Slider.</p>");
         panel.append(copyable(row.command + " textarea checkbox radio_group switch\ntopcoat-blocks add input foundation_select slider input_group", "sh"));
         return;
       }
@@ -1402,6 +1459,10 @@
     "input_otp auth_panel",
     "textarea mention_input",
     "checkbox radio_group switch",
+    "checkbox_group checkbox radio_group field",
+    "checkbox_group toggle_group",
+    "switch field",
+    "switch label",
     "toggle toggle_group",
     "switch toggle",
     "toggle checkbox",
@@ -1524,6 +1585,8 @@
     }
   }
   const relatedLabels = {
+    checkbox_group: "Checkbox Group",
+    radio_group: "Radio Group",
     toggle_group: "Toggle Group",
     button_group: "Button Group",
     input_group: "Input Group",
@@ -1594,6 +1657,16 @@
       if (tab === "api") {
         panel.innerHTML =
           "<h2>Public Rust functions</h2><p>Arguments marked <code>#[default]</code> are optional.</p>";
+        if (row.lib === "foundations") {
+          const guide = {
+            checkbox: 'The native checkbox accepts <code>name</code>, <code>value</code>, checked, required and disabled through <code>attrs</code>. <code>indeterminate</code> defaults to false. The script sets the DOM property on load and reset. The mixed mark is visual and does not change the submitted checked value.',
+            checkbox_group: '<code>label</code> names the fieldset. An optional <code>name</code> applies to its children. Set <code>min</code> for form validation and <code>max</code> to cap selections. Both default to zero (no limit). The <code>data-select-all</code> checkbox counts enabled items only, selects up to the cap and clears the selection on the next click. The parent is never submitted. Set <code>disabled: true</code> to disable the entire group.',
+            radio_group: '<code>name</code> groups the native radios. Supply <code>label</code> or aria-labelledby. <code>default_value</code> matches an item value. <code>disabled</code> and <code>required</code> default to false. <code>RadioGroupOrientation</code> supports Vertical (default) and Horizontal. <code>spacing</code> defaults to 3 in quarter-rem units. Pass a nonempty <code>value</code> to create an inline label around the item and its children. Without it, the item renders the original standalone control.',
+            switch: '<code>SwitchSize</code> supports Sm, Md (default) and Lg. Pass name, value, checked, disabled and required through <code>attrs</code>. The input has <code>role="switch"</code>. Use a class on the wrapper to customize <code>--primary</code> for the on color.',
+            field: '<code>field_choice</code> renders a label around one control and its text. It reflects checked, disabled, focus and invalid states. Pass extra label attributes through <code>attrs</code>. Avoid nesting other labels or buttons inside it.',
+          }[row.id];
+          if (guide) panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Set <code>aria-invalid=&quot;true&quot;</code> on an invalid input and connect its error message with <code>aria-describedby</code>.</p>");
+        }
         if (row.lib === "foundations" && row.id === "button")
           panel.insertAdjacentHTML("beforeend",
             '<p><code>ButtonVariant</code> defaults to <code>Primary</code>. Other styles are Secondary, Outline, Ghost, Destructive and Link.</p>' +

@@ -62,8 +62,10 @@ fn plan(data: &Value, roots: &BTreeSet<String>) -> Result<Plan> {
             .as_str()
             .ok_or_else(|| format!("Unknown installed component {name}"))?;
         p.libraries.insert(group.to_string());
-        // Customized UI modules are standalone. Only extensions use shared assets.
-        if item["upstream"].is_null() {
+        // Some customized controls also use the shared browser helpers.
+        if item["upstream"].is_null()
+            || manifest["components"][&name].get("shared_assets").and_then(|v| v.as_bool()) == Some(true)
+        {
             needs_helpers.insert(group);
         }
         p.files.insert(

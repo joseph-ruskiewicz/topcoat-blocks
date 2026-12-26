@@ -51,7 +51,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     await frame.locator('[data-step="1"]').click();
     await latest("carousel → 2");
     await visit("foundations/switch");
-    await frame.locator("label").click();
+    await frame.locator("label:visible").click();
     await latest("change → On");
     await visit("modal/confirm_modal");
     await frame.locator(".launch").click();

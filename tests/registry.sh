@@ -8,7 +8,7 @@ from pathlib import Path
 from catalog import helper_files, load_catalog
 
 registry, components, manifest = load_catalog()
-assert len(registry) == 66 and len(components) == 142
+assert len(registry) == 66 and len(components) == 144
 with gzip.open("crates/topcoat-blocks/catalog.json.gz") as catalog:
     bundle = json.load(catalog)
 assert bundle["registry"] == registry
@@ -24,5 +24,5 @@ for name in registry:
     for path in (library / "components").glob("*.rs"):
         assert f'#[path = "../../components/{path.name}"]' in modules, path
         assert f'source = "components/{path.name}"' in (library / "registry.toml").read_text(), path
-print("Verified 66 libraries and 142 components against the site and CLI")
+print("Verified 66 libraries and 144 components against the site and CLI")
 PY

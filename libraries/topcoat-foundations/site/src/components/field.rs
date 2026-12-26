@@ -267,3 +267,29 @@ pub async fn field_error(
         </div>
     })
 }
+
+/// A clickable choice card. Pass one control and its text as children.
+/// Use spans for supporting text and aria-describedby for its association.
+#[component]
+pub async fn field_choice(
+    cx: &Cx,
+    #[default] mut attrs: Attributes,
+    #[default] child: Child<'_>,
+) -> Result<impl View> {
+    Ok(view! {
+        <label
+            data-slot="field-choice"
+            class=(class!(
+                "flex min-w-0 items-center gap-3 rounded-lg border border-border p-3 text-sm cursor-pointer",
+                "motion-safe:transition-colors hover:bg-foreground/5 has-[:checked]:border-primary has-[:checked]:bg-primary/5",
+                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/25",
+                "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
+                "has-[[aria-invalid=true]]:border-destructive",
+                attrs.remove("class"),
+            ))
+            (attrs)
+        >
+            (child)
+        </label>
+    })
+}
