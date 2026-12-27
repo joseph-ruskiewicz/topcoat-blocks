@@ -28,7 +28,7 @@
 //! The mana curve of a deck: how many cards cost 0, 1, 2 and so on.
 //!
 //! ```
-//! use crate::components::topcoat_graph::{BarOptions, bar_layout};
+//! use crate::components::chart::{BarOptions, bar_layout};
 //!
 //! let counts = [2.0, 5.0, 12.0, 9.0, 4.0, 1.0, 0.0];
 //! let options = BarOptions { integer_ticks: true, ..Default::default() };

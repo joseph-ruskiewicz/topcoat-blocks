@@ -4,7 +4,7 @@ description: Build or debug nineteen chart types with accessible data tables in 
 
 # topcoat-graph
 
-Use bars for categories, lines for trends, areas for magnitude over time and pie slices for parts of a whole. Match each series to category order. Install a chart by its registry name. Use `composed_chart` for mixed marks, `scatter_chart` for numeric pairs or bubbles, `radar_chart` for profiles, `radial_bar_chart` for independent goals and `funnel_chart` for ordered stages. Share `topcoat_graph::TreeNode` between `treemap` and `sunburst_chart`. Pass directed acyclic links to `sankey`. Use the Topcoat runtime for focus and hover tooltips.
+Use bars for categories, lines for trends, areas for magnitude over time and pie slices for parts of a whole. Match each series to category order. Install a chart by its registry name. Use `composed_chart` for mixed marks, `scatter_chart` for numeric pairs or bubbles, `radar_chart` for profiles, `radial_bar_chart` for independent goals and `funnel_chart` for ordered stages. Share `chart::TreeNode` between `treemap` and `sunburst_chart`. Pass directed acyclic links to `sankey`. Use the Topcoat runtime for focus and hover tooltips.
 
 ## Add the component
 
@@ -20,17 +20,14 @@ Use `histogram` for frequencies, `box_plot` for quartiles, `bullet_chart` for ta
 
 Install `chart_controls` for a range brush, drag zoom and synchronized tooltips on category charts. Wrap a single figure in `chart_export` for SVG, PNG and CSV downloads. Use `live_chart` for a rolling series and call `TopcoatGraph.append(element, label, value)` on its wrapper as readings arrive.
 
-For these three components, serve `crate::components::topcoat_graph::JS` once as a deferred script alongside the Topcoat runtime. Call `TopcoatGraph.mount(document)` after dynamically adding charts.
+For these three components, serve `crate::components::chart::JS` once as a deferred script alongside the Topcoat runtime. Call `TopcoatGraph.mount(document)` after dynamically adding charts.
 
 ## Page example
 
 ```rust
 use topcoat::view::view;
 
-use crate::components::{
-    bar_chart::bar_chart,
-    chart::{ChartSeries, labels},
-};
+use crate::components::chart::{ChartSeries, bar_chart, labels};
 
 view! {
     bar_chart(
@@ -45,6 +42,6 @@ view! {
 
 ## Check the integration
 
-Compare plotted values with the accessible table. Check label, category_header, keyboard tooltips and theme contrast. For custom SVG, use the installed geometry helpers in `crate::components::topcoat_graph`.
+Compare plotted values with the accessible table. Check label, category_header, keyboard tooltips and theme contrast. For custom SVG, use the installed geometry helpers in `crate::components::chart`.
 
 [Documentation and demo](https://topcoat-blocks.dev/graph) · [Source](https://github.com/joseph-ruskiewicz/topcoat-blocks/tree/main/libraries/topcoat-graph)

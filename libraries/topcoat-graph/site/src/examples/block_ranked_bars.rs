@@ -3,13 +3,8 @@ use topcoat::{
     context::Cx,
     view::{View, attributes, component, view},
 };
-use crate::components::topcoat_graph::Orientation;
-
-use crate::components::{
-    bar_chart::bar_chart,
-    card::{card, card_content, card_description, card_header, card_title},
-    chart::ChartSeries,
-};
+use crate::components::chart::{ChartSeries, Orientation, bar_chart};
+use crate::components::card::{card, card_content, card_description, card_header, card_title};
 
 /// How many winning decks ran each card this season, in no particular order.
 const CARDS: [(&str, f64); 7] = [

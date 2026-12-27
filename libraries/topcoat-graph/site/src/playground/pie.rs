@@ -9,7 +9,7 @@ use topcoat::{
 
 use super::{choice, control, source};
 use crate::{
-    components::pie_chart::{PieSlice, pie_chart},
+    components::chart::{PieSlice, pie_chart},
     shell::{code_panel, preview_panel},
 };
 
@@ -85,7 +85,7 @@ pub fn code(options: Options) -> String {
     source(
         &[],
         "pie_chart",
-        &["pie_chart::{PieSlice, pie_chart}"],
+        &["PieSlice"],
         &props,
         &children,
     )
@@ -205,7 +205,7 @@ mod tests {
     fn the_default_code_is_a_three_slice_pie_with_a_legend() {
         assert_eq!(
             code(Options::default()),
-            r#"use crate::components::pie_chart::{PieSlice, pie_chart};
+            r#"use crate::components::chart::{PieSlice, pie_chart};
 
 view! {
     pie_chart(

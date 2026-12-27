@@ -181,6 +181,8 @@ curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global
 
 [Review the script](https://topcoat-blocks.dev/install.sh) before running it. The script uses `unzip` and checks the ZIP against its SHA-256 digest. For a project install, replace `--global` with `codex`, `agy` or `claude`. The installer stops if an existing file differs. Back up customizations before using `--force`. [ZIP fallback](https://topcoat-blocks.dev/skills/topcoat-blocks.zip).
 
+CLI 0.3.5 groups chart components and layout helpers under `crate::components::chart`. Run `topcoat-blocks update topcoat-graph` to migrate existing charts while keeping previous imports working. Custom charts generate an accessible table automatically when you supply categories and series.
+
 CLI 0.3.4 includes 19 chart types, range selection, linked tooltips, live updates and SVG, PNG and CSV export. It also adds AI workflow components and expands named parameters across the component library.
 
 CLI 0.3.2 adds Checkbox Group, clickable Field choice cards, mixed checkboxes, Radio Group defaults and Switch sizes. Load `topcoat_foundations::JS` once as a deferred script for mixed states, selection limits and radio group defaults.

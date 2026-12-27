@@ -1,7 +1,5 @@
-use crate::components::{
-    chart::{ChartSeries, chart, chart_table, labels, series_color},
-    chart_reference::{Reference, chart_reference},
-    topcoat_graph::{XyOptions, xy_layout},
+use crate::components::chart::{
+    ChartSeries, Reference, XyOptions, chart, chart_reference, labels, series_color, xy_layout,
 };
 use topcoat::{
     Result,
@@ -25,6 +23,9 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         chart(
             label: "Daily orders",
+            category_header: "Day",
+            categories: days,
+            series: vec![ChartSeries::new("Orders", values)],
             height: 180,
             <div data-chart="plot" class="relative flex-1">
                 <svg
@@ -48,12 +49,6 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     bands: &layout.bands
                 )
             </div>
-            chart_table(
-                label: "Daily orders",
-                category_header: "Day",
-                categories: days,
-                series: vec![ChartSeries::new("Orders", values)]
-            )
         )
     })
 }

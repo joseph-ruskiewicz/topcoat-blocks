@@ -4,11 +4,8 @@ use topcoat::{
     view::{View, attributes, component, view},
 };
 
-use crate::components::{
-    card::{card, card_content, card_description, card_header, card_title},
-    chart::series_color,
-    pie_chart::{PieSlice, pie_chart},
-};
+use crate::components::chart::{PieSlice, pie_chart, series_color};
+use crate::components::card::{card, card_content, card_description, card_header, card_title};
 
 /// Games played with each archetype this season.
 const ARCHETYPES: [(&str, f64); 4] = [

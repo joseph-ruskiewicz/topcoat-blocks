@@ -1,4 +1,4 @@
-use crate::components::pie_chart::{PieSlice, pie_chart};
+use crate::components::chart::{PieSlice, pie_chart};
 use topcoat::{
     Result,
     context::Cx,

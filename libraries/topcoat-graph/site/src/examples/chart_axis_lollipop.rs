@@ -3,11 +3,9 @@ use topcoat::{
     context::Cx,
     view::{View, component, view},
 };
-use crate::components::topcoat_graph::{BarOptions, bar_layout, fmt::num};
-
-use crate::components::{
-    chart::{ChartSeries, chart, chart_table, labels, series_color},
-    chart_axis::{chart_category_axis, chart_grid, chart_value_axis},
+use crate::components::chart::{
+    BarOptions, ChartSeries, bar_layout, chart, chart_category_axis, chart_grid, chart_value_axis,
+    fmt::num, labels, series_color,
 };
 
 #[component]
@@ -29,6 +27,9 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         chart(
             label: "Games per month",
+            category_header: "Month",
+            categories: months.clone(),
+            series: vec![ChartSeries::new("Games", games)],
             <div
                 class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5 py-1.5"
             >
@@ -68,12 +69,6 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     label_every: 2
                 )
             </div>
-            chart_table(
-                label: "Games per month",
-                category_header: "Month",
-                categories: months,
-                series: vec![ChartSeries::new("Games", games)]
-            )
         )
     })
 }

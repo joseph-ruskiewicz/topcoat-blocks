@@ -3,11 +3,9 @@ use topcoat::{
     context::Cx,
     view::{View, attributes, component, view},
 };
-use crate::components::topcoat_graph::{BarOptions, Orientation, bar_layout, fmt::num};
-
-use crate::components::{
-    chart::{ChartSeries, chart, chart_table, labels, series_color},
-    chart_axis::{chart_category_axis, chart_grid, chart_value_axis},
+use crate::components::chart::{
+    BarOptions, ChartSeries, Orientation, bar_layout, chart, chart_category_axis, chart_grid,
+    chart_value_axis, fmt::num, labels, series_color,
 };
 
 #[component]
@@ -24,6 +22,9 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         chart(
             label: "Average game length by format",
+            category_header: "Format",
+            categories: formats.clone(),
+            series: vec![ChartSeries::new("Minutes", minutes)],
             attrs: attributes! { class="aspect-auto h-48" },
             <div
                 class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5 py-1.5"
@@ -65,12 +66,6 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     orientation: Orientation::Horizontal
                 )
             </div>
-            chart_table(
-                label: "Average game length by format",
-                category_header: "Format",
-                categories: formats,
-                series: vec![ChartSeries::new("Minutes", minutes)]
-            )
         )
     })
 }

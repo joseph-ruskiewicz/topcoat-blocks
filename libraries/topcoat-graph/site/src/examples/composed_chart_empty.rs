@@ -1,4 +1,4 @@
-use crate::components::{chart::labels, composed_chart::composed_chart};
+use crate::components::chart::{composed_chart, labels};
 use topcoat::{
     Result,
     context::Cx,

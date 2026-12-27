@@ -107,14 +107,29 @@ fn editable_components_share_helpers_and_protect_changes() {
     assert!(cli(&dir, &["remove", "spreadsheet"]));
     assert!(!components.join("dropdown.rs").exists());
     assert!(components.join("topcoat_select/select.js").is_file());
-    assert!(components.join("chart_axis.rs").is_file());
-    assert!(!components.join("pie_chart.rs").exists());
-    assert!(cli(&dir, &["add", "line_chart"]));
-    assert!(cli(&dir, &["remove", "bar_chart"]));
+    assert!(components.join("chart/axis.rs").is_file());
+    assert!(!components.join("chart/pie.rs").exists());
     assert!(!components.join("bar_chart.rs").exists());
-    assert!(components.join("topcoat_graph/layout.rs").is_file());
+    assert!(!components.join("topcoat_graph").exists());
+    let module = components.join("chart/mod.rs");
+    let index = dir.join("src/components.rs");
+    let imports = fs::read_to_string(&index).unwrap();
+    assert!(imports.contains("pub mod chart;"));
+    assert!(!imports.contains("mod bar_chart;"));
+    let before = fs::read_to_string(&module).unwrap();
+    assert!(before.contains("mod bar_chart;"));
+    assert!(!before.contains("mod line_chart;"));
+    fs::write(&module, "local changes").unwrap();
+    assert!(!cli(&dir, &["add", "line_chart"]));
+    assert_eq!(fs::read_to_string(&module).unwrap(), "local changes");
+    fs::write(&module, before).unwrap();
+    assert!(cli(&dir, &["add", "line_chart"]));
+    assert!(components.join("chart/line.rs").is_file());
+    assert!(cli(&dir, &["remove", "bar_chart"]));
+    assert!(!components.join("chart/bar.rs").exists());
+    assert!(components.join("chart/layout/layout.rs").is_file());
     assert!(cli(&dir, &["remove", "line_chart"]));
-    assert!(!components.join("chart.rs").exists());
+    assert!(!components.join("chart").exists());
     assert!(!components.join("topcoat_graph").exists());
     assert!(cli(&dir, &["update", "all"]));
     let file = components.join("data_grid.rs");
@@ -283,4 +298,51 @@ mv "$HOME/bin/next" "$HOME/bin/topcoat-blocks"
     assert_eq!(output.stdout, b"new binary: --version\n");
     assert!(!home.join(".agents").exists());
     fs::remove_dir_all(home).unwrap();
+}
+
+#[test]
+fn migrate_flat_chart_only_on_chart_operations() {
+    use sha2::{Digest, Sha256};
+    let dir = env::temp_dir().join(format!("topcoat-chart-migration-{}", std::process::id()));
+    let components = dir.join("src/components");
+    fs::create_dir_all(components.join("topcoat_graph")).unwrap();
+    let index = dir.join("src/components.rs");
+    fs::write(&index, "pub mod chart;\npub mod topcoat_graph;\n").unwrap();
+    fs::write(
+        dir.join("components.toml"),
+        "components_dir = \"src/components\"",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("Cargo.toml"),
+        "[dependencies]\ntopcoat = {version='0.12', features=['runtime','icon-iconify']}\n",
+    )
+    .unwrap();
+    let digest = format!("{:x}", Sha256::digest(b"original"));
+    let state = serde_json::json!({
+        "requested": ["chart"],
+        "hashes": {"chart.rs": digest, "topcoat_graph/mod.rs": digest}
+    });
+    fs::write(dir.join("topcoat-blocks.json"), state.to_string()).unwrap();
+    let frame = components.join("chart.rs");
+    fs::write(&frame, "local edits").unwrap();
+    fs::write(components.join("topcoat_graph/mod.rs"), "original").unwrap();
+    assert!(cli(&dir, &["add", "signature_pad"]));
+    assert!(!cli(&dir, &["update", "chart"]));
+    assert_eq!(fs::read_to_string(&frame).unwrap(), "local edits");
+    assert!(!components.join("chart").exists());
+    fs::write(&frame, "original").unwrap();
+    assert!(cli(&dir, &["update", "topcoat-graph"]));
+    assert!(!frame.exists());
+    assert!(components.join("chart/frame.rs").exists());
+    assert!(components.join("chart/layout/mod.rs").exists());
+    assert!(
+        fs::read_to_string(&index)
+            .unwrap()
+            .contains("pub use chart::parts::topcoat_graph;")
+    );
+    assert!(cli(&dir, &["remove", "chart"]));
+    assert!(!fs::read_to_string(&index).unwrap().contains("graph"));
+    assert!(!components.join("chart").exists());
+    fs::remove_dir_all(dir).unwrap();
 }

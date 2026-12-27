@@ -5,12 +5,8 @@ use topcoat::{
     view::{View, attributes, component, view},
 };
 
-use crate::components::{
-    bar_chart::bar_chart,
-    button::{ButtonSize, ButtonVariant, button},
-    card::{card, card_content, card_description, card_header, card_title},
-    chart::ChartSeries,
-};
+use crate::components::chart::{ChartSeries, bar_chart};
+use crate::components::{button::{ButtonSize, ButtonVariant, button}, card::{card, card_content, card_description, card_header, card_title}};
 
 /// A date range the reader can pick.
 pub struct Range {

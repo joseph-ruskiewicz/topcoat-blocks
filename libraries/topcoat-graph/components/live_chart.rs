@@ -1,5 +1,5 @@
 use super::{
-    chart::{ChartSeries, chart, chart_table, series_color},
+    chart::{ChartSeries, chart, series_color},
     topcoat_graph::{XyOptions, xy_layout},
 };
 use topcoat::{
@@ -9,7 +9,7 @@ use topcoat::{
 };
 
 /// A bounded stream of labeled readings. Send a chartappend CustomEvent
-/// with detail {label, value} to the wrapper. Load topcoat_graph::JS once.
+/// with detail {label, value} to the wrapper. Load crate::components::chart::JS once.
 #[component]
 pub async fn live_chart(
     cx: &Cx,
@@ -65,6 +65,9 @@ pub async fn live_chart(
             </div>
             chart(
                 label: label.clone(),
+                category_header: "Time",
+                categories: categories,
+                series: vec![ChartSeries::new(label.clone(), values)],
                 height: height,
                 animated: true,
                 <div data-chart="plot" class="relative min-h-0 flex-1">
@@ -94,12 +97,6 @@ pub async fn live_chart(
                     <div data-live-points="" class="absolute inset-0"></div>
                 </div>
                 <div data-live-axis="" class="flex justify-between"></div>
-                chart_table(
-                    label: label.clone(),
-                    category_header: "Time",
-                    categories: categories,
-                    series: vec![ChartSeries::new(label.clone(), values)]
-                )
             )
             <template>
                 for (time, n) in samples {

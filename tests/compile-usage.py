@@ -1,4 +1,4 @@
-"""Compile the rendered Usage tabs. Run with a local server and both CLIs on PATH."""
+"""Compile the rendered Usage tabs. Run with a local server and the Topcoat CLI on PATH."""
 import json
 import os
 from pathlib import Path
@@ -51,6 +51,11 @@ async fn example(cx: &topcoat::context::Cx{today}) -> topcoat::Result<impl topco
 def main(base):
     target = ROOT / "target"
     target.mkdir(exist_ok=True)
+    # Use the workspace installer so unreleased layout changes are tested too.
+    cli_target = target / "usage-cli"
+    subprocess.run(["cargo", "build", "--locked", "--target-dir", cli_target,
+                    "--manifest-path", ROOT / "crates/topcoat-blocks/Cargo.toml"], check=True)
+    installer = cli_target / "debug" / ("topcoat-blocks.exe" if os.name == "nt" else "topcoat-blocks")
     with tempfile.TemporaryDirectory(dir=target) as tmp:
         work = Path(tmp)
         snippets = work / "snippets"
@@ -67,8 +72,10 @@ def main(base):
                         "topcoat", "--tailwind", "--icons", "iconify", "--no-git"],
                        cwd=work, env=env, check=True)
         app = work / "demo"
-        subprocess.run(["topcoat-blocks", "add", "all"], cwd=app, env=env, check=True)
+        subprocess.run([installer, "add", "all"], cwd=app, env=env, check=True)
         subprocess.run(["topcoat", "ui", "add", "alert", "kbd"], cwd=app, env=env, check=True)
+        assert (app / "src/components/chart/mod.rs").exists()
+        assert not (app / "src/components/bar_chart.rs").exists()
         generate(snippets, app / "src")
         subprocess.run(["cargo", "build", "--locked"], cwd=app, env=env, check=True)
 

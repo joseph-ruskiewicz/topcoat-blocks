@@ -19,7 +19,11 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     }
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      let chart = await preview("chart_label", "custom");
+      let chart = await preview("chart", "shares");
+      assert.deepEqual(await chart.locator("table th").allTextContents(),
+        ["Type", "Cards", "Minions", "Magic", "Artifacts"]);
+      assert.deepEqual(await chart.locator("table td").allTextContents(), ["18", "10", "4"]);
+      chart = await preview("chart_label", "custom");
       assert.equal(await chart.locator('[data-chart="value-label"]').innerText(), "Peak · 72");
       chart = await preview("chart_reference", "custom");
       await chart.locator('[data-chart="reference-line"]').waitFor();

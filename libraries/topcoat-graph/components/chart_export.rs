@@ -5,7 +5,7 @@ use topcoat::{
 };
 
 /// Download the chart as an image or export its accessible table.
-/// Load topcoat_graph::JS once per page.
+/// Load crate::components::chart::JS once per page.
 #[component]
 pub async fn chart_export(
     cx: &Cx,

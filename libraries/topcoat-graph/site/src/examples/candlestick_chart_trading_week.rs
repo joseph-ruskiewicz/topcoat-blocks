@@ -1,4 +1,4 @@
-use crate::components::{candlestick_chart::Candle, candlestick_chart::candlestick_chart};
+use crate::components::chart::{Candle, candlestick_chart};
 use topcoat::{
     Result,
     context::Cx,

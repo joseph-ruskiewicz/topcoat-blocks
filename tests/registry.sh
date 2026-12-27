@@ -20,7 +20,7 @@ for name in registry:
     assert not (library / "crates").exists(), library
     assert helper_files(library) == bundle["helpers"].get(name, {}), name
     assert (library / "LICENSE").read_text() == bundle["licenses"][name], name
-    modules = (library / "site/src/components.rs").read_text()
+    modules = (library / "site/src" / ("charts.rs" if name == "graph" else "components.rs")).read_text()
     for path in (library / "components").glob("*.rs"):
         assert f'#[path = "../../components/{path.name}"]' in modules, path
         assert f'source = "components/{path.name}"' in (library / "registry.toml").read_text(), path

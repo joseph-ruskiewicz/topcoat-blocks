@@ -1,4 +1,4 @@
-use crate::components::treemap::treemap;
+use crate::components::chart::treemap;
 use topcoat::{
     Result,
     context::Cx,

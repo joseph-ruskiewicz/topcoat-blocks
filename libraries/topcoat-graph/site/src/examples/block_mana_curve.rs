@@ -4,11 +4,8 @@ use topcoat::{
     view::{View, attributes, component, view},
 };
 
-use crate::components::{
-    bar_chart::bar_chart,
-    card::{card, card_content, card_description, card_header, card_title},
-    chart::{ChartSeries, labels},
-};
+use crate::components::chart::{ChartSeries, bar_chart, labels};
+use crate::components::card::{card, card_content, card_description, card_header, card_title};
 
 #[component]
 pub async fn example(cx: &Cx) -> Result<impl View> {

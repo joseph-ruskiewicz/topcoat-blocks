@@ -26,6 +26,10 @@ without Topcoat or a browser.
 
 ## Install
 
+The CLI groups installed charts under `src/components/chart/`. Import functions, types and layout helpers from `crate::components::chart`. Adding another chart updates the generated `mod.rs` and keeps the existing chart files. Edit individual component files instead of the generated module list.
+
+For an existing project, run `topcoat-blocks update topcoat-graph`. The CLI moves unmodified files and keeps compatibility imports in `src/components.rs`. Save local changes before migrating.
+
 Install [topcoat-blocks-cli](https://crates.io/crates/topcoat-blocks-cli) and run the component command in a themed Topcoat UI app.
 
 ```sh
@@ -41,7 +45,7 @@ Use `histogram` for frequencies, `box_plot` for quartiles, `bullet_chart` for ta
 
 Install `chart_controls` for a range brush, drag zoom and synchronized tooltips on category charts. Wrap a single figure in `chart_export` for SVG, PNG and CSV downloads. Use `live_chart` for a rolling series and call `TopcoatGraph.append(element, label, value)` on its wrapper as readings arrive.
 
-For these three components, serve `crate::components::topcoat_graph::JS` once as a deferred script alongside the Topcoat runtime. Call `TopcoatGraph.mount(document)` after dynamically adding charts.
+For these three components, serve `crate::components::chart::JS` once as a deferred script alongside the Topcoat runtime. Call `TopcoatGraph.mount(document)` after dynamically adding charts.
 
 ### A bar chart
 
@@ -50,10 +54,7 @@ In a Topcoat view, plot the number of cards at each mana cost.
 ```rust
 use topcoat::view::view;
 
-use crate::components::{
-    bar_chart::bar_chart,
-    chart::{ChartSeries, labels},
-};
+use crate::components::chart::{ChartSeries, bar_chart, labels};
 
 view! {
     bar_chart(
@@ -190,7 +191,7 @@ view! {
 - A missing value is `f64::NAN` (any non-finite number). A bar chart leaves a gap, a line
   breaks around it, and the tooltip leaves it out.
 
-`Orientation` and `BarMode` come from `crate::components::topcoat_graph`.
+`Orientation` and `BarMode` come from `crate::components::chart`.
 
 ## Accessibility
 
@@ -258,7 +259,7 @@ Text, grid lines and the tooltip surface use the theme's existing tokens, such a
 The geometry layouts work without the components, for drawing charts your own way:
 
 ```rust
-use crate::components::topcoat_graph::{BarOptions, bar_layout};
+use crate::components::chart::{BarOptions, bar_layout};
 
 let counts = [2.0, 5.0, 12.0, 9.0, 4.0, 1.0, 0.0];
 let options = BarOptions { integer_ticks: true, ..Default::default() };

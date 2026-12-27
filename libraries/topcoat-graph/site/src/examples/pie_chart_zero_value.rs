@@ -4,7 +4,7 @@ use topcoat::{
     view::{View, component, view},
 };
 
-use crate::components::pie_chart::{PieSlice, pie_chart};
+use crate::components::chart::{PieSlice, pie_chart};
 
 #[component]
 pub async fn example(cx: &Cx) -> Result<impl View> {

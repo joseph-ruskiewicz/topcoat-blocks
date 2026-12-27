@@ -1,4 +1,4 @@
-use crate::components::sankey::sankey;
+use crate::components::chart::sankey;
 use topcoat::{
     Result,
     context::Cx,

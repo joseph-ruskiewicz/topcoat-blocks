@@ -598,8 +598,8 @@ async fn a_zero_slice_is_skipped_but_listed_and_keeps_the_colors_in_place() {
 
 #[test]
 fn a_single_category_tooltip_has_room_inside_the_plot() {
-    use crate::components::chart_tooltip::category_tooltips;
-    use crate::components::topcoat_graph::{Orientation, scale::bands};
+    use crate::components::chart::category_tooltips;
+    use crate::components::chart::{Orientation, scale::bands};
 
     for padding in [0.0, 0.2] {
         let bands = bands(1, (0.0, 100.0), padding);
@@ -1552,7 +1552,7 @@ async fn the_cli_tab_explains_where_helpers_are_installed() {
         let html = get(&format!("/graph/docs/{}", doc.name)).await;
         let note = div_with(&html.replace("<p ", "<div "), r#"data-slot="needs-crate""#).to_owned();
         assert!(
-            note.contains("src/components/topcoat_graph"),
+            note.contains("src/components/chart/layout"),
             "{}",
             doc.name
         );
@@ -1756,7 +1756,7 @@ fn chart_formats_skip_gaps_and_keep_units() {
 
 #[test]
 fn stepped_areas_retrace_the_lower_edge() {
-    use crate::components::topcoat_graph::{Curve, path};
+    use crate::components::chart::{Curve, path};
     let top = [Some((0., 2.)),Some((3., 1.))];
     let bottom = [Some((0., 4.)),Some((3., 6.))];
     let area = path::area(&top, &bottom, Curve::Step);
@@ -1765,7 +1765,7 @@ fn stepped_areas_retrace_the_lower_edge() {
 
 #[test]
 fn a_single_half_donut_stays_open() {
-    use crate::components::topcoat_graph::{PieOptions, pie::pie_segments};
+    use crate::components::chart::{PieOptions, pie::pie_segments};
     let options = PieOptions {
         start_angle: -std::f64::consts::FRAC_PI_2,
         inner_radius: 0.6,
@@ -1780,7 +1780,7 @@ fn a_single_half_donut_stays_open() {
 
 #[test]
 fn hierarchy_uses_positive_finite_leaves_only() {
-    use crate::components::topcoat_graph::{TreeNode, hierarchy::measured};
+    use crate::components::chart::{TreeNode, hierarchy::measured};
     let nodes = measured(vec![
         TreeNode::branch("All", vec![
             TreeNode::leaf("A", 4.),

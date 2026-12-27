@@ -3,13 +3,8 @@ use topcoat::{
     context::Cx,
     view::{View, attributes, component, view},
 };
-use crate::components::topcoat_graph::Curve;
-
-use crate::components::{
-    card::{card, card_content, card_description, card_footer, card_header, card_title},
-    chart::{ChartSeries, labels},
-    line_chart::line_chart,
-};
+use crate::components::chart::{ChartSeries, Curve, labels, line_chart};
+use crate::components::card::{card, card_content, card_description, card_footer, card_header, card_title};
 
 const WEEKS: [&str; 8] = [
     "Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6", "Week 7", "Week 8",

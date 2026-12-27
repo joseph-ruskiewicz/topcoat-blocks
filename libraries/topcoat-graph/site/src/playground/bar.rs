@@ -6,13 +6,13 @@ use topcoat::{
     runtime::{Event, shard, signal},
     view::{View, attributes, component, view},
 };
-use crate::components::topcoat_graph::{BarMode, Orientation};
+use crate::components::chart::{BarMode, Orientation};
 
 use super::{
-    WEEKS, choice, control, game_series, series_count, series_prop, series_uses, source, weeks_prop,
+    WEEKS, choice, control, game_series, series_count, series_prop, source, weeks_prop,
 };
 use crate::{
-    components::{bar_chart::bar_chart, chart::labels},
+    components::chart::{bar_chart, labels},
     shell::{code_panel, preview_panel},
 };
 
@@ -60,8 +60,7 @@ pub fn code(options: Options) -> String {
     if options.legend {
         props.push(String::from("legend: true"));
     }
-    let uses = series_uses("bar_chart");
-    source(&graph, "bar_chart", &[&uses[0], &uses[1]], &props, &[])
+    source(&graph, "bar_chart", &["ChartSeries", "labels"], &props, &[])
 }
 
 /// The chart for `options`: what the playground draws and what [`code`] describes.
@@ -183,10 +182,7 @@ mod tests {
     fn the_default_code_is_a_grouped_vertical_chart_with_a_legend() {
         assert_eq!(
             code(Options::default()),
-            r#"use crate::components::{
-    bar_chart::bar_chart,
-    chart::{ChartSeries, labels},
-};
+            r#"use crate::components::chart::{ChartSeries, bar_chart, labels};
 
 view! {
     bar_chart(
@@ -214,7 +210,7 @@ view! {
             legend: false,
         });
         assert!(
-            all.starts_with("use crate::components::topcoat_graph::{BarMode, Orientation};\n\n"),
+            all.starts_with("use crate::components::chart::{BarMode, ChartSeries, Orientation, bar_chart, labels};\n\n"),
             "{all}"
         );
         assert!(all.contains("        orientation: Orientation::Horizontal,\n        mode: BarMode::Stacked,\n        integer_ticks: true\n    )"));
@@ -225,7 +221,7 @@ view! {
             ..Options::default()
         });
         assert!(
-            stacked.starts_with("use crate::components::topcoat_graph::BarMode;\n\n"),
+            stacked.starts_with("use crate::components::chart::{BarMode, ChartSeries, bar_chart, labels};\n\n"),
             "{stacked}"
         );
     }

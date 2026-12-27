@@ -6,13 +6,13 @@ use topcoat::{
     runtime::{Event, shard, signal},
     view::{View, attributes, component, view},
 };
-use crate::components::topcoat_graph::Curve;
+use crate::components::chart::Curve;
 
 use super::{
-    WEEKS, choice, control, game_series, series_count, series_prop, series_uses, source, weeks_prop,
+    WEEKS, choice, control, game_series, series_count, series_prop, source, weeks_prop,
 };
 use crate::{
-    components::{area_chart::area_chart, chart::labels},
+    components::chart::{area_chart, labels},
     shell::{code_panel, preview_panel},
 };
 
@@ -59,8 +59,7 @@ pub fn code(options: Options) -> String {
     if options.legend {
         props.push(String::from("legend: true"));
     }
-    let uses = series_uses("area_chart");
-    source(&graph, "area_chart", &[&uses[0], &uses[1]], &props, &[])
+    source(&graph, "area_chart", &["ChartSeries", "labels"], &props, &[])
 }
 
 /// The chart for `options`: what the playground draws and what [`code`] describes.
@@ -177,7 +176,7 @@ mod tests {
     #[test]
     fn the_default_code_is_two_straight_series_with_a_legend() {
         let code = code(Options::default());
-        assert!(code.starts_with("use crate::components::{\n"), "{code}");
+        assert!(code.starts_with("use crate::components::chart::{ChartSeries,"), "{code}");
         assert!(code.contains("    area_chart(\n        label: \"Games by week as areas\",\n"));
         assert_eq!(code.matches("ChartSeries::new").count(), 2);
         assert!(
@@ -195,7 +194,7 @@ mod tests {
             stacked: true,
             legend: false,
         });
-        assert!(code.starts_with("use crate::components::topcoat_graph::Curve;\n\n"), "{code}");
+        assert!(code.starts_with("use crate::components::chart::{ChartSeries, Curve,"), "{code}");
         assert!(code.contains("        curve: Curve::Smooth,\n        stacked: true,\n        integer_ticks: true\n    )"));
         assert_eq!(code.matches("ChartSeries::new").count(), 1);
     }

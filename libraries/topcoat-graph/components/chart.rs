@@ -136,6 +136,22 @@ pub async fn chart(
     /// The chart's accessible name: what it shows, such as "Mana cost distribution".
     #[into]
     label: String,
+    /// Heading for the first table column. Defaults to "Category".
+    #[into]
+    #[default("Category".to_owned())]
+    category_header: String,
+    /// Row labels for the accessible table, in display order.
+    #[default]
+    categories: Vec<String>,
+    /// Supply one series per column to generate a table for a custom plot.
+    #[default]
+    series: Vec<ChartSeries>,
+    /// Format the numeric cells in the accessible table.
+    #[default]
+    value_format: ChartFormat,
+    /// Set to false when the child supplies its own accessible table.
+    #[default(true)]
+    accessible_table: bool,
     /// Fixed height in pixels. Zero uses the responsive shape.
     #[default]
     height: u32,
@@ -148,7 +164,7 @@ pub async fn chart(
     /// Extra attributes for the root `<div>` element.
     #[default]
     mut attrs: Attributes,
-    /// The plot, axes, legend and data table.
+    /// The plot, axes and legend.
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
@@ -157,6 +173,22 @@ pub async fn chart(
     } else if aspect_ratio.is_finite() && aspect_ratio > 0. {
         attrs.insert(cx, "style", format!("aspect-ratio:{aspect_ratio}"));
     }
+    // Erase the nested view type so deeply composed pages stay within Rust's
+    // default trait recursion limit. A live chart may start with zero rows.
+    let table = if accessible_table && !series.is_empty() {
+        let caption = label.clone();
+        Child::new(view! {
+            chart_table(
+                label: caption,
+                category_header: category_header,
+                categories: categories,
+                series: series,
+                value_format: value_format
+            )
+        })
+    } else {
+        Child::default()
+    };
     Ok(view! {
         <div
             role="figure"
@@ -177,6 +209,7 @@ pub async fn chart(
                 </style>
             }
             (child)
+            (table)
         </div>
     })
 }

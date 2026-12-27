@@ -1532,7 +1532,7 @@
       treemap: "Build groups with TreeNode::branch and terminal values with TreeNode::leaf. Compare rectangle areas for individual values or limit the depth to compare group totals.",
       sankey: "Supply one source, destination and positive amount per link. Reuse the same name to join flows at a node. Use distinct names for different stages and keep the graph acyclic.",
       sunburst_chart: "Pass the same TreeNode hierarchy as Treemap. Read from the center outward. Each sector divides its angle among its children according to their totals.",
-      chart: "Name the figure and give it a height in pixels or a width-to-height ratio. Include chart_table when drawing custom marks so the same values are available to screen readers.",
+      chart: "Name the figure and give it a height in pixels or a width-to-height ratio. Draw your marks as child content. Pass the same categories and series to chart once for screen readers.",
       chart_axis: "Use one layout for both axes and the grid. Pass its ticks to chart_value_axis and chart_grid. Use label_every to thin crowded category labels without dropping data.",
       chart_label: "Set show_labels on a finished chart to label every mark. For custom marks, place chart_label in a positioned plot and pass x and y as percentages.",
       chart_legend: "Use interactive_legend on a chart to let readers hide series. For a custom plot, match each item to a data-series attribute such as s0 or s1 in the same figure.",
@@ -1653,6 +1653,39 @@
     return copyable(lines.join("\n"), "rust");
   }
 
+  const chartTables = {
+    chart: "The figure label becomes the table caption. Each category gets a row and each series gets a column. Leave series empty for a layout-only frame.",
+    chart_axis: "Skipping axis labels leaves every category in the table.",
+    chart_label: "Keep the full series on the chart even when only selected marks have visible labels.",
+    chart_reference: "Reference lines annotate the plot. Include targets as a series if readers also need them in the table.",
+    chart_tooltip: "Custom tooltip text does not change the table. Pass the underlying values to the chart for readers who cannot hover.",
+    chart_legend: "Use the series names as legend labels so readers can match the legend to the table headers.",
+    chart_controls: "The selected range determines which rows of the chart’s table are visible to screen readers.",
+    chart_export: "CSV uses the chart’s existing table, including its column headings and the rows in the selected range.",
+    live_chart: "Time labels and readings update together in the table as samples arrive. Pausing freezes the displayed rows.",
+    pie_chart: "The table lists each slice by name and value. Use category_header and value_header to name its columns.",
+    histogram: "The table reports the count in each interval, including empty bins.",
+    box_plot: "The table summarizes the distribution for each group alongside its name.",
+    bullet_chart: "Each row pairs the actual value with its target so readers can compare them directly.",
+    calendar_heatmap: "Each plotted day has a row with its date and value, so readers don’t need to distinguish colors.",
+    candlestick_chart: "The table reports open, high, low and close together for each period.",
+    waterfall_chart: "The table pairs each step with its change or subtotal.",
+    scatter_chart: "The table describes individual points so readers can compare coordinates without hovering.",
+    radar_chart: "Each row identifies the series and spoke for its value.",
+    radial_bar_chart: "The table pairs each ring’s name with its value.",
+    funnel_chart: "The table follows the order of the stages in the funnel.",
+    sankey: "The table includes flows between nodes and totals for the nodes.",
+    treemap: "The table gives each plotted rectangle’s name and value independently of its area.",
+    sunburst_chart: "The table lists the plotted segments and their values independently of the ring layout.",
+  };
+
+  function chartAccessibility(panel, id) {
+    const note = chartTables[id] || "Each category gets a row and each series gets a column. Use category_header for the first heading and value_format for numeric cells.";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = "Screen readers get a data table automatically. " + note;
+    panel.append(paragraph);
+  }
+
   function usage(row, ref, panel) {
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
@@ -1663,6 +1696,7 @@
       paragraph.textContent = note;
       panel.append(paragraph);
     }
+    if (row.lib === "graph") chartAccessibility(panel, row.id);
     const guideInfo = row.lib === "foundations" && foundationGuides[row.id];
     const actionExamples = guideInfo || row.lib === "foundations" && ["calendar", "select", "combobox", "button", "button_group", "toggle", "toggle_group", "checkbox", "checkbox_group", "radio_group", "switch", "field"].includes(row.id);
     if (actionExamples) {
@@ -1792,7 +1826,7 @@ view! {
       panel.append(copyable("let csv = Grid::export_csv(TEAMS, &columns, &params);", "rust"));
     }
     if (row.lib === "graph" && ["chart_controls", "chart_export", "live_chart", "bar_chart", "area_chart", "composed_chart", "line_chart", "pie_chart"].includes(row.id))
-      panel.insertAdjacentHTML("beforeend", "<h2>Chart interactions</h2><p>For examples using chart_controls, chart_export or live_chart, install the wrapper and the chart it contains. Serve <code>crate::components::topcoat_graph::JS</code> as a deferred script once per page. After inserting new charts dynamically, call <code>TopcoatGraph.mount(document)</code>.</p>");
+      panel.insertAdjacentHTML("beforeend", "<h2>Chart interactions</h2><p>For examples using chart_controls, chart_export or live_chart, install the wrapper and the chart it contains. Serve <code>crate::components::chart::JS</code> as a deferred script once per page. After inserting new charts dynamically, call <code>TopcoatGraph.mount(document)</code>.</p>");
     if (row.lib === "calendar")
       panel.insertAdjacentHTML("beforeend", `<h2>Compare reporting periods</h2>
         <p>Supply today’s date in the user’s time zone. Both endpoints count toward the 366-day limit in this example. For February 24 through March 1, 2024, <code>dates.previous()</code> returns February 17 through 23, another seven days.</p>
@@ -2225,6 +2259,7 @@ view! {
       if (tab === "api") {
         panel.innerHTML = "<h2>Public Rust functions</h2>";
         if (ref.apiNote) appendReferenceText(panel, ref.apiNote);
+        if (row.lib === "graph") chartAccessibility(panel, row.id);
         if (row.lib === "foundations") {
           if (foundationGuides[row.id])
             panel.insertAdjacentHTML("beforeend", "<p>" + foundationGuides[row.id].api + "</p>");

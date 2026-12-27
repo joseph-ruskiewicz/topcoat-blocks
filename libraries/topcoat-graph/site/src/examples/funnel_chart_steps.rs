@@ -1,4 +1,4 @@
-use crate::components::funnel_chart::funnel_chart;
+use crate::components::chart::funnel_chart;
 use topcoat::{
     Result,
     context::Cx,

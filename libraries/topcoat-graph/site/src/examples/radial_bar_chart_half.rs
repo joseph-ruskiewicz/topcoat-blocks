@@ -1,4 +1,4 @@
-use crate::components::{chart::ChartFormat, radial_bar_chart::radial_bar_chart};
+use crate::components::chart::{ChartFormat, radial_bar_chart};
 use topcoat::{
     Result,
     context::Cx,

@@ -7,7 +7,7 @@ use topcoat::{
 };
 
 use super::{
-    chart::{ChartFormat, ChartSeries, chart, chart_table, series_color},
+    chart::{ChartFormat, ChartSeries, chart, series_color},
     chart_legend::chart_legend,
     chart_tooltip::{TooltipRow, chart_tooltip},
 };
@@ -257,6 +257,10 @@ pub async fn pie_chart(
     Ok(view! {
         chart(
             label: label.clone(),
+            category_header: category_header,
+            categories: names,
+            value_format: value_format,
+            series: vec![ChartSeries::new(value_header, values)],
             attrs: attrs,
             height: height,
             aspect_ratio: aspect_ratio,
@@ -371,13 +375,6 @@ pub async fn pie_chart(
             if legend || interactive_legend {
                 chart_legend(items: legend_items, interactive: interactive_legend)
             }
-            chart_table(
-                label: label,
-                category_header: category_header,
-                categories: names,
-                value_format: value_format,
-                series: vec![ChartSeries::new(value_header, values)]
-            )
         )
     })
 }

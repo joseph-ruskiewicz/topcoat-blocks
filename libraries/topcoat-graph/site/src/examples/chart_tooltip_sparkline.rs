@@ -4,11 +4,9 @@ use topcoat::{
     runtime::signal,
     view::{View, attributes, component, element_id, view},
 };
-use crate::components::topcoat_graph::{Orientation, XyOptions, xy_layout};
-
-use crate::components::{
-    chart::{ChartSeries, chart, chart_hit_bands, chart_table, labels, series_color},
-    chart_tooltip::{category_tooltips, chart_tooltip},
+use crate::components::chart::{
+    ChartSeries, Orientation, XyOptions, category_tooltips, chart, chart_hit_bands, chart_tooltip,
+    labels, series_color, xy_layout,
 };
 
 #[component]
@@ -37,6 +35,9 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         chart(
             label: "Players this week, with tooltips",
+            category_header: "Day",
+            categories: days.clone(),
+            series: series,
             attrs: attributes! { class="aspect-auto h-24 max-w-sm" },
             <div class="relative min-h-0 flex-1" @mouseleave=$(|_e| hovered.set(None))>
                 <svg
@@ -73,12 +74,6 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     )
                 }
             </div>
-            chart_table(
-                label: "Players this week, with tooltips",
-                category_header: "Day",
-                categories: days,
-                series: series
-            )
         )
     })
 }

@@ -3,12 +3,7 @@ use topcoat::{
     context::Cx,
     view::{View, component, view},
 };
-use crate::components::topcoat_graph::BarMode;
-
-use crate::components::{
-    bar_chart::bar_chart,
-    chart::{ChartSeries, labels},
-};
+use crate::components::chart::{BarMode, ChartSeries, bar_chart, labels};
 
 #[component]
 pub async fn example(cx: &Cx) -> Result<impl View> {

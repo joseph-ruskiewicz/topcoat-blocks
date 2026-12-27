@@ -1,4 +1,4 @@
-use crate::components::bullet_chart::bullet_chart;
+use crate::components::chart::bullet_chart;
 use topcoat::{
     Result,
     context::Cx,

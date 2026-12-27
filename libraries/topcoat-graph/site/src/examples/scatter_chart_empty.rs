@@ -1,4 +1,4 @@
-use crate::components::{chart::ChartFormat, scatter_chart::scatter_chart};
+use crate::components::chart::{ChartFormat, scatter_chart};
 use topcoat::{
     Result,
     context::Cx,

@@ -71,6 +71,17 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
         assert.equal(await page.locator("#reader .panels > :visible").count(), 1);
         const blocks = await snippets(tab).allTextContents();
         assert(blocks.every(s => s.trim()), tab + " empty code");
+        if (lib === "graph" && tab !== "source") {
+          assert.match(await panel(tab).innerText(), /data table automatically/, path);
+          if (tab === "usage") {
+            const examples = blocks.filter(block => block.includes("fn example("));
+            assert(examples.length, path);
+            for (const code of examples) {
+              assert.match(code, /use crate::components::chart::/, path);
+              assert.doesNotMatch(code, /\b(chart_table|topcoat_graph)\b/, path);
+            }
+          } else assert.match(await panel(tab).innerText(), /crate::components::chart::/, path);
+        }
         assert.equal(await panel(tab).getByText("Retry", { exact: true }).count(), 0);
         if (tab === "source") {
           assert(blocks[0] === ref.source && ref.api.every(signature => blocks[0].includes(signature)), "Wrong Rust source");
@@ -201,6 +212,18 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
           });
         });
         assert(rendered, "Blank preview " + (key || doc.url()));
+        if (path.startsWith("graph/")) {
+          const figures = await content.locator('[role="figure"]').all();
+          assert(figures.length, key);
+          for (const figure of figures) {
+            const table = figure.locator("table.sr-only");
+            const empty = await figure.locator('[data-chart="empty"]').count();
+            if (empty && !(await table.count())) continue;
+            assert.equal(await table.count(), 1, key);
+            assert.equal(await table.locator("caption").textContent(), await figure.getAttribute("aria-label"), key);
+            if (!empty) assert(await table.locator("tbody tr").count(), key);
+          }
+        }
         if (["accordion-open", "reasoning_open", "sources_open", "tool_call_open"].includes(key)) {
           const details = content.locator("details").first();
           const expanded = () => details.evaluate(node => node.open);

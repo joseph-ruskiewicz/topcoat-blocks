@@ -1,4 +1,4 @@
-use crate::components::{chart::labels, radar_chart::radar_chart};
+use crate::components::chart::{labels, radar_chart};
 use topcoat::{
     Result,
     context::Cx,

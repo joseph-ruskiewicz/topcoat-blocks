@@ -65,11 +65,11 @@ cmp ../original.rs src/components/input.rs
 topcoat-blocks add data-grid bar-chart
 test -f src/components/topcoat_grid/grid.js
 test -f src/components/select.rs
-test -f src/components/chart_axis.rs
-test -f src/components/chart_plot.rs
-test -f src/components/chart_label.rs
-test -f src/components/chart_reference.rs
-test ! -f src/components/line_chart.rs
+test -f src/components/chart/axis.rs
+test -f src/components/chart/plot.rs
+test -f src/components/chart/label.rs
+test -f src/components/chart/reference.rs
+test ! -f src/components/chart/line.rs
 cargo check --quiet
 topcoat-blocks add select
 test -f src/components/select.rs
@@ -86,10 +86,10 @@ test -f src/components/search_select.rs
 test -f src/components/select.rs
 topcoat-blocks add composed_chart scatter_chart radar_chart radial_bar_chart funnel_chart treemap sankey sunburst_chart
 topcoat-blocks add box_plot bullet_chart calendar_heatmap candlestick_chart histogram live_chart waterfall_chart chart_controls chart_export
-test -f src/components/topcoat_graph/graph.js
-test -f src/components/topcoat_graph/hierarchy.rs
-for chart in composed_chart scatter_chart radar_chart radial_bar_chart funnel_chart treemap sankey sunburst_chart; do
-    test -f "src/components/$chart.rs"
+test -f src/components/chart/layout/graph.js
+test -f src/components/chart/layout/hierarchy.rs
+for chart in composed scatter radar radial_bar funnel treemap sankey sunburst; do
+    test -f "src/components/chart/$chart.rs"
 done
 cargo check --quiet
 topcoat-blocks add all
@@ -106,5 +106,5 @@ PY
 cargo check --locked --quiet
 topcoat-blocks remove all
 test -f src/components/card.rs
-test ! -f src/components/chart_axis.rs
+test ! -f src/components/chart/axis.rs
 cargo check --locked --quiet

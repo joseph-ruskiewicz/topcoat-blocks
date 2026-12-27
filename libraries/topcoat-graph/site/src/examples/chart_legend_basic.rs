@@ -4,10 +4,7 @@ use topcoat::{
     view::{View, attributes, component, view},
 };
 
-use crate::components::{
-    chart::{ChartSeries, chart, chart_table, percent, series_color},
-    chart_legend::chart_legend,
-};
+use crate::components::chart::{ChartSeries, chart, chart_legend, percent, series_color};
 
 #[component]
 pub async fn example(cx: &Cx) -> Result<impl View> {
@@ -24,6 +21,9 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         chart(
             label: "Games by result",
+            category_header: "Result",
+            categories: results.map(String::from).to_vec(),
+            series: vec![ChartSeries::new("Games", games)],
             attrs: attributes! { class="aspect-auto max-w-md gap-3" },
             <div aria-hidden="true" class="flex h-3 w-full gap-0.5">
                 for (index, count) in games.into_iter().enumerate() {
@@ -38,12 +38,6 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                 }
             </div>
             chart_legend(items: items)
-            chart_table(
-                label: "Games by result",
-                category_header: "Result",
-                categories: results.map(String::from).to_vec(),
-                series: vec![ChartSeries::new("Games", games)]
-            )
         )
     })
 }

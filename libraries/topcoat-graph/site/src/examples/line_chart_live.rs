@@ -1,7 +1,4 @@
-use crate::components::{
-    chart::{ChartSeries, labels},
-    line_chart::line_chart,
-};
+use crate::components::chart::{ChartSeries, labels, line_chart};
 use topcoat::runtime::{Event, shard, signal};
 use topcoat::{
     Result,

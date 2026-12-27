@@ -1,4 +1,4 @@
-use crate::components::waterfall_chart::waterfall_chart;
+use crate::components::chart::waterfall_chart;
 use topcoat::{
     Result,
     context::Cx,

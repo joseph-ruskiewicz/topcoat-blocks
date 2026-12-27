@@ -1,8 +1,4 @@
-use crate::components::{
-    chart::ChartFormat,
-    scatter_chart::scatter_chart,
-    scatter_chart::{Point, ScatterSeries},
-};
+use crate::components::chart::{ChartFormat, Point, ScatterSeries, scatter_chart};
 use topcoat::{
     Result,
     context::Cx,

@@ -589,7 +589,7 @@ pub async fn install_section(cx: &Cx, doc: &'static ComponentDoc) -> Result<impl
                         <li class="space-y-3 pl-1">
                             <p>
                                 "Use the geometry helpers in "
-                                <code class=(INLINE_CODE)>"crate::components::topcoat_graph"</code>
+                                <code class=(INLINE_CODE)>"crate::components::chart"</code>
                                 ". The CLI installs them with each chart."
                             </p>
                         </li>
@@ -633,7 +633,7 @@ pub async fn install_section(cx: &Cx, doc: &'static ComponentDoc) -> Result<impl
                 command(text: "cargo install topcoat-blocks-cli --locked")
                 command(text: &add)
                 <p class="text-sm text-muted-foreground" data-slot="needs-crate">
-                    "The CLI copies chart geometry into src/components/topcoat_graph. See "
+                    "The CLI copies chart geometry into src/components/chart/layout. See "
                     link(
                         href: "/graph/docs/installation",
                         attrs: attributes! { class="underline underline-offset-4" },

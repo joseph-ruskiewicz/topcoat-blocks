@@ -1,6 +1,6 @@
 //! SVG path data for lines and areas.
 
-use crate::components::topcoat_graph::fmt::num;
+use super::fmt::num;
 
 /// How a line gets from one point to the next.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]

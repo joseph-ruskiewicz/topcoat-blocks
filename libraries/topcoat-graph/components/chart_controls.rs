@@ -5,7 +5,7 @@ use topcoat::{
 };
 
 /// Attach range selection and linked tooltips to category charts.
-/// Load topcoat_graph::JS once per page.
+/// Load crate::components::chart::JS once per page.
 #[component]
 pub async fn chart_controls(
     cx: &Cx,

@@ -9,7 +9,7 @@ use topcoat::{
 };
 
 use super::{
-    chart::{ChartFormat, ChartSeries, chart, chart_hit_bands, chart_table, series_color},
+    chart::{ChartFormat, ChartSeries, chart, chart_hit_bands, series_color},
     chart_axis::{chart_category_axis, chart_grid, chart_value_axis},
     chart_label::chart_label,
     chart_legend::chart_legend,
@@ -290,6 +290,10 @@ pub async fn chart_plot(
     Ok(view! {
         chart(
             label: label.clone(),
+            category_header: category_header,
+            categories: categories.clone(),
+            series: series,
+            value_format: value_format,
             height: height,
             aspect_ratio: aspect_ratio,
             animated: animated,
@@ -482,13 +486,6 @@ pub async fn chart_plot(
             if legend || interactive_legend {
                 chart_legend(items: items, interactive: interactive_legend)
             }
-            chart_table(
-                label: label,
-                category_header: category_header,
-                categories: categories,
-                series: series,
-                value_format: value_format
-            )
         )
     })
 }

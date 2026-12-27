@@ -3,9 +3,7 @@ use topcoat::{
     context::Cx,
     view::{View, attributes, component, view},
 };
-use crate::components::topcoat_graph::{XyOptions, xy_layout};
-
-use crate::components::chart::{ChartSeries, chart, chart_table, labels, series_color};
+use crate::components::chart::{ChartSeries, XyOptions, chart, labels, series_color, xy_layout};
 
 #[component]
 pub async fn example(cx: &Cx) -> Result<impl View> {
@@ -18,6 +16,9 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         chart(
             label: "Players this week",
+            category_header: "Day",
+            categories: days,
+            series: vec![ChartSeries::new("Players", players)],
             attrs: attributes! { class="aspect-auto h-16 max-w-64" },
             <svg
                 viewBox="0 0 100 100"
@@ -35,12 +36,6 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     style=(format!("stroke:{}", series_color(0, None)))
                 ></path>
             </svg>
-            chart_table(
-                label: "Players this week",
-                category_header: "Day",
-                categories: days,
-                series: vec![ChartSeries::new("Players", players)]
-            )
         )
     })
 }

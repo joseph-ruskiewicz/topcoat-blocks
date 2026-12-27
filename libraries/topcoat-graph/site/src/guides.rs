@@ -188,10 +188,7 @@ const HEAD: &str = r#"view! {
 "#;
 
 /// The imports the Installation page shows.
-const IMPORTS: &str = r#"use crate::components::{
-    bar_chart::bar_chart,
-    chart::{ChartSeries, labels},
-};
+const IMPORTS: &str = r#"use crate::components::chart::{ChartSeries, bar_chart, labels};
 "#;
 
 /// A keyed loop of charts, as the Installation page shows it.
@@ -417,7 +414,7 @@ pub async fn theming(cx: &Cx) -> Result<impl View> {
 }
 
 /// The bar layout code the Geometry page shows.
-const BAR_LAYOUT: &str = r#"use crate::components::topcoat_graph::{BarOptions, bar_layout};
+const BAR_LAYOUT: &str = r#"use crate::components::chart::{BarOptions, bar_layout};
 
 let counts = [2.0, 5.0, 12.0, 9.0, 4.0, 1.0, 0.0];
 let options = BarOptions { integer_ticks: true, ..Default::default() };
@@ -432,7 +429,7 @@ for tick in &layout.ticks {
 "#;
 
 /// The line layout code the Geometry page shows.
-const XY_LAYOUT: &str = r#"use crate::components::topcoat_graph::{Curve, XyOptions, xy_layout};
+const XY_LAYOUT: &str = r#"use crate::components::chart::{Curve, XyOptions, xy_layout};
 
 let wins = [3.0, 5.0, f64::NAN, 4.0, 6.0];
 let options = XyOptions { curve: Curve::Smooth, include_zero: true, ..Default::default() };
@@ -443,7 +440,7 @@ let area = &layout.series[0].area; // the same, closed down to layout.zero
 "#;
 
 /// The pie layout code the Geometry page shows.
-const PIE_LAYOUT: &str = r#"use crate::components::topcoat_graph::{PieOptions, pie_layout};
+const PIE_LAYOUT: &str = r#"use crate::components::chart::{PieOptions, pie_layout};
 
 let games = [18.0, 12.0, 2.0];
 let options = PieOptions { inner_radius: 0.6, ..Default::default() };
@@ -479,7 +476,7 @@ pub async fn geometry(cx: &Cx) -> Result<impl View> {
         prose(
             <p>
                 "The "
-                <code>"crate::components::topcoat_graph"</code>
+                <code>"crate::components::chart"</code>
                 " module is what the components call to place things: scales, ticks, \
                  stacking, line and area paths, and pie slices. It's plain Rust with no \
                  dependencies and knows nothing about HTML, so you can use it without the \

@@ -2,7 +2,7 @@
 //!
 //! Positions are in the plot's `0 0 100 100` box: x runs right and y runs down.
 
-use crate::components::topcoat_graph::{
+use super::{
     path::{self, Curve},
     scale::{Band, Linear, bands},
     stack::stack,
@@ -556,10 +556,10 @@ mod tests {
         let (x1, y1) = below[1].unwrap();
         let expected = format!(
             "L{},{}L{},{}Z",
-            crate::components::topcoat_graph::fmt::num(x1),
-            crate::components::topcoat_graph::fmt::num(y1),
-            crate::components::topcoat_graph::fmt::num(x0),
-            crate::components::topcoat_graph::fmt::num(y0)
+            super::super::fmt::num(x1),
+            super::super::fmt::num(y1),
+            super::super::fmt::num(x0),
+            super::super::fmt::num(y0)
         );
         assert!(
             l.series[1].area.ends_with(&expected),

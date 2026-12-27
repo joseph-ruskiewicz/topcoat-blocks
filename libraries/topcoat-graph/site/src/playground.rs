@@ -68,9 +68,7 @@ pub fn series_prop(count: usize) -> String {
 
 /// The source of a chart call: its imports, then the call in a `view!`.
 ///
-/// `graph` names what the call uses from the `topcoat_graph` module and `uses` what it
-/// uses from the app's components. Each prop may span lines. `children` follow the
-/// props.
+/// Combine optional layout types and chart imports in a single use statement.
 pub fn source(
     graph: &[&str],
     component: &str,
@@ -84,24 +82,14 @@ pub fn source(
             .collect::<Vec<_>>()
             .join("\n")
     };
-    let mut out = String::new();
-    match graph {
-        [] => {}
-        [one] => out += &format!("use crate::components::topcoat_graph::{one};\n\n"),
-        many => out += &format!("use crate::components::topcoat_graph::{{{}}};\n\n", many.join(", ")),
-    }
-    let mut uses = uses.to_vec();
-    uses.sort_unstable();
-    match uses.as_slice() {
-        [one] => out += &format!("use crate::components::{one};\n\n"),
-        many => {
-            out += "use crate::components::{\n";
-            for item in many {
-                out += &format!("    {item},\n");
-            }
-            out += "};\n\n";
-        }
-    }
+    let mut names = [graph, uses, &[component]].concat();
+    names.sort_unstable();
+    let path = if names.len() == 1 {
+        component.to_owned()
+    } else {
+        format!("{{{}}}", names.join(", "))
+    };
+    let mut out = format!("use crate::components::chart::{path};\n\n");
     out += &format!("view! {{\n    {component}(\n");
     out += &props
         .iter()
@@ -117,14 +105,6 @@ pub fn source(
             .join("\n");
     }
     out + "\n    )\n}\n"
-}
-
-/// The component imports of a chart that takes `ChartSeries`.
-pub fn series_uses(component: &str) -> [String; 2] {
-    [
-        format!("{component}::{component}"),
-        String::from("chart::{ChartSeries, labels}"),
-    ]
 }
 
 const CHOICE: topcoat::view::StaticClass = class!(
@@ -189,11 +169,11 @@ mod tests {
             source(
                 &[],
                 "bar_chart",
-                &["chart::{ChartSeries, labels}", "bar_chart::bar_chart"],
+                &["ChartSeries", "labels"],
                 &props,
                 &[]
             ),
-            "use crate::components::{\n    bar_chart::bar_chart,\n    chart::{ChartSeries, labels},\n};\n\nview! {\n    bar_chart(\n        label: \"A\",\n        series: vec![\n            1,\n        ]\n    )\n}\n"
+            "use crate::components::chart::{ChartSeries, bar_chart, labels};\n\nview! {\n    bar_chart(\n        label: \"A\",\n        series: vec![\n            1,\n        ]\n    )\n}\n"
         );
     }
 
@@ -205,11 +185,11 @@ mod tests {
             source(
                 &["Curve"],
                 "pie_chart",
-                &["pie_chart::{PieSlice, pie_chart}"],
+                &["PieSlice"],
                 &props,
                 &children
             ),
-            "use crate::components::topcoat_graph::Curve;\n\nuse crate::components::pie_chart::{PieSlice, pie_chart};\n\nview! {\n    pie_chart(\n        donut: true,\n        <span>\"32\"</span>\n    )\n}\n"
+            "use crate::components::chart::{Curve, PieSlice, pie_chart};\n\nview! {\n    pie_chart(\n        donut: true,\n        <span>\"32\"</span>\n    )\n}\n"
         );
         assert!(
             source(
@@ -219,7 +199,7 @@ mod tests {
                 &props,
                 &[]
             )
-            .starts_with("use crate::components::topcoat_graph::{BarMode, Orientation};\n\n")
+            .starts_with("use crate::components::chart::{BarMode, Orientation, bar_chart, x};\n\n")
         );
     }
 }

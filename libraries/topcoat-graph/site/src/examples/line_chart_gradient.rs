@@ -1,8 +1,4 @@
-use crate::components::{
-    chart::{ChartSeries, labels},
-    line_chart::line_chart,
-    topcoat_graph::Curve,
-};
+use crate::components::chart::{ChartSeries, Curve, labels, line_chart};
 use topcoat::{
     Result,
     context::Cx,

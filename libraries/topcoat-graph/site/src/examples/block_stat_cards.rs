@@ -3,13 +3,8 @@ use topcoat::{
     context::Cx,
     view::{View, attributes, component, view},
 };
-use crate::components::topcoat_graph::Curve;
-
-use crate::components::{
-    area_chart::area_chart,
-    card::{card, card_content, card_description, card_header, card_title},
-    chart::ChartSeries,
-};
+use crate::components::chart::{ChartSeries, Curve, area_chart};
+use crate::components::card::{card, card_content, card_description, card_header, card_title};
 
 /// Games played each week, oldest first. The last four weeks are this month.
 const WEEKLY_GAMES: [f64; 12] = [

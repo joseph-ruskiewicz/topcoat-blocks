@@ -3,15 +3,9 @@ use topcoat::{
     context::Cx,
     view::{View, attributes, component, view},
 };
-use crate::components::topcoat_graph::Curve;
-
-use crate::components::{
-    area_chart::area_chart,
-    bar_chart::bar_chart,
-    chart::{ChartSeries, labels, series_color},
-    chart_legend::chart_legend,
-    line_chart::line_chart,
-    pie_chart::{PieSlice, pie_chart},
+use crate::components::chart::{
+    ChartSeries, Curve, PieSlice, area_chart, bar_chart, chart_legend, labels, line_chart,
+    pie_chart, series_color,
 };
 
 // A sample season. Both time series use the same weekly results.

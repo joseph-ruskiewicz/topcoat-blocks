@@ -168,6 +168,9 @@ def export_modules(dist, registry, index):
                         if lib == "prompt":
                             code = re.sub(r"\bfile_upload::", "prompt_file_upload::", code)
                         imports = set(re.findall(r"(?:crate::components::|^    )(\w+)::", code, re.M))
+                        if lib == "graph":
+                            # The chart module re-exports component calls and their types.
+                            imports = set(re.findall(r"\b(\w+)\s*\(", code))
                         related = sorted(imports.intersection(ids) - {key})
                         snippets.append((title, code, related))
                     reference["usage"] = snippets[0][1]

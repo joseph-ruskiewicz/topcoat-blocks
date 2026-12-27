@@ -2,7 +2,7 @@
 
 use std::f64::consts::{PI, TAU};
 
-use crate::components::topcoat_graph::fmt::num;
+use super::fmt::num;
 
 /// The middle of the `0 0 100 100` box slices are drawn in.
 const CENTER: f64 = 50.0;

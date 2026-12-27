@@ -1,7 +1,4 @@
-use crate::components::{
-    area_chart::area_chart,
-    chart::{ChartSeries, labels},
-};
+use crate::components::chart::{ChartSeries, area_chart, labels};
 use topcoat::{
     Result,
     context::Cx,

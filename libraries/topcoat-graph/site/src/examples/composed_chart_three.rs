@@ -1,9 +1,4 @@
-use crate::components::{
-    chart::{ChartSeries, labels},
-    composed_chart::Mark,
-    composed_chart::composed_chart,
-    topcoat_graph::Curve,
-};
+use crate::components::chart::{ChartSeries, Curve, Mark, composed_chart, labels};
 use topcoat::{
     Result,
     context::Cx,

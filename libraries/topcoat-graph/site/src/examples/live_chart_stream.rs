@@ -1,4 +1,4 @@
-use crate::components::live_chart::live_chart;
+use crate::components::chart::live_chart;
 use topcoat::{
     Result,
     context::Cx,

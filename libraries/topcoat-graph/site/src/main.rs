@@ -152,7 +152,7 @@ async fn layout(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
                 <meta name="twitter:card" content="summary_large_image">
                 topcoat::dev::script()
                 topcoat::runtime::script()
-                <script>(topcoat::view::Unescaped::new_unchecked(crate::components::topcoat_graph::JS))</script>
+                <script>(topcoat::view::Unescaped::new_unchecked(crate::components::chart::JS))</script>
                 topcoat::font::link(font: fontsource_font!(GEIST, host: Asset))
                 <link rel="stylesheet" href=(tailwind::stylesheet!())>
                 // Tabs switch with the runtime. Without script, show every panel.

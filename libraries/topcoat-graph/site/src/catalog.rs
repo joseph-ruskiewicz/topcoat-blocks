@@ -550,7 +550,7 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 chart_sparkline,
                 "A sparkline",
-                "`chart` names the figure and `chart_table` carries the numbers for screen readers. The line comes from `xy_layout` and `series_color` gives it the first chart color."
+                "Pass categories and series to `chart` to generate the screen-reader table automatically. The line comes from `xy_layout` and `series_color` gives it the first chart color."
             ),
             example!(
                 chart_shares,
@@ -819,7 +819,7 @@ pub fn llms_txt() -> String {
          on the server as SVG with HTML labels and work without script; with the Topcoat \
          runtime they show tooltips on hover and focus. Components are copied into an app as \
          source with `topcoat-blocks add <name>`, and call the chart \
-         geometry in `crate::components::topcoat_graph`.\n\n\
+         geometry in `crate::components::chart`.\n\n\
          Install with `cargo install topcoat-blocks-cli --locked`.\n\n\
          ## Docs\n\n\
          - [Introduction](/graph/docs/introduction): what topcoat-graph is and how it works\n\

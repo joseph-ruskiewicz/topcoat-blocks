@@ -1,4 +1,4 @@
-use crate::components::box_plot::box_plot;
+use crate::components::chart::box_plot;
 use topcoat::{
     Result,
     context::Cx,

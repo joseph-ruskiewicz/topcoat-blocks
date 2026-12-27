@@ -1,4 +1,4 @@
-use crate::components::histogram::histogram;
+use crate::components::chart::histogram;
 use topcoat::{
     Result,
     context::Cx,

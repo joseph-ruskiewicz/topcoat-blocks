@@ -1,4 +1,4 @@
-use crate::components::sunburst_chart::sunburst_chart;
+use crate::components::chart::sunburst_chart;
 use topcoat::{
     Result,
     context::Cx,

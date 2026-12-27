@@ -5,7 +5,7 @@ use topcoat_ui::Registry;
 fn demo_uses_registry_sources() {
     let library = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let registry = Registry::load(library).unwrap();
-    let modules = include_str!("../src/components.rs");
+    let modules = include_str!("../src/charts.rs");
     for name in registry.names() {
         let component = registry.get(name).unwrap();
         let file = component.file_name();

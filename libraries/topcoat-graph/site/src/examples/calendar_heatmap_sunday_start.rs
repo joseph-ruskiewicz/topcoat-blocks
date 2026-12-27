@@ -1,4 +1,4 @@
-use crate::components::calendar_heatmap::calendar_heatmap;
+use crate::components::chart::calendar_heatmap;
 use topcoat::{
     Result,
     context::Cx,

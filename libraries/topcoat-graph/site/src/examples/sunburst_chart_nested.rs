@@ -1,4 +1,4 @@
-use crate::components::{sunburst_chart::sunburst_chart, topcoat_graph::TreeNode};
+use crate::components::chart::{TreeNode, sunburst_chart};
 use topcoat::{
     Result,
     context::Cx,

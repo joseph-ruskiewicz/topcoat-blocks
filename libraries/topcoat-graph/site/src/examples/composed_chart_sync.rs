@@ -1,9 +1,5 @@
-use crate::components::{
-    chart::{ChartSeries, labels},
-    chart_controls::chart_controls,
-    composed_chart::Mark,
-    composed_chart::composed_chart,
-    line_chart::line_chart,
+use crate::components::chart::{
+    ChartSeries, Mark, chart_controls, composed_chart, labels, line_chart,
 };
 use topcoat::{
     Result,

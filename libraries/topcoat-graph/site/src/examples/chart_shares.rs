@@ -4,7 +4,7 @@ use topcoat::{
     view::{View, attributes, component, view},
 };
 
-use crate::components::chart::{ChartSeries, chart, chart_table, percent, series_color};
+use crate::components::chart::{ChartSeries, chart, percent, series_color};
 
 #[component]
 pub async fn example(cx: &Cx) -> Result<impl View> {
@@ -15,6 +15,9 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         chart(
             label: "Deck by card type",
+            category_header: "Type",
+            categories: types.map(String::from).to_vec(),
+            series: vec![ChartSeries::new("Cards", cards)],
             attrs: attributes! { class="aspect-auto max-w-md gap-3" },
             // One bar split into shares, drawn with HTML.
             <div
@@ -42,12 +45,6 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                     </span>
                 }
             </div>
-            chart_table(
-                label: "Deck by card type",
-                category_header: "Type",
-                categories: types.map(String::from).to_vec(),
-                series: vec![ChartSeries::new("Cards", cards)]
-            )
         )
     })
 }
