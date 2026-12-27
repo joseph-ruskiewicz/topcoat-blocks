@@ -176,7 +176,12 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         ("layout", iconify_icon!("lucide:panels-top-left"), "Layout"),
                         ("feedback", iconify_icon!("lucide:bell"), "Feedback"),
                         ("editors", iconify_icon!("lucide:pencil-ruler"), "Editors & media"),
-                        ("ai", iconify_icon!("lucide:message-square"), "AI & conversation"),
+                        ("ai", iconify_icon!("lucide:message-square"), "AI Conversation"),
+                        ("ai_input", iconify_icon!("lucide:text-cursor"), "AI Input"),
+                        ("ai_output", iconify_icon!("lucide:file-text"), "AI Output"),
+                        ("ai_agents", iconify_icon!("lucide:bot"), "AI Agents & Tools"),
+                        ("ai_reasoning", iconify_icon!("lucide:brain"), "AI Reasoning"),
+                        ("ai_diagnostics", iconify_icon!("lucide:activity"), "AI Diagnostics"),
                         ("commerce", iconify_icon!("lucide:shopping-bag"), "Commerce"),
                         ("collaboration", iconify_icon!("lucide:users"), "Collaboration"),
                     ] {

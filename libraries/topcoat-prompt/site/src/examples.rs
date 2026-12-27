@@ -57,6 +57,7 @@ pub mod message_edit_basic;
 pub mod message_variants;
 pub mod model_selector_basic;
 pub mod prompt_input_actions;
+pub mod prompt_attachments;
 pub mod prompt_input_basic;
 pub mod prompt_input_status;
 pub mod reasoning_basic;

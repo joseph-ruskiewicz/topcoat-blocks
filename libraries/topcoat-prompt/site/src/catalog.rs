@@ -93,6 +93,11 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Give each chip a `name` and `media_type`; images with a `preview_src` show a thumbnail, and long names are truncated with the full name in a tooltip. A `removable` chip hides itself when its x is clicked."
             ),
             example!(
+                prompt_attachments,
+                "Send attachments",
+                "Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
+            ),
+            example!(
                 attachment_app_state,
                 "Removing files the app owns",
                 "The chip only hides itself, so tell your app the file is gone through `remove_attrs`. Here the click calls a procedure that deletes the upload and returns the files left, and the composer re-renders with the new list and count. Key the chips in the loop."
@@ -303,6 +308,11 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Wrap any content: dropped files go into the real file input, which fires `change` as if they had been picked. The trigger opens the picker, and `file_upload_content` shows while files are over the zone."
             ),
             example!(
+                prompt_attachments,
+                "Send attachments",
+                "Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
+            ),
+            example!(
                 file_upload_attachments,
                 "Files as attachment chips",
                 "Copy the input's files into a signal on `change` and render a chip for each. Removing a chip also takes the file out of the input, so the form sends only what is shown."
@@ -466,6 +476,11 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 prompt_input_basic,
                 "Prompt input",
                 "Keep the text in a signal and handle `@submit` on the form. Enter submits and Shift+Enter adds a line."
+            ),
+            example!(
+                prompt_attachments,
+                "Send attachments",
+                "Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
             ),
             example!(
                 prompt_input_actions,

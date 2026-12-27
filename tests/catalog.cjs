@@ -155,6 +155,19 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     assert.deepEqual(graphIds("Chart Components"),
       ["chart", "chart_axis", "chart_label", "chart_legend", "chart_plot", "chart_reference", "chart_tooltip"]);
     assert.deepEqual(graphIds("Chart Utilities"), ["chart_controls", "chart_export"]);
+    const aiGroups = {
+      "AI Conversation": "branch_picker checkpoint conversation feedback_bar message message_edit system_message",
+      "AI Input": "attachment model_selector prompt_file_upload prompt_input questionnaire suggestion",
+      "AI Output": "artifact artifact_viewer code_block copy_button diff image markdown sources",
+      "AI Agents & Tools": "agent_run plan queue steps subagent task tool_approval tool_call trace",
+      "AI Reasoning": "chain_of_thought decision_log loader reasoning text_shimmer thinking_bar",
+      "AI Diagnostics": "context_meter stack_trace test_results token_usage",
+    };
+    const ai = categories.indexOf("AI Conversation");
+    assert.deepEqual(categories.slice(ai, ai + 6), Object.keys(aiGroups));
+    for (const [label, ids] of Object.entries(aiGroups)) {
+      assert.deepEqual(grouped[label].map(path => path.split("/")[3]).sort(), ids.split(" ").sort(), label);
+    }
     assert.equal(Object.values(grouped).flat().length, 183);
     assert(await el("#cards .catalog-section").evaluateAll(nodes => nodes.every(h =>
       h.offsetWidth === h.parentElement.clientWidth && h.offsetHeight > 0)));

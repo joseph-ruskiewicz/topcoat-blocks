@@ -54,6 +54,35 @@
     const accent = "var(--accent)", teal = "#0d9488", navy = "#256080";
     let drawing;
     switch (id) {
+      case "radial_gauge":
+        drawing = `<path d="M14 86a66 66 0 0 1 132 0" stroke="var(--line)" stroke-width="16" fill="none"/>
+          <path d="M14 86a66 66 0 0 1 132 0" stroke="${accent}" stroke-width="16" fill="none" pathLength="100" stroke-dasharray="72 100"/>
+          <text x="80" y="86" fill="currentColor" font-size="25" text-anchor="middle">72%</text>`;
+        break;
+      case "line_chart":
+        drawing = '<path d="M4 86L34 49L65 62L96 23L127 43L156 7" fill="none" stroke="var(--accent)" stroke-width="3"/>' +
+          [86,49,62,23,43,7].map((y,i) => `<circle cx="${[4,34,65,96,127,156][i]}" cy="${y}" r="4"/>`).join("");
+        break;
+      case "chart_axis":
+        drawing = `<path d="M28 8V89H158M28 9H158M28 49H158" stroke="var(--line)" fill="none"/>
+          <g fill="currentColor" font-size="12"><text x="1" y="14">100</text><text x="8" y="53">50</text>
+          <text x="15" y="92">0</text><text x="29" y="106">Jan</text><text x="82" y="106">Feb</text><text x="134" y="106">Mar</text></g>
+          <path d="M38 75L92 38L146 20" stroke="${accent}" stroke-width="3" fill="none"/>`;
+        break;
+      case "chart_label":
+      case "chart_plot":
+      case "chart_reference":
+      case "chart_tooltip":
+        drawing = [34,68,49,84].map((h,i) =>
+          `<rect x="${i*40+4}" y="${106-h}" width="32" height="${h}" rx="3" opacity="${id==="chart_label"?1:.48}"/>` +
+          (id === "chart_label" ? `<text x="${i*40+20}" y="${100-h}" text-anchor="middle" font-size="13" fill="currentColor">${h}</text>` : "")).join("");
+        if (id === "chart_plot")
+          drawing += `<path d="M0 84L60 66L100 75L160 22V106H0Z" fill="${teal}" fill-opacity=".32"/><path d="M0 62L60 25L100 44L160 11" stroke="${navy}" stroke-width="3" fill="none"/>`;
+        if (id === "chart_reference")
+          drawing += '<path d="M0 46H160" stroke="currentColor" stroke-dasharray="5 3" stroke-width="2"/><text x="2" y="30" fill="currentColor" font-size="12">Goal 60</text>';
+        if (id === "chart_tooltip")
+          drawing += '<path d="M60 33V106" stroke="currentColor"/><circle cx="60" cy="38" r="4"/><path d="M12 0H108V26H66L60 32L54 26H12Z" fill="var(--ink)"/><text x="26" y="18" fill="var(--paper)" font-size="13">Feb　68</text>';
+        break;
       case "histogram":
         drawing = [14,28,61,95,80,48,36,10].map((h,i) => `<rect x="${i*20}" y="${105-h}" width="19" height="${h}"/>`).join("");
         break;
@@ -67,8 +96,13 @@
         drawing = [90,125,70].map((w,i) => `<g transform="translate(4 ${10+i*34})"><rect width="152" height="23" opacity=".15"/><rect y="6" width="${w}" height="11"/><path d="M108 0V23" stroke="currentColor" stroke-width="3"/></g>`).join("");
         break;
       case "candlestick_chart":
+        drawing = [46,30,37,21,27,12].map((y,i) => `<g transform="translate(${14+i*26} ${y})" style="color:${i%2?accent:teal}"><path d="M0 -11V50" stroke="currentColor" stroke-width="2"/><rect x="-8" width="16" height="35" fill="currentColor"/></g>`).join("");
+        break;
       case "box_plot":
-        drawing = [46,30,37,21,27,12].map((y,i) => `<g transform="translate(${14+i*26} ${y})" style="color:${i%2?accent:teal}"><path d="M0 -11V50" stroke="currentColor" stroke-width="2"/><rect x="-8" width="16" height="35" fill="currentColor"/>${id==="box_plot"?'<path d="M-8 18H8M-6 -11H6M-6 50H6" stroke="var(--ink)" stroke-width="2"/>':""}</g>`).join("");
+        drawing = [32,54,23].map((x,i) => `<g transform="translate(${x} ${19+i*36})" stroke="${navy}" stroke-width="2">
+          <path d="M-15 -6V6M-15 0H83M83 -6V6"/>
+          <rect y="-12" width="60" height="24" fill="var(--paper)"/>
+          <path d="M${20+i*8} -12v24" stroke="${teal}" stroke-width="4"/></g>`).join("");
         break;
       case "chart_controls":
       case "chart_export":
@@ -114,6 +148,8 @@
       `<div class="mini-row">${text}<span>${right}</span></div>`;
     const list = (...items) =>
       plate(items.map((item) => line(...item)).join(""));
+    const landscape = (sky, hill, overlay = "") =>
+      `<svg class="mini-photo" viewBox="0 0 160 90" style="background:${sky};stroke:none"><circle cx="123" cy="24" r="12" fill="#fff"/><path d="M0 80L56 20L96 63L121 42L160 81V90H0Z" fill="${hill}"/>${overlay}</svg>`;
     const chip = (text) => `<b class="mini-tag">${text}</b>`;
     const bars = [30, 57, 39, 72, 50, 81, 65, 96, 70, 88, 59, 95];
     const colors = [
@@ -127,10 +163,13 @@
     ];
     switch (id) {
       case "select":
+        return `<div class="mini-select">${plate(line("Framework", down))}${list(["Topcoat", check], ["Leptos"], ["Dioxus"])}</div>`;
       case "search_select":
+        return list(["⌕　San…", "×"], ["San Diego", check], ["San Jose"], ["San Francisco"]);
       case "model_selector":
+        return list(["Choose model", down], ["Fast", "Low latency"], ["Reasoning", check]);
       case "branch_picker":
-        return `<div class="mini-select">${plate(line(id === "model_selector" ? "Choose model" : id === "branch_picker" ? "Branch" : "Framework", down))}${list(["Topcoat", check], ["Leptos"], ["Dioxus"])}</div>`;
+        return plate(line("‹　 2 of 3　 ›", "Regenerate"));
       case "date_picker":
       case "date_range_picker":
         return plate(
@@ -155,63 +194,72 @@
       case "sankey":
         return chartThumbnail(id);
       case "live_chart":
-      case "area_chart":
-      case "line_chart":
-      case "chart":
+        return plate(line("Requests / s", chip("● Live")) +
+          '<svg class="sketch" viewBox="0 0 160 78"><path d="M2 54H25L32 27L40 61L46 39L53 54H86L98 9L106 68L116 33L121 54H154"/><circle cx="154" cy="54" r="4" fill="currentColor"/></svg>');
       case "spark_line":
+        return plate(line("Sales<br><strong>$4,210</strong>",
+          '<svg style="width:82px;height:32px;color:var(--accent)" viewBox="0 0 82 32"><path d="M1 28L13 17L22 24L35 9L43 15L57 6L69 13L81 2"/></svg>'));
+      case "chart":
+        return plate(line("Revenue", "Quarterly") +
+          '<div class="mini-bars">' + [35,57,42,79].map(h =>
+            `<i style="height:${h}%"></i><i style="height:${h+16}%;background:#0d9488"></i>`).join("") + '</div>');
+      case "line_chart":
+        return chartThumbnail(id);
+      case "area_chart":
         return `<div class="mini-plot">${line("Weekly visitors", chip("+18.4%"))}<strong>24,816</strong><svg viewBox="0 0 220 70" aria-hidden="true">
-          <path d="M0 57Q12 56 21 45T44 41T66 33T88 29T108 39T132 23T154 19T176 24T196 15T220 4${id === "line_chart" ? "" : "V70H0Z"}" fill="${id === "line_chart" ? "none" : "currentColor"}" fill-opacity=".13" stroke="none"/>
+          <path d="M0 57Q12 56 21 45T44 41T66 33T88 29T108 39T132 23T154 19T176 24T196 15T220 4V70H0Z" fill="currentColor" fill-opacity=".13" stroke="none"/>
           <path d="M0 57Q12 56 21 45T44 41T66 33T88 29T108 39T132 23T154 19T176 24T196 15T220 4"/></svg></div>`;
       case "bar_chart":
+        return `<div class="mini-plot">${line("Downloads", "Last 12 months")}<div class="mini-bars">${bars.map((h) => `<i style="height:${h}%"></i>`).join("")}</div></div>`;
       case "chart_label":
       case "chart_plot":
       case "chart_reference":
       case "chart_axis":
       case "chart_tooltip":
+        return chartThumbnail(id);
       case "chart_legend":
-        return `<div class="mini-plot">${line("Downloads", "Last 12 months")}<div class="mini-bars">${bars.map((h) => `<i style="height:${h}%"></i>`).join("")}</div></div>`;
+        return list(...["Desktop", "Mobile", "Tablet"].map((name, i) =>
+          [`<b style="color:${colors[i+2]}">●</b>　${name}`, ["52%", "32%", "16%"][i]]));
       case "radial_gauge":
+        return chartThumbnail(id);
       case "pie_chart":
-        return `<div class="mini-pie"><b>72%</b></div>`;
+        return '<div class="mini-pie" style="background:conic-gradient(var(--accent) 52%,#0d9488 52% 84%,#f7a224 84%)"></div>';
       case "heat_map":
         return `<div class="mini-heat">${Array.from({ length: 84 }, (_, i) => `<i style="opacity:${(((i * 13) % 19) + 2) / 21}"></i>`).join("")}</div>`;
       case "color_picker":
         return plate(
           `<div class="mini-color"></div>${line("#FC5A1B", colors.map((c) => `<i style="background:${c}"></i>`).join(""))}`,
         );
-      case "slider":
-      case "progress":
       case "context_meter":
-        return plate(
-          line(id === "slider" ? "Default slider" : "Progress", "65%") +
-            `<div class="mini-track ${id}"></div>`,
-        );
+        return plate(line("Context", "65% used") + '<div class="mini-track"></div>83k / 128k tokens');
       case "prompt_input":
+        return plate(`<p>Ask a question…</p><br>${line("＋　 Attach", '<b class="mini-send">↑</b>')}`);
       case "mention_input":
+        return list(["Review with " + chip("@al")], ["Alex Chen", check], ["Ali Park"]);
       case "message_edit":
-      case "textarea":
-        return plate(
-          `<p>Ask a question…</p><br>${line("＋　 Attach", '<b class="mini-send">↑</b>')}`,
-        );
+        return plate('Update the launch date…<br><br>Cancel　　 <b class="mini-action">Save edit</b>');
       case "input_otp":
         return `<div class="mini-otp">${[4, 2, 8, "", "", ""].map((n) => `<b>${n}</b>`).join("")}</div>`;
       case "kanban_board":
-      case "project_timeline":
-      case "gantt_chart":
         return `<div class="mini-board">${["To do", "In progress", "Done"].map((t, i) => `<div>${t}${plate(["Design", "Review", "Build"][i] + `<i style="background:${colors[i]}"></i>`)}${i === 1 ? "" : plate(i ? "Plan" : "Write")}</div>`).join("")}</div>`;
+      case "project_timeline":
+        return plate(line("Project schedule", "May") +
+          '<svg class="sketch" viewBox="0 0 160 78"><path d="M42 15H57V39H74M98 39H113V63H127" style="stroke:currentColor"/><path d="M6 15H42M74 39H98M127 63H154" style="stroke-width:10"/></svg>');
+      case "gantt_chart":
+        return plate(line("Tasks", "M　T　W　T　F") +
+          ["Plan","Build","Test"].map((task,i) => line(task, `<i style="width:110px;border-radius:3px;background:var(--soft)"><b style="display:block;height:11px;border-radius:3px;margin-left:${i*30}%;width:40%;background:${colors[i+2]}"></b></i>`)).join(""));
       case "data_grid":
-      case "table":
+        return list(["Project　 ↓", "Status"], ["Website", chip("Active")], ["Studio", chip("Active")], ["Research", "Draft"]);
       case "spreadsheet":
+        return plate(line("B3", "fx　=SUM(B1:B2)") +
+          '<div class="mini-cells"><b></b><b>A</b><b>B</b><b>1</b><span>Paper</span><span>12</span><b>2</b><span>Ink</span><span>24</span><b>3</b><span>Total</span><strong>36</strong></div>');
       case "pivot_table":
-        return list(
-          ["Project　 ↓", "Status"],
-          ["Website", chip("Active")],
-          ["Studio", chip("Active")],
-          ["Research", "Draft"],
-        );
-      case "file_upload":
-      case "prompt_file_upload":
+        return list(["Region", "Q1　　 Q2"], ["⌄ West", "$12k　 $18k"], ["　 LA", "$7k　 $10k"], ["　 SF", "$5k　　 $8k"], ["› East", "$14k　 $16k"]);
       case "attachment":
+        return plate(line(chip("PDF") + "Brief.pdf", "×"));
+      case "prompt_file_upload":
+        return plate(`<p>Review these files…</p><br>${line('<b class="mini-action">Attach files</b>', '<b class="mini-send">↑</b>')}`);
+      case "file_upload":
         return `<div class="mini-drop">${glyph('<path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/>')}Drop files here</div>`;
       case "button_group":
         return plate('<b class="mini-action">Previous</b>　 2 / 5　 Next');
@@ -243,6 +291,7 @@
           ["Settings", "⌘ ,"],
         );
       case "dropdown":
+        return list(["Workspace", down], ["New project", "⌘ N"], ["Import…"], ["Settings", "⌘ ,"]);
       case "dropdown_menu":
       case "context_menu":
       case "action_popover":
@@ -277,16 +326,19 @@
       case "toast":
       case "alert":
       case "notification_center":
-        return plate(line("✓　Changes saved", "×"));
+        return list(["Notifications", chip("2 new")], ["Invite received", "2m"], ["Build complete", "8m"]);
       case "confirm_modal":
+        return plate('Discard draft?<br><br>Keep editing　　 <b class="mini-action">Discard</b>');
       case "alert_dialog":
       case "dialog":
       case "tool_approval":
         return plate(
-          "Confirm changes?<br><br>Cancel　　 <b class='mini-action'>Confirm</b>",
+          "Allow file search?<br><br>Deny　　 <b class='mini-action'>Allow</b>",
         );
       case "file_tree":
+        return list(["⌄　src"], ["　　 main.rs"], ["　⌄　views"], ["　　　 home.rs"], ["　Cargo.toml"]);
       case "file_browser":
+        return plate(line("Files / Assets", "＋") + '<br>▰　 Photos　　 ▰　 Logos');
       case "side_nav":
       case "sidebar":
         return list(
@@ -295,14 +347,15 @@
           ["　　 Projects", "3"],
           ["　　 Archive", "8"],
         );
-      case "spinner":
       case "loader":
-        return '<div class="mini-spinner"></div>';
+        return plate(line("Waiting for response", "●　●　●"));
       case "skeleton":
         return plate("━━━━━━<br>━━━━━━━━━━━━━━<br>━━━━━━━━━");
       case "reaction_bar":
-      case "feedback_bar":
         return plate("♡　12　　 +1　 4　　 ＋");
+      case "feedback_bar":
+        return plate(line("Helpful?", glyph('<path d="M2 10h4v11H2zM6 10l6-8q3 0 2 7h6q2 0 1 4l-2 8H6"/>') +
+          glyph('<path transform="rotate(180 12 12)" d="M2 10h4v11H2zM6 10l6-8q3 0 2 7h6q2 0 1 4l-2 8H6"/>') + "　×"));
       case "input_group":
       case "field":
       case "input":
@@ -314,25 +367,28 @@
       case "typography":
       case "direction":
         return '<strong style="font-size:46px">Aa</strong>';
-      case "aspect_ratio":
       case "image":
+        return landscape("#bae6fd", "#0d9488");
       case "media_gallery":
+        return `<div class="mini-gallery">${landscape("#bae6fd","#256080")}${landscape("#fed7aa","#b45309")}${landscape("#ddd6fe","#6d28d9")}</div>`;
       case "image_editor":
-        return '<div class="mini-landscape">16 ∶ 9</div>';
+        return plate(line("Crop", "Rotate　 Reset") + landscape("#d1fae5","#047857", '<rect x="34" y="8" width="92" height="72" style="stroke:white;stroke-dasharray:4 2;fill:none"/>'));
       case "tooltip":
         return '<b class="mini-action">Add to favorites</b>';
       case "empty":
         return plate("No results found");
       case "code_editor":
+        return plate(line("main.rs", "×") + "<code>1　 fn main() {<br>2　　　 render(view);▏<br>3　 }</code>");
       case "code_block":
+        return plate(line("Shell", "Copy") + "<br><code>cargo add topcoat</code>");
       case "terminal_console":
+        return plate("<code>$ topcoat dev<br>  Ready on localhost</code>");
       case "code_diff":
+        return plate(line("Before", "After") + '<code><del>v1.0.0</del>　　 ' + chip("v1.1.0") + '</code>');
       case "diff":
+        return plate("<code>− let count = 1;<br>+ let count = 2;</code>");
       case "json_inspector":
-        return plate(
-          `<code>${id === "terminal_console" ? "$ topcoat dev<br>  Ready on localhost" : id.includes("diff") ? "− let count = 1;<br>+ let count = 2;" : "fn main() {<br>　 render(view);<br>}"}</code>`,
-        );
-
+        return list(["⌄　user", "{2}"], ["　　 name", '"Alex"'], ["　 ›　roles", "[3]"]);
       case "activity_feed":
         return list(
           ["Alex joined", "Now"],
@@ -367,6 +423,7 @@
       case "flow_canvas":
         return `<div class="mini-flow">${plate("Start")} → ${plate("Review")}</div>`;
       case "drawing_canvas":
+        return plate('<svg class="sketch" viewBox="0 0 160 78"><path d="M6 61C44 3 70 17 41 51S70 73 96 35S152 22 147 59"/></svg>');
       case "drawing_board":
       case "signature_pad":
         return plate(
@@ -389,6 +446,7 @@
           ["Team", "$60 / mo"],
         );
       case "comment_thread":
+        return list(["Alex", "2 replies"], ["Update the title?"], ["　Jo", chip("Resolved")]);
       case "conversation":
         return list(["Jo", "Ready to ship?"], ["Alex", chip("Looks good!")]);
       case "message_inbox":
@@ -405,14 +463,16 @@
           ["+ Add field"],
         );
       case "query_builder":
+        return list(["From", chip("Orders")], ["Select", "SUM(total)"], ["Group by", "Month"], ["Run query", arrow]);
       case "filter_builder":
         return list(
           ["Where", "＋"],
           ["Status　 is", chip("Active")],
           ["Owner　 is", "Sam"],
         );
-      case "dock_workspace":
       case "side_drawer":
+        return plate('<div class="mini-panes"><i></i><div>Details　　 ×<br><br>Owner　 Jo<br>Status　 Draft</div></div>');
+      case "dock_workspace":
       case "split_layout":
         return plate(
           `<div class="mini-panes"><i></i><i></i>${id === "dock_workspace" ? "<i></i>" : ""}</div>`,
@@ -420,6 +480,7 @@
       case "markdown_editor":
         return plate("<code># Hello world<br><br>**Edit** your draft.</code>");
       case "markdown_reader":
+        return list(["Contents", down], ["01　Introduction", "1"], ["02　Setup", "3"], ["03　Examples", "7"]);
       case "markdown":
         return plate(
           "<strong>Getting started</strong><br><br>1.　Create a project<br>2.　Install a block",
@@ -431,24 +492,21 @@
           ["Sales", "$42,900"],
         );
       case "pdf_viewer":
+        return list(["Quarterly report", "PDF"], ["Revenue", "$20,440"], ["Expenses", "$8,200"], ["‹　　 1 / 5　　 ›"]);
       case "print_report":
+        return plate(line("Print report", "A4") + '<hr>Annual sales<br><strong>$82,400</strong><hr>' + line("Page 1", "Print"));
       case "slide_deck":
-        return list(
-          ["Quarterly report", id === "pdf_viewer" ? "PDF" : "Q4"],
-          ["Revenue", "$20,440"],
-          ["Expenses", "$8,200"],
-          ["‹　　 1 / 5　　 ›"],
-        );
+        return plate('<div class="mini-landscape"><strong>Launch plan</strong></div>' + line("‹　 1 / 5　 ›", "Present"));
       case "agent_run":
+        return list(["✓　Read project"], ["✓　Compare options"], ["○　Review results", "Pause"]);
       case "steps":
+        return list(["1　Gather sources", check], ["2　Draft response", chip("Current")], ["3　Verify links"]);
       case "chain_of_thought":
+        return list(["Research trail", down], ["　├　Search docs", "4 hits"], ["　└　Read guide", "1.2 s"]);
       case "reasoning":
+        return plate(line("Thought for 8 seconds", down));
       case "decision_log":
-        return list(
-          ["✓　Read project"],
-          ["✓　Compare options"],
-          ["○　Review results", id === "agent_run" ? "Pause" : ""],
-        );
+        return list(["Decision", chip("Reviewed")], ["Use local storage"], ["Evidence", "3 sources"]);
       case "sources":
         return list(
           ["Sources", "2"],
@@ -460,14 +518,17 @@
       case "suggestion":
         return plate("Summarize this chat　 ↗");
       case "text_shimmer":
+        return plate('<strong class="mini-shimmer">Generating response…</strong>');
       case "thinking_bar":
-        return plate("Thinking　 • • •");
+        return plate(line("Thinking…", chip("Answer now")));
       case "message":
         return plate("How can I help?");
       case "checkpoint":
         return list(["Draft 2", chip("Restore")], ["Before edits", "10:34"]);
       case "plan":
-        return list(["Release plan", chip("1 of 3")], ["Run tests", "Running"]);
+        return plate(line("Release plan", chip("1 of 3")) +
+          '<div class="mini-track" style="background:linear-gradient(90deg,var(--accent) 33%,var(--line) 33%)"></div>' +
+          line("Run tests", "Running"));
       case "queue":
         return list(["Remaining", chip("2")], ["Completed", down]);
       case "task":
@@ -491,6 +552,7 @@
           ["Total", "1,336 tokens"],
         );
       case "artifact_viewer":
+        return list(["Draft.md", "v1 → v2"], ["Compare versions", down], ["Download", "↓"]);
       case "artifact":
         return list(["Project brief", "v2"], ["Draft.md", arrow]);
       default:
@@ -1555,7 +1617,7 @@
       test_results: "Render one panel per suite. Pass structured cases from your test runner, keeping failure messages short and free of credentials. The component calculates totals.",
       trace: "Use one trace per operation. Show observable actions, timings and results that the reader can verify. Keep private model reasoning and sensitive logs out of the page.",
       artifact: "Give the preview a title and pass the content as children. Set open to true to show the document immediately.",
-      attachment: "Place one attachment per file inside attachments. Supply a preview URL for thumbnails. If the chip is removable, handle the click through remove_attrs to update your file list too.",
+      attachment: "Place one attachment per file inside attachments. Supply a preview URL for thumbnails. If the chip is removable, handle the click through remove_attrs to update your file list too. In Send attachments, removing a chip also removes its file from the submission.",
       branch_picker: "Keep the selected answer number in your app. The example counts from one, then subtracts one to look up the text. Disable the previous or next button at each boundary with disabled: true.",
       chain_of_thought: "Group reader-facing progress updates into steps. Give each step a short trigger label and put supporting details in its content. Set default_open on the step readers should see first.",
       code_block: "Pass the original text as code and use language to label it. The copy button copies the original text, including line breaks.",
@@ -1569,8 +1631,8 @@
       message: "Set the role for each message and put its body in message_content. Add message_actions for controls that apply to that message.",
       message_edit: "Pass the original message as text. Track edits through input_attrs, save the draft on submit and use cancel_attrs to discard changes.",
       model_selector: "Supply native option elements and group models by provider with optgroup. Use effort_selector for a separate reasoning budget and offer only levels supported by the current model.",
-      prompt_file_upload: "Wrap the composer in file_upload. Read the selected files on the input’s change event and handle uploads in your app. Set multiple to allow more than one attachment.",
-      prompt_input: "Enter submits the form and Shift+Enter adds a line break. Set placeholder on prompt_input_textarea. Use readonly to keep a draft selectable and disabled to block interaction. Give icon buttons a label.",
+      prompt_file_upload: "Wrap the composer in file_upload. Read the selected files on the input’s change event and handle uploads in your app. Set multiple to allow more than one attachment. Send attachments combines the picker with prompt_input and previews selected files as removable chips.",
+      prompt_input: "Enter submits the form and Shift+Enter adds a line break. Set placeholder on prompt_input_textarea. Use readonly to keep a draft selectable and disabled to block interaction. Give icon buttons a label. In Send attachments, the form adds the selected files to FormData and shows a local receipt. Post the FormData to your upload endpoint in a real app.",
       reasoning: "Use streaming while a public progress summary is updating. Set open: true to show the completed summary expanded when streaming finishes.",
       sources: "Pass the number of references as count and place a source with a title and URL inside sources_content for each reference. Use open: true to display the list immediately.",
       steps: "Use steps_trigger for the short summary and put the individual actions in the expandable section. Set default_open to show the list initially.",
@@ -2152,7 +2214,7 @@ view! {
     "message message_edit branch_picker",
     "conversation prompt_input",
     "prompt_input suggestion model_selector",
-    "prompt_input attachment",
+    "prompt_input attachment prompt_file_upload",
     "attachment prompt_file_upload image",
     "artifact artifact_viewer",
     "loader text_shimmer thinking_bar",

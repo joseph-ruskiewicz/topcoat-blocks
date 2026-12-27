@@ -755,3 +755,42 @@ footer {
   fill: var(--accent);
   stroke: var(--ink);
 }
+
+/* Index previews for media, spreadsheets and streaming text */
+#catalog .mini-photo {
+  display: block;
+  width: 160px;
+  height: 90px;
+  border-radius: 5px;
+}
+.mini-gallery {
+  display: flex;
+  gap: 5px;
+}
+#catalog .mini-gallery .mini-photo {
+  width: 64px;
+  height: 36px;
+}
+.mini-cells {
+  display: grid;
+  grid-template-columns: 26px 1fr 1fr;
+  text-align: center;
+  gap: 1px;
+  background: var(--line);
+  padding: 1px;
+}
+.mini-cells > * {
+  background: var(--paper);
+  padding: 3px;
+}
+.mini-cells b {
+  background: var(--soft);
+}
+.mini-cells strong {
+  outline: 2px solid var(--accent);
+}
+.mini-shimmer {
+  background: linear-gradient(110deg, var(--ink) 25%, var(--sub) 52%, var(--ink) 75%);
+  background-clip: text;
+  color: transparent;
+}
