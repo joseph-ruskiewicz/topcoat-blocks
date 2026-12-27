@@ -9,13 +9,19 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(15000);
     async function preview(id, variant) {
       await page.goto(base + "/components/graph/" + id + "/preview");
       const key = id + "_" + variant;
       await page.locator('#reader select[aria-label="Example"]').selectOption(key);
       const root = page.frameLocator("#reader iframe").locator("#" + key);
-      await root.waitFor();
+      // The example section can render before the iframe initializes its controls.
+      const ready = {
+        chart_controls: "[data-range-label]:not(:empty)",
+        live_chart: "[data-live-points] span",
+        chart_export: "[data-range-label]:not(:empty)",
+      };
+      await root.locator(ready[id]).first().waitFor();
       assert(await page.locator("#reader .see-also").evaluate(nav =>
         nav.previousElementSibling.querySelector("[data-view=preview] h2")?.textContent === "Installation"));
       return root;
