@@ -12,6 +12,17 @@
     "commerce": "pricing cart checkout",
     "collaboration": "activity comments presence mentions inbox kanban timeline"
   },
+  "componentGroups": {
+    "graph/chart": "chart_components",
+    "graph/chart_axis": "chart_components",
+    "graph/chart_label": "chart_components",
+    "graph/chart_legend": "chart_components",
+    "graph/chart_plot": "chart_components",
+    "graph/chart_reference": "chart_components",
+    "graph/chart_tooltip": "chart_components",
+    "graph/chart_controls": "chart_utilities",
+    "graph/chart_export": "chart_utilities"
+  },
   "special": {
     "input_otp": "OTP input",
     "json_inspector": "JSON inspector",
@@ -50,7 +61,9 @@
     "forms": "Forms & inputs",
     "navigation": "Navigation",
     "data": "Data display",
-    "charts": "Charts & analytics",
+    "charts": "Charts",
+    "chart_components": "Chart Components",
+    "chart_utilities": "Chart Utilities",
     "layout": "Layout",
     "feedback": "Feedback",
     "editors": "Editors & media",
@@ -71,6 +84,8 @@
     "navigation",
     "data",
     "charts",
+    "chart_components",
+    "chart_utilities",
     "layout",
     "feedback",
     "editors",

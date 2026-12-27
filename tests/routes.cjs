@@ -35,7 +35,9 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     console.log("Verified", paths.length, "server-rendered component tabs");
     for (const [path, selector, text] of [
       ["/components/foundations/accordion", "h1", "Accordion"],
-      ["/category/charts", "h1", "Charts & analytics"],
+      ["/category/charts", "h1", "Charts"],
+      ["/category/chart_components", "h1", "Chart Components"],
+      ["/category/chart_utilities", "h1", "Chart Utilities"],
       ["/docs/start", "#reader", "Start a Topcoat app"],
       ["/docs/install", "#reader", "Install the CLI"],
       ["/docs/skill", "#reader", "Automatic updates"],

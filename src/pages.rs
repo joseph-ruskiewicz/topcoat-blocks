@@ -194,7 +194,10 @@ pub fn routes() -> Routes {
                 id: id.into(),
                 label,
                 path: format!("/components/{lib}/{id}"),
-                group: group.clone(),
+                group: nav["componentGroups"][format!("{lib}/{id}")]
+                    .as_str()
+                    .unwrap_or(group)
+                    .to_owned(),
                 builtin,
                 command: format!("{cmd} {module}"),
                 rank,

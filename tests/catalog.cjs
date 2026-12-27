@@ -147,6 +147,14 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       return byHeading;
     });
     assert.deepEqual(Object.keys(grouped), categories);
+    const charts = categories.indexOf("Charts");
+    assert.deepEqual(categories.slice(charts, charts + 3), ["Charts", "Chart Components", "Chart Utilities"]);
+    const graphIds = label => grouped[label].filter(path => path.startsWith("/components/graph/"))
+      .map(path => path.split("/")[3]);
+    assert.equal(graphIds("Charts").length, 19);
+    assert.deepEqual(graphIds("Chart Components"),
+      ["chart", "chart_axis", "chart_label", "chart_legend", "chart_plot", "chart_reference", "chart_tooltip"]);
+    assert.deepEqual(graphIds("Chart Utilities"), ["chart_controls", "chart_export"]);
     assert.equal(Object.values(grouped).flat().length, 183);
     assert(await el("#cards .catalog-section").evaluateAll(nodes => nodes.every(h =>
       h.offsetWidth === h.parentElement.clientWidth && h.offsetHeight > 0)));

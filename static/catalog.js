@@ -4,14 +4,14 @@
   const cards = root.querySelector("#cards");
   const more = root.querySelector("#more");
   const filters = [...root.querySelectorAll("[data-category]")];
-  const { groups, special, featured, docLinks, guides, order } = JSON.parse(document.getElementById("navigation-data").textContent);
+  const { groups, componentGroups, special, featured, docLinks, guides, order } = JSON.parse(document.getElementById("navigation-data").textContent);
   const human = (id) =>
     special[id] || (id[0].toUpperCase() + id.slice(1)).replaceAll("_", " ");
   const entries = [];
   const uiNames = new Set(root.dataset.builtins.split(" ").filter(Boolean));
   function add(lib, module, builtin = false) {
     const id = lib === "foundations" ? module.replace(/^foundation_/, "") : module;
-    const group = Object.keys(groups).find((key) =>
+    const group = componentGroups[`${lib}/${id}`] ?? Object.keys(groups).find((key) =>
       groups[key].split(" ").includes(lib),
     );
     const foundation = lib === "foundations";
