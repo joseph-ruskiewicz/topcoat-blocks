@@ -19,6 +19,12 @@ pub mod line_chart;
 pub mod chart;
 #[path = "../libraries/topcoat-graph/components/chart_axis.rs"]
 pub mod chart_axis;
+#[path = "../libraries/topcoat-graph/components/chart_plot.rs"]
+pub mod chart_plot;
+#[path = "../libraries/topcoat-graph/components/chart_label.rs"]
+pub mod chart_label;
+#[path = "../libraries/topcoat-graph/components/chart_reference.rs"]
+pub mod chart_reference;
 #[path = "../libraries/topcoat-graph/components/chart_legend.rs"]
 pub mod chart_legend;
 #[path = "../libraries/topcoat-graph/components/chart_tooltip.rs"]

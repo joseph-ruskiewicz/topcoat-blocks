@@ -8,6 +8,8 @@ pub enum Curve {
     /// Straight segments.
     #[default]
     Linear,
+    /// Hold each value until the next category.
+    Step,
     /// A smooth curve through every point that never overshoots the data: between two
     /// points it stays between their values. Points must be ordered by x.
     Smooth,
@@ -97,6 +99,13 @@ fn curve_to(path: &mut String, (a, b): (Point, Point), end: Point) {
 
 /// Appends the path from `points[0]`, where the pen already is, to the last point.
 fn forward(path: &mut String, points: &[Point], curve: Curve) {
+    if curve == Curve::Step {
+        for p in points.windows(2) {
+            line_to(path, (p[1].0, p[0].1));
+            line_to(path, p[1]);
+        }
+        return;
+    }
     for segment in segments(points, curve) {
         match segment.controls {
             Some(controls) => curve_to(path, controls, segment.end),
@@ -107,6 +116,13 @@ fn forward(path: &mut String, points: &[Point], curve: Curve) {
 
 /// Appends the path from the last point, where the pen already is, back to `points[0]`.
 fn backward(path: &mut String, points: &[Point], curve: Curve) {
+    if curve == Curve::Step {
+        for p in points.windows(2).rev() {
+            line_to(path, (p[1].0, p[0].1));
+            line_to(path, p[0]);
+        }
+        return;
+    }
     let segments = segments(points, curve);
     for (index, segment) in segments.iter().enumerate().rev() {
         // Retrace the forward segment that ended here: same curve, controls swapped.

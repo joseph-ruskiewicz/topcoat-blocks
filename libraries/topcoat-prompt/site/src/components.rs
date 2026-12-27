@@ -13,8 +13,15 @@ pub mod chain_of_thought;
 pub mod chart;
 #[path = "../../../topcoat-graph/components/chart_axis.rs"]
 pub mod chart_axis;
+#[path = "../../../topcoat-graph/components/chart_plot.rs"]
+pub mod chart_plot;
+#[path = "../../../topcoat-graph/components/chart_label.rs"]
+pub mod chart_label;
+#[path = "../../../topcoat-graph/components/chart_reference.rs"]
+pub mod chart_reference;
 #[path = "../../../topcoat-graph/components/chart_legend.rs"]
 pub mod chart_legend;
+#[path = "../../../topcoat-graph/components/chart_tooltip.rs"]
 pub mod chart_tooltip;
 #[path = "../../components/code_block.rs"]
 pub mod code_block;

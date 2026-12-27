@@ -41,6 +41,24 @@ pub struct Slice {
 /// shorter than the input; [`Slice::index`] says which value a slice belongs to. When
 /// nothing is positive the result is empty.
 pub fn pie_layout(values: &[f64], options: &PieOptions) -> Vec<Slice> {
+    pie_sweep(values, options, TAU)
+}
+
+/// Lay out slices along a partial circle, in radians.
+pub fn pie_sweep(values: &[f64], options: &PieOptions, sweep: f64) -> Vec<Slice> {
+    pie_segments(values, options, sweep, 0.)
+}
+
+/// Round the outer and inner corners in plot units.
+pub fn pie_segments(values: &[f64], options: &PieOptions, sweep: f64, corner: f64) -> Vec<Slice> {
+    let sweep = if sweep.is_finite() {
+        sweep.clamp(0., TAU)
+    } else {
+        TAU
+    };
+    if sweep == 0. {
+        return Vec::new();
+    }
     let finite_or_zero = |v: f64| if v.is_finite() { v } else { 0.0 };
     let inner = RADIUS * finite_or_zero(options.inner_radius).clamp(0.0, 0.95);
     let start = finite_or_zero(options.start_angle) % TAU;
@@ -68,7 +86,7 @@ pub fn pie_layout(values: &[f64], options: &PieOptions) -> Vec<Slice> {
         .into_iter()
         .map(|(index, value)| {
             let fraction = (value / largest) / total;
-            let span = fraction * TAU;
+            let span = fraction * sweep;
             let from = angle;
             angle += span;
             // A gap never eats more than half of its slice.
@@ -78,13 +96,17 @@ pub fn pie_layout(values: &[f64], options: &PieOptions) -> Vec<Slice> {
             // SVG draws nothing between equal points. It is the whole circle, or so
             // nearly that the difference is invisible.
             let ends_meet = pair(point(a0, RADIUS)) == pair(point(a1, RADIUS));
-            let whole = fraction == 1.0 || (ends_meet && a1 - a0 > PI);
+            let whole = span == TAU || (ends_meet && a1 - a0 > PI);
             Slice {
                 index,
                 path: if whole {
                     ring(inner)
                 } else {
-                    wedge(a0, a1, inner)
+                    if corner > 0. {
+                        rounded(a0, a1, inner, corner)
+                    } else {
+                        wedge(a0, a1, inner)
+                    }
                 },
                 centroid: if whole && inner == 0.0 {
                     (CENTER, CENTER)
@@ -107,6 +129,42 @@ fn pair((x, y): (f64, f64)) -> String {
 }
 
 /// A slice from angle `a0` to `a1`: a wedge to the center, or a ring segment.
+fn rounded(a: f64, b: f64, inner: f64, corner: f64) -> String {
+    let r = corner.min((RADIUS - inner) / 2.).min((b - a) * RADIUS / 4.);
+    let outer = r / RADIUS;
+    let p = |angle, radius| pair(point(angle, radius));
+    let large = usize::from(b - a - 2. * outer > PI);
+    let mut path = format!(
+        "M{} A50,50 0 {large} 1 {} Q{} {} ",
+        p(a + outer, RADIUS),
+        p(b - outer, RADIUS),
+        p(b, RADIUS),
+        p(b, RADIUS - r)
+    );
+    if inner > 0. {
+        let inset = (r / inner).min((b - a) / 4.);
+        let large = usize::from(b - a - 2. * inset > PI);
+        let radius = num(inner);
+        path.push_str(&format!(
+            "L{} Q{} {} A{radius},{radius} 0 {large} 0 {} Q{} {} ",
+            p(b, inner + r),
+            p(b, inner),
+            p(b - inset, inner),
+            p(a + inset, inner),
+            p(a, inner),
+            p(a, inner + r)
+        ));
+    } else {
+        path.push_str("L50,50 ");
+    }
+    format!(
+        "{path}L{} Q{} {}Z",
+        p(a, RADIUS - r),
+        p(a, RADIUS),
+        p(a + outer, RADIUS)
+    )
+}
+
 fn wedge(a0: f64, a1: f64, inner: f64) -> String {
     let large = if a1 - a0 > PI { 1 } else { 0 };
     let r = num(RADIUS);
@@ -281,4 +339,34 @@ mod tests {
         assert_eq!(slices.len(), 2);
         assert!(slices.iter().all(|s| s.fraction == 0.5));
     }
+}
+
+/// A clockwise annular sector centered at (250,160). Splitting each arc in
+/// two also renders a single full-circle category without coincident ends.
+pub fn sector(inner: f64, outer: f64, start: f64, end: f64) -> String {
+    sector_at(160., inner, outer, start, end)
+}
+
+pub fn sector_at(center_y: f64, inner: f64, outer: f64, start: f64, end: f64) -> String {
+    let xy = |r: f64, a: f64| pair((250. + r * a.sin(), center_y - r * a.cos()));
+    let mid = (start + end) / 2.;
+    let arc = |r: f64, a: f64, sweep: u8| format!("A{r},{r} 0 0 {sweep} {}", xy(r, a));
+    let mut path = format!(
+        "M{}{}{}",
+        xy(outer, start),
+        arc(outer, mid, 1),
+        arc(outer, end, 1)
+    );
+    if inner > 0. {
+        path.push_str(&format!(
+            "L{}{}{}",
+            xy(inner, end),
+            arc(inner, mid, 0),
+            arc(inner, start, 0)
+        ));
+    } else {
+        path.push_str(&format!("L250,{center_y}"));
+    }
+    path.push('Z');
+    path
 }

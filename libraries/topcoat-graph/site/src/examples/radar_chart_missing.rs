@@ -1,0 +1,25 @@
+use crate::components::{
+    chart::{ChartSeries, labels},
+    radar_chart::radar_chart,
+};
+use topcoat::{
+    Result,
+    context::Cx,
+    view::{View, component, view},
+};
+
+#[component]
+pub async fn example(cx: &Cx) -> Result<impl View> {
+    Ok(view! {
+        radar_chart(
+            label: "Store performance out of 100",
+            categories: labels(
+                ["Speed", "Quality", "Support", "Value", "Choice", "Delivery"],
+            ),
+            maximum: 100.,
+            series: vec![
+                ChartSeries::new("Store A", [86., 62., f64::NAN, 71., 84., 58.]),
+            ]
+        )
+    })
+}

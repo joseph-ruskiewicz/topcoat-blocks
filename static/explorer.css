@@ -151,6 +151,20 @@ header nav [aria-current="page"] {
 }
 #cards .sample {
   cursor: pointer;
+  --stage: #edeef1;
+  --dots: #cfd1d7;
+}
+.dark #cards .sample {
+  --stage: #101013;
+  --dots: #303035;
+}
+#cards .sample > span:not(:has(> iframe, > img, > .plate:only-child, > .mini-plot:only-child)) {
+  display: block;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px #10182812, 0 3px 9px #1018280a;
 }
 #cards .sample iframe {
   width: 100%;
@@ -158,9 +172,6 @@ header nav [aria-current="page"] {
   position: absolute;
   inset: 0;
   border: 0;
-}
-#cards .sample:has(iframe) {
-  background: white;
 }
 #catalog button.save-item[aria-pressed="true"] svg {
   color: var(--hot);
@@ -207,7 +218,7 @@ header nav [aria-current="page"] {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 16px;
-  margin: -10px 0 16px;
+  margin: 24px 0 16px;
   font-size: 14px;
   color: var(--sub);
 }

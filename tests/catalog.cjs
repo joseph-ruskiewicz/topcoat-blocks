@@ -55,7 +55,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     assert(await backToTop.isHidden());
     assert.equal(await el("#next-page").count(), 0);
     const initial = await samples.count();
-    assert(initial < 163);
+    assert(initial < 183);
     await samples.first().focus();
     await samples.last().scrollIntoViewIfNeeded();
     await samples.nth(initial).waitFor();
@@ -101,14 +101,35 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       assert.equal(await el('a[href*="/templates"], [data-category="templates"]').count(), 0);
     }
     await el("#cards .sample").first().waitFor();
-    assert.equal(await count(), "163 components");
+    assert.equal(await count(), "183 components");
     await expand();
     assert(await el("#cards article").evaluateAll(cards => cards.every(card =>
       card.querySelector(".catalog-caption a").getBoundingClientRect().bottom <=
       card.querySelector(".sample").getBoundingClientRect().top
     )), "Every card title should appear above its preview");
+    assert(await samples.evaluateAll(items => items.every(item => {
+      const css = getComputedStyle(item);
+      return css.backgroundImage.includes("radial-gradient") && css.placeItems === "center";
+    })), "All preview cards share the centered dotted background");
+    const badge = el('#cards iframe[title^="Badge"]');
+    await badge.scrollIntoViewIfNeeded();
+    await badge.contentFrame().locator(".fb-gallery[data-thumbnail]").waitFor();
+    for (const theme of ["dark", "light"]) {
+      await el("#theme").click();
+      assert(await badge.evaluate((frame, theme) => {
+        const doc = frame.contentDocument;
+        const rect = doc.querySelector("[data-example] > span").getBoundingClientRect();
+        const inner = doc.querySelector(".fb-preview").getBoundingClientRect();
+        if (inner.width <= rect.width || inner.width >= frame.clientWidth ||
+            inner.height <= rect.height || inner.height >= frame.clientHeight) return false;
+        return doc.documentElement.style.colorScheme === theme &&
+          doc.querySelector(".fb-gallery").style.background === "transparent" &&
+          Math.abs(rect.x + rect.width / 2 - frame.clientWidth / 2) < 1 &&
+          Math.abs(rect.y + rect.height / 2 - frame.clientHeight / 2) < 1;
+      }, theme));
+    }
     const all = await commands();
-    assert.equal(new Set(all).size, 163);
+    assert.equal(new Set(all).size, 183);
     const sections = await el("#cards .catalog-section").allTextContents();
     const categories = await el("[data-category]").evaluateAll(nodes =>
       nodes.slice(1).map(el => el.textContent.trim()));
@@ -126,7 +147,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       return byHeading;
     });
     assert.deepEqual(Object.keys(grouped), categories);
-    assert.equal(Object.values(grouped).flat().length, 163);
+    assert.equal(Object.values(grouped).flat().length, 183);
     assert(await el("#cards .catalog-section").evaluateAll(nodes => nodes.every(h =>
       h.offsetWidth === h.parentElement.clientWidth && h.offsetHeight > 0)));
     await page.setViewportSize({width:1280, height:820});
@@ -278,7 +299,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     await find.fill("not-a-real-component");
     await el("#no-match button").click();
     await el("#no-match").waitFor({ state: "hidden" });
-    assert.equal(await count(), "163 components");
+    assert.equal(await count(), "183 components");
     await category("foundations");
     assert.equal(await count(), "53 components");
     await el("#cli summary").click();

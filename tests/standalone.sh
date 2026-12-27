@@ -66,6 +66,9 @@ topcoat-blocks add data-grid bar-chart
 test -f src/components/topcoat_grid/grid.js
 test -f src/components/select.rs
 test -f src/components/chart_axis.rs
+test -f src/components/chart_plot.rs
+test -f src/components/chart_label.rs
+test -f src/components/chart_reference.rs
 test ! -f src/components/line_chart.rs
 cargo check --quiet
 topcoat-blocks add select
@@ -81,12 +84,20 @@ test ! -f src/components/select.rs
 topcoat-blocks add topcoat-select
 test -f src/components/search_select.rs
 test -f src/components/select.rs
+topcoat-blocks add composed_chart scatter_chart radar_chart radial_bar_chart funnel_chart treemap sankey sunburst_chart
+topcoat-blocks add box_plot bullet_chart calendar_heatmap candlestick_chart histogram live_chart waterfall_chart chart_controls chart_export
+test -f src/components/topcoat_graph/graph.js
+test -f src/components/topcoat_graph/hierarchy.rs
+for chart in composed_chart scatter_chart radar_chart radial_bar_chart funnel_chart treemap sankey sunburst_chart; do
+    test -f "src/components/$chart.rs"
+done
+cargo check --quiet
 topcoat-blocks add all
 python3 - <<'PY'
 import json
 from pathlib import Path
 state = json.loads(Path('topcoat-blocks.json').read_text())
-assert len(state["requested"]) == 159
+assert len(state["requested"]) == 179
 for name in state["hashes"]:
     assert (Path("src/components") / name).is_file(), name
 manifest = Path("Cargo.toml").read_text()

@@ -1,13 +1,13 @@
+use super::topcoat_graph::{PieOptions, fmt::value, pie::pie_segments};
 use topcoat::{
     Result,
     context::Cx,
     runtime::signal,
     view::{Attributes, Child, StaticClass, View, class, component, element_id, view},
 };
-use super::topcoat_graph::{PieOptions, fmt::value, pie_layout};
 
 use super::{
-    chart::{ChartSeries, chart, chart_table, series_color},
+    chart::{ChartFormat, ChartSeries, chart, chart_table, series_color},
     chart_legend::chart_legend,
     chart_tooltip::{TooltipRow, chart_tooltip},
 };
@@ -47,6 +47,9 @@ impl PieSlice {
 
 /// A slice that has something to draw, with what its path and tooltip need.
 struct DrawnSlice {
+    index: usize,
+    transform: String,
+    caption: String,
     /// SVG path data in the `0 0 100 100` box.
     path: String,
     /// The slice's CSS color.
@@ -123,6 +126,45 @@ pub async fn pie_chart(
     /// Show each slice's name and color under the chart.
     #[default]
     legend: bool,
+    /// Fixed height in pixels. Zero uses the responsive shape.
+    #[default]
+    height: u32,
+    /// Width divided by height. Zero keeps the default shape.
+    #[default]
+    aspect_ratio: f64,
+    /// Fade in and transition compatible SVG updates unless reduced motion is requested.
+    #[default]
+    animated: bool,
+    /// Enable hover and keyboard tooltips.
+    #[default(true)]
+    tooltip: bool,
+    /// Provide checkboxes to hide and restore individual series or slices.
+    #[default]
+    interactive_legend: bool,
+    /// Display format for the axis, tooltip, labels and table.
+    #[default]
+    value_format: ChartFormat,
+    /// Show values on the marks.
+    #[default]
+    show_labels: bool,
+    /// Show the upper half of a circle.
+    #[default]
+    half: bool,
+    /// Gap in degrees between slices.
+    #[default]
+    padding: f64,
+    /// Radius of the slice corners in plot units.
+    #[default]
+    radius: f64,
+    /// Index of the highlighted slice in the input.
+    #[default]
+    active: Option<usize>,
+    /// Pull the active slice outward.
+    #[default]
+    exploded: bool,
+    /// Override displayed labels by input index.
+    #[default]
+    slice_labels: Vec<String>,
     /// Extra attributes for the chart's root `<div>` element.
     #[default]
     mut attrs: Attributes,
@@ -132,10 +174,20 @@ pub async fn pie_chart(
 ) -> Result<impl View> {
     let options = PieOptions {
         inner_radius: if donut { 0.6 } else { 0.0 },
-        ..Default::default()
+        start_angle: if half {
+            -std::f64::consts::FRAC_PI_2
+        } else {
+            0.
+        },
+        pad_angle: padding.to_radians(),
     };
     let values: Vec<f64> = slices.iter().map(|slice| slice.value).collect();
-    let layout = pie_layout(&values, &options);
+    let sweep = if half {
+        std::f64::consts::PI
+    } else {
+        std::f64::consts::TAU
+    };
+    let layout = pie_segments(&values, &options, sweep, radius);
     // Colors follow the input, so a slice keeps its color when a neighbor is skipped.
     let colors: Vec<String> = slices
         .iter()
@@ -149,7 +201,9 @@ pub async fn pie_chart(
         .collect();
     // With nothing to draw, a muted disc or ring keeps the chart's shape.
     let empty = if layout.is_empty() {
-        pie_layout(&[1.0], &options).pop().map(|whole| whole.path)
+        pie_segments(&[1.0], &options, sweep, radius)
+            .pop()
+            .map(|whole| whole.path)
     } else {
         None
     };
@@ -164,7 +218,20 @@ pub async fn pie_chart(
         .map(|(position, shape)| {
             let slice = &slices[shape.index];
             let color = colors[shape.index].clone();
+            let (x, y) = shape.centroid;
+            let shift = if exploded && active == Some(shape.index) {
+                0.17
+            } else {
+                0.
+            };
+            let (dx, dy) = ((x - 50.) * shift, (y - 50.) * shift);
             DrawnSlice {
+                index: shape.index,
+                transform: format!("translate({dx},{dy})"),
+                caption: slice_labels
+                    .get(shape.index)
+                    .cloned()
+                    .unwrap_or_else(|| value_format.display(slice.value)),
                 path: shape.path,
                 name: slice.name.clone(),
                 tooltip_id: format!("{tooltip_base}-{position}"),
@@ -172,13 +239,13 @@ pub async fn pie_chart(
                     name: value_header.clone(),
                     value: format!(
                         "{} ({}%)",
-                        value(slice.value),
+                        value_format.display(slice.value),
                         value(shape.fraction * 100.0)
                     ),
                     color: color.clone(),
                 },
                 color,
-                centroid: shape.centroid,
+                centroid: (x + dx, y + dy),
             }
         })
         .collect();
@@ -191,16 +258,25 @@ pub async fn pie_chart(
         chart(
             label: label.clone(),
             attrs: attrs,
+            height: height,
+            aspect_ratio: aspect_ratio,
+            animated: animated,
             <div
                 data-chart="plot"
-                class="relative aspect-square w-full"
+                class=(if height > 0 || aspect_ratio > 0. {
+                    "relative min-h-0 flex-1 w-full"
+                } else if half {
+                    "relative aspect-[2/1] w-full"
+                } else {
+                    "relative aspect-square w-full"
+                })
                 @mouseleave=$(|_e| hovered.set(None))
             >
                 // Not aria-hidden like the other charts' plots: the slices inside are
                 // focusable, and focusable content must not be hidden from assistive
                 // technology. Each slice is named, like the other charts' hover targets.
                 <svg
-                    viewBox="0 0 100 100"
+                    viewBox=(if half { "0 0 100 50" } else { "0 0 100 100" })
                     class="absolute inset-0 size-full overflow-visible"
                 >
                     if let Some(path) = empty {
@@ -216,12 +292,19 @@ pub async fn pie_chart(
                         let hovered = hovered.clone();
                         <path
                             data-chart="slice"
+                            data-series=(format!("s{}", slice.index))
+                            transform=(&slice.transform)
+                            opacity=(if active.is_some_and(|i| i != slice.index) {
+                                "0.45"
+                            } else {
+                                "1"
+                            })
                             fill-rule="evenodd"
                             d=(&slice.path)
                             tabindex="0"
                             role="img"
                             aria-label=(&slice.name)
-                            aria-describedby=(&slice.tooltip_id)
+                            aria-describedby=(tooltip.then_some(&slice.tooltip_id))
                             class=(SLICE)
                             stroke-width="2"
                             stroke-linejoin="round"
@@ -241,6 +324,28 @@ pub async fn pie_chart(
                             @blur=$(|_e| hovered.set(None))
                         ></path>
                     }
+                    if show_labels || !slice_labels.is_empty() {
+                        for s in &drawn {
+                            <text
+                                data-chart="slice-label"
+                                aria-hidden="true"
+                                data-series=(format!("s{}", s.index))
+                                x=(s.centroid.0.to_string())
+                                y=(s.centroid.1.to_string())
+                                text-anchor="middle"
+                                dominant-baseline="middle"
+                                font-size="5"
+                                font-weight="600"
+                                stroke="var(--background)"
+                                stroke-width="1"
+                                paint-order="stroke"
+                                fill="var(--foreground)"
+                                class="pointer-events-none"
+                            >
+                                (&s.caption)
+                            </text>
+                        }
+                    }
                 </svg>
                 if donut {
                     <div
@@ -250,26 +355,27 @@ pub async fn pie_chart(
                         (child)
                     </div>
                 }
-                for (index, slice) in drawn.into_iter().enumerate() {
+                for (index, slice) in drawn.iter().enumerate().filter(|_| tooltip) {
                     chart_tooltip(
                         hovered: hovered.clone(),
                         index: index,
-                        id: slice.tooltip_id,
-                        title: slice.name,
-                        rows: vec![slice.row],
+                        id: slice.tooltip_id.clone(),
+                        title: slice.name.clone(),
+                        rows: vec![slice.row.clone()],
                         x: slice.centroid.0,
-                        y: slice.centroid.1,
+                        y: if half { slice.centroid.1 * 2. } else { slice.centroid.1 },
                         opens_left: slice.centroid.0 > 50.0
                     )
                 }
             </div>
-            if legend {
-                chart_legend(items: legend_items)
+            if legend || interactive_legend {
+                chart_legend(items: legend_items, interactive: interactive_legend)
             }
             chart_table(
                 label: label,
                 category_header: category_header,
                 categories: names,
+                value_format: value_format,
                 series: vec![ChartSeries::new(value_header, values)]
             )
         )

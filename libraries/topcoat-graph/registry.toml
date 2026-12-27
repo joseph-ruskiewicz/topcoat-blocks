@@ -3,6 +3,18 @@ version = 1
 [components.chart]
 source = "components/chart.rs"
 
+[components.chart_label]
+source = "components/chart_label.rs"
+dependencies = ["chart"]
+
+[components.chart_reference]
+source = "components/chart_reference.rs"
+dependencies = ["chart"]
+
+[components.chart_plot]
+source = "components/chart_plot.rs"
+dependencies = ["chart", "chart_axis", "chart_label", "chart_legend", "chart_reference", "chart_tooltip"]
+
 [components.chart_axis]
 source = "components/chart_axis.rs"
 dependencies = ["chart"]
@@ -13,19 +25,85 @@ dependencies = ["chart"]
 
 [components.bar_chart]
 source = "components/bar_chart.rs"
-dependencies = ["chart", "chart_axis", "chart_legend", "chart_tooltip"]
+dependencies = ["chart", "chart_plot", "chart_reference"]
 
 [components.chart_legend]
 source = "components/chart_legend.rs"
 
 [components.line_chart]
 source = "components/line_chart.rs"
-dependencies = ["chart", "chart_axis", "chart_legend", "chart_tooltip"]
+dependencies = ["chart", "chart_plot", "chart_reference"]
 
 [components.area_chart]
 source = "components/area_chart.rs"
-dependencies = ["chart", "chart_axis", "chart_legend", "chart_tooltip"]
+dependencies = ["chart", "chart_plot", "chart_reference"]
 
 [components.pie_chart]
 source = "components/pie_chart.rs"
 dependencies = ["chart", "chart_legend", "chart_tooltip"]
+
+[components.composed_chart]
+source = "components/composed_chart.rs"
+dependencies = ["chart", "chart_plot", "chart_reference"]
+
+[components.funnel_chart]
+source = "components/funnel_chart.rs"
+dependencies = ["chart", "chart_legend", "chart_tooltip"]
+
+[components.radar_chart]
+source = "components/radar_chart.rs"
+dependencies = ["chart", "chart_legend", "chart_tooltip"]
+
+[components.radial_bar_chart]
+source = "components/radial_bar_chart.rs"
+dependencies = ["chart", "chart_legend", "chart_tooltip"]
+
+[components.sankey]
+source = "components/sankey.rs"
+dependencies = ["chart", "chart_tooltip"]
+
+[components.scatter_chart]
+source = "components/scatter_chart.rs"
+dependencies = ["chart", "chart_legend", "chart_tooltip"]
+
+[components.sunburst_chart]
+source = "components/sunburst_chart.rs"
+dependencies = ["chart", "chart_legend", "chart_tooltip"]
+
+[components.treemap]
+source = "components/treemap.rs"
+dependencies = ["chart", "chart_legend", "chart_tooltip"]
+
+[components.box_plot]
+source = "components/box_plot.rs"
+dependencies = ["chart", "chart_tooltip"]
+
+[components.bullet_chart]
+source = "components/bullet_chart.rs"
+dependencies = ["chart", "chart_tooltip"]
+
+[components.calendar_heatmap]
+source = "components/calendar_heatmap.rs"
+dependencies = ["chart", "chart_tooltip"]
+
+[components.candlestick_chart]
+source = "components/candlestick_chart.rs"
+dependencies = ["chart", "chart_tooltip", "chart_legend"]
+
+[components.histogram]
+source = "components/histogram.rs"
+dependencies = ["bar_chart", "chart"]
+
+[components.live_chart]
+source = "components/live_chart.rs"
+dependencies = ["chart"]
+
+[components.waterfall_chart]
+source = "components/waterfall_chart.rs"
+dependencies = ["chart", "chart_tooltip", "chart_legend"]
+
+[components.chart_controls]
+source = "components/chart_controls.rs"
+
+[components.chart_export]
+source = "components/chart_export.rs"

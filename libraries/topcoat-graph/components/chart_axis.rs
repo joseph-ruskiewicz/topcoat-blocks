@@ -1,9 +1,9 @@
+use super::topcoat_graph::{Band, Orientation, Tick};
 use topcoat::{
     Result,
     context::Cx,
     view::{View, component, view},
 };
-use super::topcoat_graph::{Band, Orientation, Tick};
 
 use super::chart::percent;
 
@@ -74,6 +74,9 @@ pub async fn chart_value_axis(
 #[component]
 pub async fn chart_grid(
     cx: &Cx,
+    /// Use dashed grid lines.
+    #[default]
+    dashed: bool,
     /// The ticks to draw lines for, from the chart's layout.
     ticks: Vec<Tick>,
     /// Which way the chart's values run.
@@ -83,9 +86,15 @@ pub async fn chart_grid(
     let vertical = orientation == Orientation::Vertical;
 
     Ok(view! {
+        if dashed {
+            <style>
+                "[data-chart=grid-line][data-dashed=true]{border-style:dashed}"
+            </style>
+        }
         for tick in ticks {
             <div
                 data-chart="grid-line"
+                data-dashed=(dashed.to_string())
                 aria-hidden="true"
                 class=(if vertical {
                     "absolute inset-x-0 border-t border-border"

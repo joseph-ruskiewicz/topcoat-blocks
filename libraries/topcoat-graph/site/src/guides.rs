@@ -93,20 +93,15 @@ pub async fn introduction(cx: &Cx) -> Result<impl View> {
                      A chart with 30 categories adds 30 tab stops."
                 </li>
                 <li>
-                    "Every word a chart shows or announces comes from a prop, so you can \
-                     pass localized strings. Numbers are written with a decimal point and \
-                     no digit grouping. To change that in tooltips and the data table, \
-                     edit "
-                    <code>"category_tooltips"</code>
-                    ", "
-                    <code>"chart_table"</code>
-                    " and the tooltip row in "
-                    <code>"pie_chart"</code>
-                    " in your copy. For axis tick labels, edit the geometry module in src/components/topcoat_graph/."
+                    "Pass formatted category names and use "
+                    <code>"value_format"</code>
+                    " to keep ticks, tooltip values and the data table consistent. Use "
+                    <code>"ChartFormat::Custom"</code>
+                    " for localized numbers."
                 </li>
             </ul>
             <h2>"What's here"</h2>
-            <p>"Four charts:"</p>
+            <p>"Chart types"</p>
             <ul>
                 for doc in catalog::COMPONENTS
                     .iter()

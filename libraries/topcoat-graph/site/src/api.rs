@@ -11,6 +11,7 @@
 const GEOMETRY: &[&str] = &[
     include_str!("../../helpers/layout.rs"),
     include_str!("../../helpers/path.rs"),
+    include_str!("../../components/chart.rs"),
 ];
 
 /// One public component function.
@@ -714,6 +715,23 @@ async fn private_helper(cx: &Cx) {}
                 ("integer_ticks", "false"),
                 ("label_every", "1"),
                 ("legend", "false"),
+                ("height", "0"),
+                ("aspect_ratio", "0.0"),
+                ("animated", "false"),
+                ("tooltip", "true"),
+                ("interactive_legend", "false"),
+                ("value_format", "ChartFormat::Number"),
+                ("show_labels", "false"),
+                ("grid", "true"),
+                ("dashed_grid", "false"),
+                ("value_axis", "true"),
+                ("category_axis", "true"),
+                ("references", "[]"),
+                ("crosshair", "false"),
+                ("percentage", "false"),
+                ("radius", "0.0"),
+                ("band_padding", "0.2"),
+                ("background", "false"),
                 ("attrs", ""),
             ]
         );

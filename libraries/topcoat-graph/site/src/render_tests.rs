@@ -847,7 +847,7 @@ async fn previous_and_next_follow_the_catalog() {
     let pages = catalog::pages();
     let hrefs: Vec<&str> = pages.iter().map(|page| page.href.as_str()).collect();
     assert_eq!(hrefs.first(), Some(&"/graph"));
-    assert_eq!(hrefs.len(), 14);
+    assert_eq!(hrefs.len(), 34);
     for (index, page) in pages.iter().enumerate() {
         let html = get(&page.href).await;
         let pager = &html[html.find(r#"aria-label="Pages""#).unwrap()..];
@@ -926,7 +926,8 @@ async fn llms_txt_lists_every_page() {
 
 #[tokio::test]
 async fn an_unknown_docs_page_is_not_found() {
-    assert_eq!(status("/graph/docs/scatter_chart").await, 404);
+    assert_eq!(status("/graph/docs/scatter_chart").await, 200);
+    assert_eq!(status("/graph/docs/unknown_component").await, 404);
     assert_eq!(status("/graph/docs/").await, 404);
     assert_eq!(status("/bar").await, 404, "the old gallery pages are gone");
 }
@@ -1739,5 +1740,79 @@ async fn legacy_links_redirect_permanently_and_keep_the_query() {
             response.headers()["location"],
             format!("https://topcoat-blocks.dev{target}")
         );
+    }
+}
+
+#[test]
+fn chart_formats_skip_gaps_and_keep_units() {
+    use crate::components::chart::ChartFormat;
+    assert_eq!(ChartFormat::Currency("USD").display(12.5), "$12.50");
+    assert_eq!(ChartFormat::Compact.display(12500.), "12.5K");
+    assert_eq!(ChartFormat::Decimal(3).display(2.5), "2.500");
+    assert_eq!(ChartFormat::Percent.display(25.), "25%");
+    assert_eq!(ChartFormat::Custom(|v|format!("{v} ms")).display(9.), "9 ms");
+    assert!(ChartFormat::Percent.display(f64::NAN).is_empty());
+}
+
+#[test]
+fn stepped_areas_retrace_the_lower_edge() {
+    use crate::components::topcoat_graph::{Curve, path};
+    let top = [Some((0., 2.)),Some((3., 1.))];
+    let bottom = [Some((0., 4.)),Some((3., 6.))];
+    let area = path::area(&top, &bottom, Curve::Step);
+    assert_eq!(area, "M0,2L3,2L3,1L3,6L3,4L0,4Z");
+}
+
+#[test]
+fn a_single_half_donut_stays_open() {
+    use crate::components::topcoat_graph::{PieOptions, pie::pie_segments};
+    let options = PieOptions {
+        start_angle: -std::f64::consts::FRAC_PI_2,
+        inner_radius: 0.6,
+        pad_angle: 0.,
+    };
+    let slices = pie_segments(&[0., 5.], &options, std::f64::consts::PI, 4.);
+    assert_eq!(slices.len(), 1);
+    assert_eq!(slices[0].index, 1);
+    assert_eq!(slices[0].centroid, (50., 10.));
+    assert!(slices[0].path.contains('Q'));
+}
+
+#[test]
+fn hierarchy_uses_positive_finite_leaves_only() {
+    use crate::components::topcoat_graph::{TreeNode, hierarchy::measured};
+    let nodes = measured(vec![
+        TreeNode::branch("All", vec![
+            TreeNode::leaf("A", 4.),
+            TreeNode::leaf("Missing", f64::NAN),
+            TreeNode::branch("Group", vec![TreeNode::leaf("B", 6.)]),
+            TreeNode::leaf("Invalid", -2.),
+        ]),
+        TreeNode::branch("Empty", vec![]),
+    ]);
+    assert_eq!(nodes.len(), 1);
+    assert_eq!(nodes[0].value, 10.);
+    assert_eq!(nodes[0].depth(), 3);
+    assert_eq!(nodes[0].children.len(), 2);
+}
+
+#[tokio::test]
+async fn vector_examples_have_a_focus_target_and_table_row_per_mark() {
+    for (page, variant, count) in [
+        ("radar_chart", "missing", 5),
+        ("radial_bar_chart", "half", 3),
+        ("scatter_chart", "groups", 10),
+        ("treemap", "summary", 3),
+        ("sunburst_chart", "nested", 7),
+        ("funnel_chart", "conversion", 4),
+        ("sankey", "journey", 16),
+    ] {
+        let html = get(&format!("/graph/docs/{page}")).await;
+        let example = example_section(&html, &format!("{page}_{variant}"));
+        let plot = div_with(example, r#"role="figure""#);
+        assert_eq!(plot.matches(r#"data-chart="mark""#).count(), count, "{page}");
+        assert_eq!(plot.matches(r#"tabindex="0""#).count(), count, "{page}");
+        assert_eq!(plot.matches(r#"role="tooltip""#).count(), count, "{page}");
+        assert_eq!(plot.matches("<td>").count(), count, "{page}");
     }
 }

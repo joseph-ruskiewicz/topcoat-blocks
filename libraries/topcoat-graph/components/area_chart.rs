@@ -1,24 +1,14 @@
+use super::{
+    chart::{ChartFormat, ChartSeries},
+    chart_plot::{Mark, chart_plot},
+    chart_reference::Reference,
+    topcoat_graph::Curve,
+};
 use topcoat::{
     Result,
     context::Cx,
-    runtime::signal,
-    view::{Attributes, StaticClass, View, class, component, element_id, view},
+    view::{Attributes, View, component, view},
 };
-use super::topcoat_graph::{Curve, Orientation, XyOptions, xy_layout};
-
-use super::{
-    chart::{ChartSeries, chart, chart_hit_bands, chart_table, series_color},
-    chart_axis::{chart_category_axis, chart_grid, chart_value_axis},
-    chart_legend::chart_legend,
-    chart_tooltip::{category_tooltips, chart_tooltip},
-};
-
-/// The plot and its two axes: labels in a gutter on the left and a row underneath,
-/// each sized by its content, with the plot taking the rest.
-const FRAME: StaticClass = class!(
-    "grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto]",
-    "gap-x-2 gap-y-1.5 py-1.5",
-);
 
 /// An area chart: one line per series with the space under it filled, down to zero or,
 /// when stacked, down to the series below.
@@ -77,135 +67,95 @@ pub async fn area_chart(
     /// Show each series' name and color under the plot.
     #[default]
     legend: bool,
+    /// Fixed height in pixels. Zero uses the responsive shape.
+    #[default]
+    height: u32,
+    /// Width divided by height. Zero keeps the default shape.
+    #[default]
+    aspect_ratio: f64,
+    /// Fade in and transition compatible SVG updates unless reduced motion is requested.
+    #[default]
+    animated: bool,
+    /// Enable hover and keyboard tooltips.
+    #[default(true)]
+    tooltip: bool,
+    /// Provide checkboxes to hide and restore individual series or slices.
+    #[default]
+    interactive_legend: bool,
+    /// Display format for the axis, tooltip, labels and table.
+    #[default]
+    value_format: ChartFormat,
+    /// Show values on the marks.
+    #[default]
+    show_labels: bool,
+    /// Draw grid lines at each value tick.
+    #[default(true)]
+    grid: bool,
+    /// Render dashed grid lines.
+    #[default]
+    dashed_grid: bool,
+    /// Display the numeric axis.
+    #[default(true)]
+    value_axis: bool,
+    /// Display category names.
+    #[default(true)]
+    category_axis: bool,
+    /// Annotations in data coordinates, clipped to the plot.
+    #[default]
+    references: Vec<Reference>,
+    /// Draw a guide through the hovered category.
+    #[default]
+    crosshair: bool,
+    /// Stack positive values as shares of each category total.
+    #[default]
+    percentage: bool,
+    /// Use a dashed stroke.
+    #[default]
+    dashed: bool,
+    /// Use a gradient for the line or area.
+    #[default]
+    gradient: bool,
+    /// Dot diameter in pixels.
+    #[default(6)]
+    dot_size: u32,
+    /// Fill between two series instead of down to zero.
+    #[default]
+    range: bool,
     /// Extra attributes for the chart's root `<div>` element.
     #[default]
     attrs: Attributes,
 ) -> Result<impl View> {
-    let values: Vec<&[f64]> = series.iter().map(|one| one.values.as_slice()).collect();
-    let options = XyOptions {
-        curve,
-        stacked,
-        include_zero: true,
-        integer_ticks,
-        ..Default::default()
-    };
-    let layout = xy_layout(categories.len(), &values, &options);
-    let colors: Vec<String> = series
-        .iter()
-        .enumerate()
-        .map(|(index, one)| series_color(index, one.color.as_deref()))
-        .collect();
-    let legend_items: Vec<(String, String)> = series
-        .iter()
-        .zip(&colors)
-        .map(|(one, color)| (one.name.clone(), color.clone()))
-        .collect();
-    // Each series' area and the line along its top, skipping series with nothing to
-    // draw.
-    let shapes: Vec<(String, String, String)> = layout
-        .series
-        .iter()
-        .zip(&colors)
-        .filter(|(shape, _)| !shape.line.is_empty())
-        .map(|(shape, color)| (shape.area.clone(), shape.line.clone(), color.clone()))
-        .collect();
-
-    // The hovered category. The browser owns this value, so it is only compared.
-    let hovered = signal(cx, || None::<usize>);
-    let tooltip_base = element_id(cx);
-    let tooltip_ids: Vec<String> = (0..categories.len())
-        .map(|index| format!("{tooltip_base}-{index}"))
-        .collect();
-    let tooltips = category_tooltips(
-        &categories,
-        &series,
-        &colors,
-        &layout.bands,
-        Orientation::Vertical,
-    );
-
     Ok(view! {
-        chart(
-            label: label.clone(),
-            attrs: attrs,
-            <div class=(FRAME)>
-                chart_value_axis(
-                    ticks: layout.ticks.clone(),
-                    orientation: Orientation::Vertical
-                )
-                <div
-                    data-chart="plot"
-                    class="relative min-h-0"
-                    @mouseleave=$(|_e| hovered.set(None))
-                >
-                    chart_grid(
-                        ticks: layout.ticks.clone(),
-                        orientation: Orientation::Vertical
-                    )
-                    <svg
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                        class="absolute inset-0 size-full overflow-visible"
-                    >
-                        for (area, _, color) in &shapes {
-                            <path
-                                data-chart="area"
-                                d=(area)
-                                fill-opacity="0.25"
-                                style=(format!("fill:{color}"))
-                            ></path>
-                        }
-                        for (_, line, color) in &shapes {
-                            <path
-                                data-chart="line"
-                                d=(line)
-                                fill="none"
-                                stroke-width="2"
-                                stroke-linejoin="round"
-                                stroke-linecap="round"
-                                vector-effect="non-scaling-stroke"
-                                style=(format!("stroke:{color}"))
-                            ></path>
-                        }
-                    </svg>
-                    chart_hit_bands(
-                        hovered: hovered.clone(),
-                        labels: categories.clone(),
-                        tooltip_ids: tooltip_ids.clone(),
-                        orientation: Orientation::Vertical
-                    )
-                    for (index, tip) in tooltips.into_iter().enumerate() {
-                        chart_tooltip(
-                            hovered: hovered.clone(),
-                            index: index,
-                            id: tooltip_ids[index].clone(),
-                            title: tip.title,
-                            rows: tip.rows,
-                            x: tip.x,
-                            y: tip.y,
-                            opens_left: tip.opens_left
-                        )
-                    }
-                </div>
-                // The corner under the gutter.
-                <div></div>
-                chart_category_axis(
-                    labels: categories.clone(),
-                    bands: layout.bands,
-                    orientation: Orientation::Vertical,
-                    label_every: label_every
-                )
-            </div>
-            if legend {
-                chart_legend(items: legend_items)
-            }
-            chart_table(
-                label: label,
-                category_header: category_header,
-                categories: categories,
-                series: series
-            )
+        chart_plot(
+            marks: vec![Mark::Area; series.len()],
+            label: label,
+            category_header: category_header,
+            categories: categories,
+            series: series,
+            curve: curve,
+            stacked: stacked,
+            integer_ticks: integer_ticks,
+            label_every: label_every,
+            legend: legend,
+            height: height,
+            aspect_ratio: aspect_ratio,
+            animated: animated,
+            tooltip: tooltip,
+            interactive_legend: interactive_legend,
+            value_format: value_format,
+            show_labels: show_labels,
+            grid: grid,
+            dashed_grid: dashed_grid,
+            value_axis: value_axis,
+            category_axis: category_axis,
+            references: references,
+            crosshair: crosshair,
+            percentage: percentage,
+            dashed: dashed,
+            gradient: gradient,
+            dot_size: dot_size,
+            range: range,
+            attrs: attrs
         )
     })
 }

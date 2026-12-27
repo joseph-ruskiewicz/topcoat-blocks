@@ -1,13 +1,56 @@
+use super::topcoat_graph::{
+    Orientation,
+    fmt::{num, value},
+};
 use topcoat::{
     Result,
     context::Cx,
     runtime::Signal,
     view::{Attributes, Child, StaticClass, View, class, component, view},
 };
-use super::topcoat_graph::{
-    Orientation,
-    fmt::{num, value},
-};
+
+/// Numeric display shared by ticks, labels, tooltips and accessible tables.
+#[derive(Default, Clone, Copy, Debug)]
+pub enum ChartFormat {
+    #[default]
+    Number,
+    Decimal(u8),
+    /// Use percentage points, for example 42 means 42%.
+    Percent,
+    Currency(&'static str),
+    Compact,
+    Custom(fn(f64) -> String),
+}
+impl ChartFormat {
+    pub fn display(self, n: f64) -> String {
+        if !n.is_finite() {
+            return String::new();
+        }
+        match self {
+            Self::Number => value(n),
+            Self::Decimal(d) => format!("{:.*}", d.min(12) as usize, n),
+            Self::Percent => format!("{}%", num(n)),
+            Self::Currency(code) => {
+                let prefix = match code {
+                    "USD" => "$",
+                    "EUR" => "€",
+                    "GBP" => "£",
+                    _ => code,
+                };
+                format!("{prefix}{n:.2}")
+            }
+            Self::Compact => {
+                for (limit, suffix) in [(1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "K")] {
+                    if n.abs() >= limit {
+                        return format!("{}{suffix}", num(n / limit));
+                    }
+                }
+                value(n)
+            }
+            Self::Custom(f) => f(n),
+        }
+    }
+}
 
 /// One series of a chart: a name and a value per category.
 #[derive(Clone, Debug)]
@@ -84,8 +127,7 @@ pub fn percent(value: f64) -> String {
 /// The frame every chart sits in: a figure with an accessible name.
 ///
 /// The chart is as wide as its container and has a 16:9 shape by default. Set a
-/// different shape or a fixed height through `attrs`, for example
-/// `attributes! { class="aspect-square" }` or `attributes! { class="aspect-auto h-64" }`.
+/// different shape with `aspect_ratio: 1.0` or a fixed height with `height: 256`.
 ///
 /// `attrs` are forwarded to the `<div>`. Extra classes are added to its classes.
 #[component]
@@ -94,6 +136,15 @@ pub async fn chart(
     /// The chart's accessible name: what it shows, such as "Mana cost distribution".
     #[into]
     label: String,
+    /// Fixed height in pixels. Zero uses the responsive shape.
+    #[default]
+    height: u32,
+    /// Width divided by height. Zero keeps the default shape.
+    #[default]
+    aspect_ratio: f64,
+    /// Fade in on mount and transition compatible SVG updates unless reduced motion is requested.
+    #[default]
+    animated: bool,
     /// Extra attributes for the root `<div>` element.
     #[default]
     mut attrs: Attributes,
@@ -101,9 +152,15 @@ pub async fn chart(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if height > 0 {
+        attrs.insert(cx, "style", format!("height:{height}px;aspect-ratio:auto"));
+    } else if aspect_ratio.is_finite() && aspect_ratio > 0. {
+        attrs.insert(cx, "style", format!("aspect-ratio:{aspect_ratio}"));
+    }
     Ok(view! {
         <div
             role="figure"
+            data-animated=(animated.to_string())
             aria-label=(label)
             class=(class!(
                 "relative flex w-full flex-col gap-2 text-xs text-muted-foreground",
@@ -114,6 +171,11 @@ pub async fn chart(
             ))
             (attrs)
         >
+            if animated {
+                <style>
+                    "@media(prefers-reduced-motion:no-preference){@keyframes tc-plot-in{from{opacity:0}to{opacity:1}}[data-animated=true] [data-chart=plot]{animation:tc-plot-in .45s ease-out both}[data-animated=true] [data-chart=plot] :is(path,rect){transition:d .35s ease,x .35s ease,y .35s ease,width .35s ease,height .35s ease,opacity .2s ease}}"
+                </style>
+            }
             (child)
         </div>
     })
@@ -134,6 +196,9 @@ pub async fn chart_table(
     category_header: String,
     /// The category labels, one per row.
     categories: Vec<String>,
+    /// Display format for data cells.
+    #[default]
+    value_format: ChartFormat,
     /// The series, one per column.
     series: Vec<ChartSeries>,
 ) -> Result<impl View> {
@@ -158,7 +223,7 @@ pub async fn chart_table(
                                     .values
                                     .get(index)
                                     .filter(|v| v.is_finite())
-                                    .map(|v| value(*v)))
+                                    .map(|v| value_format.display(*v)))
                             </td>
                         }
                     </tr>
@@ -187,6 +252,12 @@ pub async fn chart_hit_bands(
     labels: Vec<String>,
     /// The id of each category's tooltip, which describes its strip.
     tooltip_ids: Vec<String>,
+    /// Draw a guide at the selected category.
+    #[default]
+    crosshair: bool,
+    /// Link the focus target to a tooltip.
+    #[default(true)]
+    tooltip: bool,
     /// Which way the chart's values run.
     #[default]
     orientation: Orientation,
@@ -195,14 +266,27 @@ pub async fn chart_hit_bands(
     let step = 100.0 / labels.len().max(1) as f64;
 
     Ok(view! {
-        for (index, (label, tooltip)) in labels.into_iter().zip(tooltip_ids).enumerate() {
+        if crosshair {
+            <style>
+                "[data-active=true][data-guide=vertical]::after,[data-active=true][data-guide=horizontal]::after{content:attr(data-empty);position:absolute;inset:0;pointer-events:none}[data-guide=vertical]::after{margin-left:50%;border-left:1px dashed currentColor}[data-guide=horizontal]::after{margin-top:50%;border-top:1px dashed currentColor}"
+            </style>
+        }
+        for (index, (label, tip_id)) in labels.into_iter().zip(tooltip_ids).enumerate() {
             let hovered = hovered.clone();
             <div
                 data-chart="hit-band"
+                data-empty=""
+                data-guide=(if !crosshair {
+                    "none"
+                } else if vertical {
+                    "vertical"
+                } else {
+                    "horizontal"
+                })
                 role="img"
                 tabindex="0"
                 aria-label=(label)
-                aria-describedby=(tooltip)
+                aria-describedby=(tooltip.then_some(tip_id))
                 class=(class!(
                     "absolute outline-none data-[active=true]:bg-foreground/5",
                     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",

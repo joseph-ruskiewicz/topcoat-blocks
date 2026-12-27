@@ -89,6 +89,63 @@
   const check = glyph('<path d="m4 12 5 5L20 6"/>');
   const down = glyph('<path d="m6 9 6 6 6-6"/>');
 
+  function chartThumbnail(id) {
+    const accent = "var(--accent)", teal = "#0d9488", navy = "#256080";
+    let drawing;
+    switch (id) {
+      case "histogram":
+        drawing = [14,28,61,95,80,48,36,10].map((h,i) => `<rect x="${i*20}" y="${105-h}" width="19" height="${h}"/>`).join("");
+        break;
+      case "calendar_heatmap":
+        drawing = Array.from({length:30},(_,i) => `<rect x="${(i+2)%7*22+4}" y="${Math.floor((i+2)/7)*22+2}" width="18" height="18" rx="3" opacity="${.15+((i*7)%11)/13}"/>`).join("");
+        break;
+      case "waterfall_chart":
+        drawing = [[55,100],[19,55],[19,36],[36,62],[40,62],[40,100]].map(([y,b],i) => `<rect x="${i*27+1}" y="${y}" width="23" height="${b-y}" fill="${i===2||i===3?teal:accent}"/>`).join("");
+        break;
+      case "bullet_chart":
+        drawing = [90,125,70].map((w,i) => `<g transform="translate(4 ${10+i*34})"><rect width="152" height="23" opacity=".15"/><rect y="6" width="${w}" height="11"/><path d="M108 0V23" stroke="currentColor" stroke-width="3"/></g>`).join("");
+        break;
+      case "candlestick_chart":
+      case "box_plot":
+        drawing = [46,30,37,21,27,12].map((y,i) => `<g transform="translate(${14+i*26} ${y})" style="color:${i%2?accent:teal}"><path d="M0 -11V50" stroke="currentColor" stroke-width="2"/><rect x="-8" width="16" height="35" fill="currentColor"/>${id==="box_plot"?'<path d="M-8 18H8M-6 -11H6M-6 50H6" stroke="var(--ink)" stroke-width="2"/>':""}</g>`).join("");
+        break;
+      case "chart_controls":
+      case "chart_export":
+        drawing = `<path d="M4 61L30 45L60 55L86 21L120 34L156 7" fill="none" stroke="${accent}" stroke-width="4"/>` +
+          (id==="chart_controls" ? '<rect x="4" y="81" width="152" height="20" opacity=".22"/><path d="M25 78V104M123 78V104" stroke="currentColor" stroke-width="6"/>' : '<text x="80" y="97" text-anchor="middle" font-size="15" fill="currentColor">SVG　PNG　CSV</text>');
+        break;
+      case "composed_chart":
+        drawing = [31,52,34,69,55,86].map((h,i) => `<rect x="${i*27+4}" y="${100-h}" width="19" height="${h}" rx="2"/>`).join("") +
+          `<path d="M13 79L40 67L67 71L94 54L121 46L148 26" stroke="${teal}" stroke-width="4" fill="none"/>`;
+        break;
+      case "scatter_chart":
+        drawing = [[12,80,7],[34,64,10],[60,81,6],[63,49,14],[94,54,8],[104,20,10],[128,38,13],[150,10,6]].map(([x,y,r],i) =>
+          `<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?teal:accent}" opacity=".85"/>`).join("");
+        break;
+      case "radar_chart":
+        drawing = `<path d="M80 2L135 26V84L80 108L25 84V26Z M80 2V108M25 26L135 84M25 84L135 26" fill="none" stroke="var(--line)"/>
+          <path d="M80 11L111 42L128 80L80 89L47 74L37 32Z" fill-opacity=".24" stroke="${accent}" stroke-width="2"/>
+          <path d="M80 29L128 30L101 68L80 101L34 79L56 43Z" stroke="${teal}" fill="${teal}" fill-opacity=".18" stroke-width="2"/>`;
+        break;
+      case "radial_bar_chart":
+      case "sunburst_chart":
+        drawing = [accent,teal,navy].map((c,i) =>
+          `<circle cx="80" cy="55" r="${46-i*14}" transform="rotate(-90 80 55)" stroke="${c}" fill="none" pathLength="100" stroke-width="12" stroke-dasharray="${id==="sunburst_chart"?"30 3.33":(85-i*17)+" 100"}"/>`).join("");
+        break;
+      case "funnel_chart":
+        drawing = [accent,teal,navy,"#f7a224"].map((c,i) =>
+          `<path d="M${i*15} ${i*27}h${160-i*30}l-14 24H${i*15+14}Z" fill="${c}"/>`).join("");
+        break;
+      case "treemap":
+        drawing = `<rect width="80" height="105" rx="3"/><rect x="84" width="76" height="62" rx="3" fill="${teal}"/><rect x="84" y="66" width="46" height="39" rx="3" fill="${navy}"/><rect x="134" y="66" width="26" height="39" rx="3" fill="#f7a224"/>`;
+        break;
+      case "sankey":
+        drawing = `<g fill="none" opacity=".65"><path d="M8 27C83 27 73 71 152 71" stroke="${accent}" stroke-width="37"/><path d="M8 79C83 79 73 24 152 24" stroke="${teal}" stroke-width="23"/></g>
+          <path d="M0 8h9v38H0zM151 52h9v38h-9z"/><path d="M0 67h9v24H0zM151 12h9v24h-9z" fill="${teal}"/>`;
+    }
+    return `<svg class="chart-thumbnail" viewBox="0 0 160 110" aria-hidden="true" style="width:170px;height:116px;fill:${accent};stroke:none">${drawing}</svg>`;
+  }
+
   function thumbnail({ id, image }) {
     if (image) return `<img loading="lazy" src="${image}" alt="">`;
     const plate = (inner) => `<div class="plate">${inner}</div>`;
@@ -119,6 +176,24 @@
           line("December 2026", "‹　 ›") +
             `<div class="mini-days">${["S", "M", "T", "W", "T", "F", "S", "", "", ...Array.from({ length: 31 }, (_, i) => i + 1)].map((n) => `<span class="${n === 17 ? "picked" : id === "date_range_picker" && n > 17 && n < 22 ? "range" : ""}">${n}</span>`).join("")}</div>`,
         );
+      case "box_plot":
+      case "bullet_chart":
+      case "calendar_heatmap":
+      case "candlestick_chart":
+      case "histogram":
+      case "waterfall_chart":
+      case "chart_controls":
+      case "chart_export":
+      case "composed_chart":
+      case "scatter_chart":
+      case "radar_chart":
+      case "radial_bar_chart":
+      case "funnel_chart":
+      case "treemap":
+      case "sunburst_chart":
+      case "sankey":
+        return chartThumbnail(id);
+      case "live_chart":
       case "area_chart":
       case "line_chart":
       case "chart":
@@ -127,6 +202,9 @@
           <path d="M0 57Q12 56 21 45T44 41T66 33T88 29T108 39T132 23T154 19T176 24T196 15T220 4${id === "line_chart" ? "" : "V70H0Z"}" fill="${id === "line_chart" ? "none" : "currentColor"}" fill-opacity=".13" stroke="none"/>
           <path d="M0 57Q12 56 21 45T44 41T66 33T88 29T108 39T132 23T154 19T176 24T196 15T220 4"/></svg></div>`;
       case "bar_chart":
+      case "chart_label":
+      case "chart_plot":
+      case "chart_reference":
       case "chart_axis":
       case "chart_tooltip":
       case "chart_legend":
@@ -477,6 +555,8 @@
       <button class="sample" aria-label="Preview ${label}">
         <span aria-hidden="true">${row.lib === "foundations" ? '<iframe loading="lazy" tabindex="-1" inert title="' + label + '" src="/modules/foundations/' + id + '.html"></iframe>' : thumbnail(row)}</span>
       </button>`;
+    const frame = el.querySelector("iframe");
+    if (frame) frame.onload = () => syncFrame(frame);
     el.querySelector(".sample").onclick = () => navigate(route(row));
     el.querySelector(".catalog-caption").append(star(row));
     if (command) {
@@ -711,7 +791,7 @@
   function applyTheme(dark) {
     document.documentElement.classList.toggle("dark", dark);
     document.getElementById("theme").setAttribute("aria-pressed", dark);
-    for (const frame of reader.querySelectorAll("iframe")) syncFrame(frame);
+    for (const frame of document.querySelectorAll("#reader iframe, #cards iframe")) syncFrame(frame);
   }
   applyTheme(storage.get("dark") === true);
   document.getElementById("theme").addEventListener("click", () => {
@@ -820,6 +900,79 @@
     const doc = frame.contentDocument;
     if (!doc || !doc.body) return;
     const dark = document.documentElement.classList.contains("dark");
+    if (frame.closest("#cards")) {
+      doc.documentElement.classList.toggle("dark", dark);
+      doc.documentElement.style.background = "transparent";
+      doc.documentElement.style.colorScheme = dark ? "dark" : "light";
+      doc.body.style.background = "transparent";
+      const gallery = doc.querySelector(".fb-gallery");
+      if (gallery) {
+        gallery.style.background = "transparent";
+        gallery.style.color = getComputedStyle(document.body).color;
+        if (!gallery.dataset.thumbnail) {
+          gallery.dataset.thumbnail = "";
+          const style = doc.createElement("style");
+          style.textContent = `
+            html, body { overflow: hidden }
+            .fb-gallery {
+              height: 100vh;
+              grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+              --background: #fff;
+              --card: var(--background);
+              --border: #bdc2cb;
+              --muted-foreground: #525866;
+              --preview-shadow: 0 1px 2px #10182812, 0 3px 9px #1018280a;
+            }
+            .dark .fb-gallery {
+              --background: #28282e;
+              --border: #60606b;
+              --muted-foreground: #c2c2cd;
+              --preview-shadow: 0 2px 8px #0005;
+            }
+            .fb-gallery .fb-preview {
+              margin: 14px;
+              padding: 16px;
+              border: 1px solid var(--border);
+              border-radius: 11px;
+              background: var(--background);
+              box-shadow: var(--preview-shadow);
+            }
+            .fb-preview:not(:has(> .w-full:not([hidden]))),
+            :is(#badge, #alert_dialog, #dialog, #sheet, #kbd, #toast, #aspect_ratio) .fb-preview {
+              align-self: center;
+              max-width: calc(100% - 28px);
+            }
+            :is(#accordion, #collapsible) .fb-preview { padding-block: 0 }
+            #card .fb-preview { padding: 0; border: 0; background: transparent; box-shadow: none }
+            #collapsible .tf-collapsible { border: 0 }
+            .fb-gallery .fb-preview :is(button[data-open], button.bg-transparent, input.bg-transparent, textarea.bg-transparent,
+              .tf-toast > button, .tf-context_menu > button, .tf-input_group, .tf-item, .tf-empty, .tf-scroll_area) {
+              background-color: var(--background);
+              border-color: var(--border);
+              box-shadow: var(--preview-shadow);
+            }
+            .fb-preview > [data-example].w-full:not(.flex, .grid) { display: grid; justify-items: center; grid-template-columns: minmax(0,1fr) }
+            .fb-gallery .tf-aspect_ratio { margin-inline: auto }
+            #accordion .fb-preview > div { block-size: auto; scrollbar-gutter: auto }
+            #navigation_menu.fb-sample { min-width: 360px }
+            #navigation_menu .fb-preview { min-height: 0; align-items: center }
+            #navigation_menu .fb-preview > nav { margin: 0 }
+          `;
+          doc.head.append(style);
+          const sample = gallery.querySelector(".fb-sample");
+          if (sample) {
+            const fit = new ResizeObserver(() => {
+              const scale = Math.min(1, gallery.clientHeight / sample.offsetHeight,
+                gallery.clientWidth / sample.scrollWidth);
+              sample.style.transform = scale < 1 ? `scale(${scale})` : "";
+            });
+            fit.observe(sample);
+            fit.observe(gallery);
+          }
+        }
+      }
+      return;
+    }
     if (frame.dataset.native || frame.dataset.shell === "studio") {
       const family = getComputedStyle(document.body).fontFamily;
       doc.documentElement.style.setProperty("--font-sans", family);
@@ -1433,14 +1586,34 @@
       file_tree: "Give each node a stable ID and reference its parent folder by ID. Load file content on treeopen, save the node order on treechange and read checked IDs from treeselect.",
     },
     graph: {
-      chart: "Give the frame an accessible label and place your drawing inside it. Set the height on the frame. For a custom plot, include chart_table with the values shown in the drawing.",
-      chart_axis: "Calculate the layout once. Use its ticks for the value axis and grid lines, and pass the category labels in the same order as the bars.",
-      chart_legend: "Pair each series label with the color used in the plot. The example uses the same order for the stacked bar, legend and data table.",
-      chart_tooltip: "Build one tooltip per category. Use the same active index for the pointer and keyboard targets so both reveal the values for the same category.",
-      area_chart: "Pass one value per category in each series. Overlap areas to compare trends, or stack them when the combined height represents a total.",
-      bar_chart: "List the categories in display order and supply one value per category for each series. Group bars for comparisons or stack them to show parts of a total.",
-      line_chart: "Order the categories along the horizontal axis. Give each line a name and one value per category so labels and points stay aligned.",
-      pie_chart: "Create a PieSlice for each part of the total. Give each slice a label and a nonnegative value in the same units. Use value_header to name those units in the data table.",
+      box_plot: "Pass the raw observations for each group. Use median labels to compare typical delivery times and keep outliers visible when investigating delays.",
+      bullet_chart: "Give each row a name, actual result and target. Set the same maximum for all rows so their lengths are comparable.",
+      calendar_heatmap: "Pass daily counts in order, starting with day one. Use zero for a quiet day. Set a shared maximum when comparing months.",
+      candlestick_chart: "Create a Candle for each trading period in chronological order. Pass open, high, low and close in that order. The body shows the change and the wick shows the range.",
+      histogram: "Pass individual measurements and choose bins in units that make sense for the data. Use cumulative percentages to see how many waits finish by a given time.",
+      live_chart: "Start with the most recent readings. Replace the sample timer with TopcoatGraph.append(chart, label, value) from your event handler. Pause freezes the display while readings continue to arrive.",
+      waterfall_chart: "Start with the opening balance. Pass positive amounts for income, negative amounts for costs and None to draw a subtotal from zero.",
+      chart_controls: "Wrap a bar, line, area, composed chart or histogram. Drag the handles or use arrow keys to narrow the range. For linked tooltips, wrap both charts together and use identical categories in the same order.",
+      chart_export: "Wrap one chart. Put chart_controls inside chart_export to download a selected range. Choose SVG for editable graphics, PNG for slides or CSV for a spreadsheet.",
+      composed_chart: "Pair each series with one Mark in the same order. Show actual sales as bars and targets as a line. Use measures with the same units because all marks share one axis.",
+      scatter_chart: "Use Point::new(x, y) for each observation. Group related points into a ScatterSeries. Enable bubbles and set Point::size to compare a third quantity by area.",
+      radar_chart: "Choose at least three spokes and supply one value per category in clockwise order. Compare profiles using a consistent scale and category order.",
+      radial_bar_chart: "Pass one named value per ring, starting with the outer ring. Set maximum to a shared goal, such as 100 for progress percentages.",
+      funnel_chart: "List the stages in process order. Use conversion to show the share of initial visitors who reached each stage. Choose stepped for constant-width bars.",
+      treemap: "Build groups with TreeNode::branch and terminal values with TreeNode::leaf. Compare rectangle areas for individual values or limit the depth to compare group totals.",
+      sankey: "Supply one source, destination and positive amount per link. Reuse the same name to join flows at a node. Use distinct names for different stages and keep the graph acyclic.",
+      sunburst_chart: "Pass the same TreeNode hierarchy as Treemap. Read from the center outward. Each sector divides its angle among its children according to their totals.",
+      chart: "Name the figure and give it a height in pixels or a width-to-height ratio. Include chart_table when drawing custom marks so the same values are available to screen readers.",
+      chart_axis: "Use one layout for both axes and the grid. Pass its ticks to chart_value_axis and chart_grid. Use label_every to thin crowded category labels without dropping data.",
+      chart_label: "Set show_labels on a finished chart to label every mark. For custom marks, place chart_label in a positioned plot and pass x and y as percentages.",
+      chart_legend: "Use interactive_legend on a chart to let readers hide series. For a custom plot, match each item to a data-series attribute such as s0 or s1 in the same figure.",
+      chart_plot: "List one Mark per series, in order. Bars and lines share category centers, colors, tooltips and a single value scale. Use the same units across series.",
+      chart_reference: "Pass Reference values in the references list on a bar, line, area or mixed plot. Specify targets in the units of the value axis. Count categories from zero for dots and error intervals.",
+      chart_tooltip: "Use value_format on a chart for consistent numbers. For a custom panel, connect chart_hit_bands and chart_tooltip to one hover signal and supply rows in series order.",
+      bar_chart: "Use grouped bars to compare categories, stacked bars for totals, or percentage for shares. Add a goal with Reference::Line. Use horizontal bars for longer names.",
+      line_chart: "Supply readings in category order. Use Curve::Step for values that stay constant until the next reading. Pass f64::NAN to break the line across missing readings.",
+      area_chart: "Use stacked for cumulative totals or percentage for shares. To show a range, provide high and low readings as two series and set range to true.",
+      pie_chart: "Create one PieSlice per part of the total. Use donut for center content, half for a semicircle, and slice_labels to customize text. Use active and exploded together to pull out one slice.",
     },
     prompt: {
       checkpoint: "Save the draft in your app before offering Restore. The example swaps local text. Confirm destructive changes and check ownership on the server before restoring a saved turn.",
@@ -1640,6 +1813,8 @@
         <p>Pass only authorized rows to the CSV handler. It exports visible columns for every matching row in sort order, regardless of pagination or selection.</p>`);
       panel.append(copyable("let csv = Grid::export_csv(TEAMS, &columns, &params);", "rust"));
     }
+    if (row.lib === "graph" && ["chart_controls", "chart_export", "live_chart", "bar_chart", "area_chart", "composed_chart", "line_chart", "pie_chart"].includes(row.id))
+      panel.insertAdjacentHTML("beforeend", "<h2>Chart interactions</h2><p>For examples using chart_controls, chart_export or live_chart, install the wrapper and the chart it contains. Serve <code>crate::components::topcoat_graph::JS</code> as a deferred script once per page. After inserting new charts dynamically, call <code>TopcoatGraph.mount(document)</code>.</p>");
     if (row.lib === "calendar")
       panel.insertAdjacentHTML("beforeend", `<h2>Compare reporting periods</h2>
         <p>Supply today’s date in the user’s time zone. Both endpoints count toward the 366-day limit in this example. For February 24 through March 1, 2024, <code>dates.previous()</code> returns February 17 through 23, another seven days.</p>
@@ -1912,7 +2087,27 @@
     "media_gallery image image_editor",
     "pdf_viewer signature_pad",
 
+    "composed_chart chart_plot bar_chart line_chart area_chart chart_reference",
+    "scatter_chart chart_axis line_chart chart_tooltip",
+    "radar_chart radial_bar_chart pie_chart",
+    "radial_bar_chart radial_gauge",
+    "treemap sunburst_chart pie_chart",
+    "sankey funnel_chart bar_chart",
+    "sankey treemap sunburst_chart",
+    "box_plot histogram scatter_chart",
+    "bullet_chart radial_bar_chart bar_chart",
+    "waterfall_chart bar_chart composed_chart",
+    "candlestick_chart line_chart",
+    "calendar_heatmap heat_map date_range_picker",
+    "chart_controls chart_export live_chart chart_plot",
+    "chart_controls line_chart bar_chart area_chart composed_chart histogram",
+    "chart_export pie_chart area_chart",
+    "live_chart line_chart spark_line",
     "chart chart_axis chart_legend chart_tooltip",
+    "chart_plot chart_label chart_reference chart_axis chart_legend chart_tooltip chart",
+    "bar_chart line_chart area_chart chart_plot chart_reference chart_label",
+    "pie_chart chart chart_legend chart_tooltip",
+    "chart_label chart_reference chart_axis",
     "chart bar_chart",
     "line_chart area_chart bar_chart",
     "bar_chart pie_chart",
@@ -2002,7 +2197,7 @@
       if (siblings?.size) {
         const links = [...siblings].map(other =>
           `<a href="${route(other)}/preview">${relatedLabels[other.module] || other.title}</a>`);
-        reader.querySelector(".description").insertAdjacentHTML("afterend",
+        reader.querySelector(".panels").insertAdjacentHTML("afterend",
           `<nav class="see-also" aria-label="See also"><span>See also</span>${links.join("")}</nav>`);
       }
       if (row.image)

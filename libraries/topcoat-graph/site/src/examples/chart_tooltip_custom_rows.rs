@@ -84,7 +84,8 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                         rows: rows,
                         x: if opens_left { band.start } else { band.start + band.size },
                         y: 50.0,
-                        opens_left: opens_left
+                        opens_left: opens_left,
+                        <small class="text-muted-foreground">"Compared with the previous week"</small>
                     )
                 }
             </div>

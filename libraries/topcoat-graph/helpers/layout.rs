@@ -45,6 +45,8 @@ pub struct Rect {
 /// A mark on the value axis.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tick {
+    /// Original numeric value, before formatting.
+    pub value: f64,
     /// Where the tick sits along the value axis, in plot coordinates: measured from
     /// the top for a vertical chart and from the left for a horizontal one.
     pub position: f64,
@@ -108,6 +110,8 @@ pub struct BarLayout {
     pub bands: Vec<Band>,
     /// Where the zero line sits along the value axis.
     pub zero: f64,
+    /// Shared scale for annotations and additional marks.
+    pub scale: Linear,
 }
 
 /// Lays out a bar chart with `category_count` categories.
@@ -188,6 +192,7 @@ pub fn bar_layout(category_count: usize, series: &[&[f64]], options: &BarOptions
 
     BarLayout {
         bars,
+        scale,
         ticks: axis.ticks,
         bands,
         zero: scale.map(0.0),
@@ -246,6 +251,8 @@ pub struct XyLayout {
     /// Where areas rest: the zero line, or the edge of the plot nearest zero when the
     /// axis does not include it.
     pub zero: f64,
+    /// Shared scale for annotations and additional marks.
+    pub scale: Linear,
 }
 
 /// Lays out a line or area chart with `category_count` categories.
@@ -313,6 +320,7 @@ pub fn xy_layout(category_count: usize, series: &[&[f64]], options: &XyOptions) 
 
     XyLayout {
         series: shapes,
+        scale,
         ticks: axis.ticks,
         bands,
         zero,
@@ -360,6 +368,7 @@ fn value_axis(extent: (f64, f64), tick_target: usize, integer: bool, vertical: b
         .values
         .iter()
         .map(|&value| Tick {
+            value,
             position: scale.map(value),
             label: ticks.label(value),
         })

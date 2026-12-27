@@ -1,24 +1,14 @@
+use super::{
+    chart::{ChartFormat, ChartSeries},
+    chart_plot::{Mark, chart_plot},
+    chart_reference::Reference,
+    topcoat_graph::{BarMode, Orientation},
+};
 use topcoat::{
     Result,
     context::Cx,
-    runtime::signal,
-    view::{Attributes, StaticClass, View, class, component, element_id, view},
+    view::{Attributes, View, component, view},
 };
-use super::topcoat_graph::{BarMode, BarOptions, Orientation, bar_layout, fmt::num};
-
-use super::{
-    chart::{ChartSeries, chart, chart_hit_bands, chart_table, series_color},
-    chart_axis::{chart_category_axis, chart_grid, chart_value_axis},
-    chart_legend::chart_legend,
-    chart_tooltip::{category_tooltips, chart_tooltip},
-};
-
-/// The plot and its two axes: labels in a gutter on the left and a row underneath,
-/// each sized by its content, with the plot taking the rest.
-const FRAME: StaticClass = class!(
-    "grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto]",
-    "gap-x-2 gap-y-1.5 py-1.5",
-);
 
 /// A bar chart: one bar per category, or several for several series.
 ///
@@ -71,119 +61,91 @@ pub async fn bar_chart(
     /// Show each series' name and color under the plot.
     #[default]
     legend: bool,
+    /// Fixed height in pixels. Zero uses the responsive shape.
+    #[default]
+    height: u32,
+    /// Width divided by height. Zero keeps the default shape.
+    #[default]
+    aspect_ratio: f64,
+    /// Fade in and transition compatible SVG updates unless reduced motion is requested.
+    #[default]
+    animated: bool,
+    /// Enable hover and keyboard tooltips.
+    #[default(true)]
+    tooltip: bool,
+    /// Provide checkboxes to hide and restore individual series or slices.
+    #[default]
+    interactive_legend: bool,
+    /// Display format for the axis, tooltip, labels and table.
+    #[default]
+    value_format: ChartFormat,
+    /// Show values on the marks.
+    #[default]
+    show_labels: bool,
+    /// Draw grid lines at each value tick.
+    #[default(true)]
+    grid: bool,
+    /// Render dashed grid lines.
+    #[default]
+    dashed_grid: bool,
+    /// Display the numeric axis.
+    #[default(true)]
+    value_axis: bool,
+    /// Display category names.
+    #[default(true)]
+    category_axis: bool,
+    /// Annotations in data coordinates, clipped to the plot.
+    #[default]
+    references: Vec<Reference>,
+    /// Draw a guide through the hovered category.
+    #[default]
+    crosshair: bool,
+    /// Stack positive values as shares of each category total.
+    #[default]
+    percentage: bool,
+    /// Corner radius in SVG plot units.
+    #[default]
+    radius: f64,
+    /// Fraction of the category band left empty between bars.
+    #[default(0.2)]
+    band_padding: f64,
+    /// Draw a muted track behind each bar.
+    #[default]
+    background: bool,
     /// Extra attributes for the chart's root `<div>` element.
     #[default]
     attrs: Attributes,
 ) -> Result<impl View> {
-    let values: Vec<&[f64]> = series.iter().map(|one| one.values.as_slice()).collect();
-    let options = BarOptions {
-        orientation,
-        mode,
-        integer_ticks,
-        ..Default::default()
-    };
-    let layout = bar_layout(categories.len(), &values, &options);
-    let vertical = orientation == Orientation::Vertical;
-    let colors: Vec<String> = series
-        .iter()
-        .enumerate()
-        .map(|(index, one)| series_color(index, one.color.as_deref()))
-        .collect();
-    let legend_items: Vec<(String, String)> = series
-        .iter()
-        .zip(&colors)
-        .map(|(one, color)| (one.name.clone(), color.clone()))
-        .collect();
-
-    // The hovered category. The browser owns this value, so it is only compared.
-    let hovered = signal(cx, || None::<usize>);
-    let tooltip_base = element_id(cx);
-    let tooltip_ids: Vec<String> = (0..categories.len())
-        .map(|index| format!("{tooltip_base}-{index}"))
-        .collect();
-    let tooltips = category_tooltips(&categories, &series, &colors, &layout.bands, orientation);
-
     Ok(view! {
-        chart(
-            label: label.clone(),
+        chart_plot(
+            marks: vec![Mark::Bar; series.len()],
+            label: label,
+            category_header: category_header,
+            categories: categories,
+            series: series,
+            orientation: orientation,
+            integer_ticks: integer_ticks,
+            label_every: label_every,
+            legend: legend,
+            height: height,
+            aspect_ratio: aspect_ratio,
+            animated: animated,
+            tooltip: tooltip,
+            interactive_legend: interactive_legend,
+            value_format: value_format,
+            show_labels: show_labels,
+            grid: grid,
+            dashed_grid: dashed_grid,
+            value_axis: value_axis,
+            category_axis: category_axis,
+            references: references,
+            crosshair: crosshair,
+            percentage: percentage,
+            radius: radius,
+            band_padding: band_padding,
+            background: background,
             attrs: attrs,
-            <div class=(FRAME)>
-                if vertical {
-                    chart_value_axis(
-                        ticks: layout.ticks.clone(),
-                        orientation: orientation
-                    )
-                } else {
-                    chart_category_axis(
-                        labels: categories.clone(),
-                        bands: layout.bands.clone(),
-                        orientation: orientation,
-                        label_every: label_every
-                    )
-                }
-                <div
-                    data-chart="plot"
-                    class="relative min-h-0"
-                    @mouseleave=$(|_e| hovered.set(None))
-                >
-                    chart_grid(ticks: layout.ticks.clone(), orientation: orientation)
-                    <svg
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                        class="absolute inset-0 size-full overflow-visible"
-                    >
-                        for bar in layout.bars {
-                            <rect
-                                x=(num(bar.rect.x))
-                                y=(num(bar.rect.y))
-                                width=(num(bar.rect.width))
-                                height=(num(bar.rect.height))
-                                style=(format!("fill:{}", colors[bar.series]))
-                            ></rect>
-                        }
-                    </svg>
-                    chart_hit_bands(
-                        hovered: hovered.clone(),
-                        labels: categories.clone(),
-                        tooltip_ids: tooltip_ids.clone(),
-                        orientation: orientation
-                    )
-                    for (index, tip) in tooltips.into_iter().enumerate() {
-                        chart_tooltip(
-                            hovered: hovered.clone(),
-                            index: index,
-                            id: tooltip_ids[index].clone(),
-                            title: tip.title,
-                            rows: tip.rows,
-                            x: tip.x,
-                            y: tip.y,
-                            opens_left: tip.opens_left
-                        )
-                    }
-                </div>
-                // The corner under the gutter.
-                <div></div>
-                if vertical {
-                    chart_category_axis(
-                        labels: categories.clone(),
-                        bands: layout.bands,
-                        orientation: orientation,
-                        label_every: label_every
-                    )
-                } else {
-                    chart_value_axis(ticks: layout.ticks, orientation: orientation)
-                }
-            </div>
-            if legend {
-                chart_legend(items: legend_items)
-            }
-            chart_table(
-                label: label,
-                category_header: category_header,
-                categories: categories,
-                series: series
-            )
+            stacked: mode == BarMode::Stacked
         )
     })
 }

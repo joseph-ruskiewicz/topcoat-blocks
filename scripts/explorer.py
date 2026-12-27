@@ -72,6 +72,8 @@ EXAMPLE_BLOCKS = {
     "branch_picker": ["copy_button", "message"],
     "conversation": ["message"],
     "prompt_file_upload": ["prompt_input"],
+    "chart_controls": ["bar_chart"],
+    "chart_export": ["bar_chart"],
     "chart_legend": ["chart"],
 }
 

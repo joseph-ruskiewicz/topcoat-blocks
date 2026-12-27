@@ -59,3 +59,9 @@ pub use layout::{
 pub use path::Curve;
 pub use pie::{PieOptions, Slice, pie_layout};
 pub use scale::Band;
+
+pub mod hierarchy;
+pub use hierarchy::TreeNode;
+
+/// Serve this asset once on pages with chart controls, live charts or export.
+pub const JS: &str = include_str!("../assets/graph.js");

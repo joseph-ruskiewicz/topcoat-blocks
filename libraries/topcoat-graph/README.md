@@ -2,7 +2,7 @@
 
 [Topcoat Blocks on GitHub](https://github.com/joseph-ruskiewicz/topcoat-blocks)
 
-Build bar, line, area and pie charts in Rust. [Topcoat](https://github.com/tokio-rs/topcoat)
+Build nineteen chart types in Rust. [Topcoat](https://github.com/tokio-rs/topcoat)
 renders the SVG, HTML labels and accessible data tables on the server. Add its browser
 runtime for tooltips on hover and keyboard focus.
 
@@ -32,6 +32,16 @@ Install [topcoat-blocks-cli](https://crates.io/crates/topcoat-blocks-cli) and ru
 cargo install topcoat-blocks-cli --locked
 topcoat-blocks add bar_chart
 ```
+
+### Distribution, progress and time series
+
+Use `histogram` for frequencies, `box_plot` for quartiles, `bullet_chart` for targets and `waterfall_chart` for signed changes. Pass daily counts to `calendar_heatmap` or trading periods to `candlestick_chart`.
+
+### Interactive charts
+
+Install `chart_controls` for a range brush, drag zoom and synchronized tooltips on category charts. Wrap a single figure in `chart_export` for SVG, PNG and CSV downloads. Use `live_chart` for a rolling series and call `TopcoatGraph.append(element, label, value)` on its wrapper as readings arrive.
+
+For these three components, serve `crate::components::topcoat_graph::JS` once as a deferred script alongside the Topcoat runtime. Call `TopcoatGraph.mount(document)` after dynamically adding charts.
 
 ### A bar chart
 
@@ -118,6 +128,26 @@ Only the tooltips and hover highlight are missing.
 | Name | What it is |
 | --- | --- |
 | `chart` | The frame every chart sits in: a named figure, the `ChartSeries` type, the `labels` helper, color defaults, the hidden data table and the hover targets. Every chart depends on it. |
+| `composed_chart` | Pair each series with one Mark in the same order. Show actual sales as bars and targets as a line. Use measures with the same units because all marks share one axis. |
+| `scatter_chart` | Use Point::new(x, y) for each observation. Group related points into a ScatterSeries. Enable bubbles and set Point::size to compare a third quantity by area. |
+| `radar_chart` | Choose at least three spokes and supply one value per category in clockwise order. Compare profiles using a consistent scale and category order. |
+| `radial_bar_chart` | Pass one named value per ring, starting with the outer ring. Set maximum to a shared goal, such as 100 for progress percentages. |
+| `funnel_chart` | List the stages in process order. Use conversion to show the share of initial visitors who reached each stage. Choose stepped for constant-width bars. |
+| `treemap` | Build groups with TreeNode::branch and terminal values with TreeNode::leaf. Compare rectangle areas for individual values or limit the depth to compare group totals. |
+| `sankey` | Supply one source, destination and positive amount per link. Reuse the same name to join flows at a node. Use distinct names for different stages and keep the graph acyclic. |
+| `sunburst_chart` | Pass the same TreeNode hierarchy as Treemap. Read from the center outward. Each sector divides its angle among its children according to their totals. |
+| `box_plot` | Compare the median and spread of each group. Values beyond the whiskers appear as dots. |
+| `bullet_chart` | Compare actual values with targets using bars and target markers. |
+| `calendar_heatmap` | Shade one month of daily observations. Pass values starting on day one. |
+| `candlestick_chart` | Plot open, high, low and close for each period with `Candle::new`. |
+| `histogram` | Bin numeric samples and show counts, percentages or cumulative totals. |
+| `waterfall_chart` | Add signed changes to a running balance. Use `None` for a subtotal. |
+| `live_chart` | Append readings to a bounded line or area chart. Pause and resume the display. |
+| `chart_controls` | Select a category range, zoom or link tooltips across charts. |
+| `chart_export` | Download a figure as SVG or PNG, or its selected table rows as CSV. |
+| `chart_plot` | Pair each series with `Mark::Bar`, `Mark::Line` or `Mark::Area` on a shared axis. |
+| `chart_label` | Position text at a point in the plot’s 0–100 coordinate space. |
+| `chart_reference` | Add a target line, shaded interval, event dot or error bar in data units. |
 | `chart_axis` | Value axis labels, category axis labels and grid lines. A long category label is cut off with an ellipsis. |
 | `chart_legend` | A color swatch and name per series or slice, wrapping onto more lines as needed. |
 | `chart_tooltip` | The panel shown for a hovered or focused category: its label, then a swatch, name and value per series. |
@@ -154,8 +184,8 @@ view! {
   side. It suits long labels.
 - `mode: BarMode::Stacked` stacks several series on each other instead of grouping them.
 - `attrs` sets attributes on the chart's root element. A chart is as wide as its container
-  with a 16:9 shape by default. For a fixed height, pass
-  `attrs: attributes! { class="aspect-auto h-64" }`. A pie chart is square, centered and at
+  with a 16:9 shape by default. For a fixed height, pass `height: 256`.
+  Use `aspect_ratio: 2.0` for a responsive 2:1 frame. A pie chart is square, centered and at
   most 18rem wide. To change its width, pass a different limit, such as `max-w-96`.
 - A missing value is `f64::NAN` (any non-finite number). A bar chart leaves a gap, a line
   breaks around it, and the tooltip leaves it out.
@@ -170,11 +200,21 @@ hidden from screen readers. The hover targets, one per category or pie slice, ar
 and keyboard-focusable, so Tab moves through them and shows each tooltip. A chart with 30
 categories adds 30 tab stops.
 
-Words a chart shows or announces all come from props, so an app can pass localized
-strings. Numbers are formatted by the components with a decimal point and no digit
-grouping. To change that in tooltips and the data table, edit `category_tooltips`,
-`chart_table` and the tooltip row in `pie_chart` in your copy. Axis tick labels come from
-the geometry module in `src/components/topcoat_graph/`.
+Set `value_format` to `ChartFormat::Currency("USD")`, `Decimal(2)`, `Compact`,
+`Percent` or `Custom(fn)` to format values across ticks, labels, tooltips and tables.
+Percent takes percentage points. For dates, format the category labels before rendering.
+
+## Combining marks
+
+Install `chart_plot` and follow the [mixed chart example](site/src/examples/chart_plot_mixed.rs).
+Supply one mark per series. Mixed plots use one vertical value axis. Use series in the
+same units. For independent drawings, use the [SVG layer example](site/src/examples/chart_plot_custom.rs).
+
+- `interactive_legend: true` lets readers hide individual series. The axis, stacks and table retain the full dataset.
+- `animated: true` fades the plot in and transitions compatible SVG geometry changes. Reduced motion disables those effects.
+- `percentage: true` converts nonnegative bar or area values to shares within each category. Negative inputs are skipped.
+- `range: true` fills between two area series. Missing values break the band.
+- `references` uses the existing value domain. See the [custom scale example](site/src/examples/chart_reference_custom.rs).
 
 ## Colors
 
