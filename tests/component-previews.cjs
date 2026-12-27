@@ -224,6 +224,11 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
             if (!empty) assert(await table.locator("tbody tr").count(), key);
           }
         }
+        if (key === "sources_chips") {
+          const favicon = content.locator("a img").first();
+          await favicon.waitFor();
+          await favicon.evaluate(img => img.decode());
+        }
         if (["accordion-open", "reasoning_open", "sources_open", "tool_call_open"].includes(key)) {
           const details = content.locator("details").first();
           const expanded = () => details.evaluate(node => node.open);

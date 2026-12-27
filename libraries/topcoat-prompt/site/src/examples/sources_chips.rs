@@ -11,9 +11,9 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         <div class="flex flex-wrap gap-2">
             source_chip(
-                href: "https://www.rust-lang.org/learn",
-                title: "Learn Rust",
-                description: "Books, courses and references for learning Rust.",
+                href: "https://doc.rust-lang.org/",
+                title: "Rust documentation",
+                description: "Guides, books and API references for Rust.",
                 show_favicon: true
             )
             source_chip(
