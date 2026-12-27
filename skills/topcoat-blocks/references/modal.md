@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_modal::CSS` as a stylesheet and `crate::compon
 
 ```rust
 use crate::components::confirm_modal::confirm_modal;
-use crate::components::topcoat_modal::*;
+use crate::components::topcoat_modal::Modal;
 let data = Modal::new("Review changes","Publish this draft?","The demo only records your selection.","Publish").unwrap();
 view! {
     confirm_modal(data: data)

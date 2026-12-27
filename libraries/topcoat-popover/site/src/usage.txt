@@ -1,4 +1,4 @@
-use crate::components::topcoat_popover::*;
+use crate::components::topcoat_popover::Popover;
 let data = Popover::new("Show details","Team plan","12 of 15 seats are assigned.","View seats").unwrap();
 // Inside view!
 action_popover(data: data)

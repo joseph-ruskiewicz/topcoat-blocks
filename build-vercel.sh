@@ -14,6 +14,7 @@ fi
 test -s dist/index.html
 python3 package-skills.py
 python3 scripts/build-docs.py
+TOPCOAT_EXPORT=1 TOPCOAT_PAGE_OUTPUT=dist target/debug/topcoat-blocks
 for demo in foundations layout diff sheet map notify dock filters tour terminal code files pivot metrics report gantt whiteboard media pdf image signature comments presence activity sidebar tabs breadcrumbs agent artifacts reasoning pricing cart checkout inbox mentions reactions modal drawer popover markdown slides canvas databuilder query inspector heatmap gauge sparkline select datepicker color auth settings onboarding timeline; do
     test -s "dist/$demo-embed.html"
     test -s "dist/$demo/$demo.js"
@@ -41,7 +42,7 @@ test -s dist/sales-dashboard.zip
 mkdir -p .vercel
 out=$(mktemp -d .vercel/build.XXXXXX)
 mkdir -p "$out/static/_topcoat/assets"
-cp vercel/config.json "$out/config.json"
+python3 scripts/routes.py > "$out/config.json"
 # Exclude the gallery build input and any standalone pages from older exports.
 python3 - "$out/static" <<'PYTHON'
 import json, shutil, sys

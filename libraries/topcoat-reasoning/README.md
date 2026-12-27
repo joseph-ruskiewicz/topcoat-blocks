@@ -20,7 +20,7 @@ topcoat-blocks add decision_log
 Import `crate::components::decision_log::decision_log`. Serve `crate::components::topcoat_reasoning::CSS` as a stylesheet and `crate::components::topcoat_reasoning::JS` as a deferred script. See the [demo routes](site/src/reasoning.rs).
 
 ```rust
-use crate::components::topcoat_reasoning::*;
+use crate::components::topcoat_reasoning::DecisionLog;
 let data = DecisionLog::new(&[("Decision","Add a second morning class."),("Evidence","Booking report shows 96% occupancy."),("Assumption","The instructor is available on Fridays.")]);
 // Inside view!
 decision_log(data: data)

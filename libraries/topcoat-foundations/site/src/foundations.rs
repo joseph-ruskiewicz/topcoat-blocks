@@ -3436,7 +3436,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                                     core: true,
                                     name: "separator",
                                     <div id="separator-default" data-example="Horizontal" class="w-full min-w-0">
-                                        <div class="w-full">
+                                        <div class="grid w-full gap-2">
                                             "Projects"
                                             separator()
                                             "Archive"

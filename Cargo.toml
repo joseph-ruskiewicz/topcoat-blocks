@@ -10,7 +10,6 @@ default = ["local"]
 local = [
     "dep:mime_guess",
     "dep:regex",
-    "dep:serde_json",
     "dep:topcoat-asset",
     "dep:graph-demo",
     "dep:prompt-demo",
@@ -30,7 +29,7 @@ local = [
 [dependencies]
 mime_guess = { version = "2", optional = true }
 regex = { version = "1", optional = true }
-serde_json = { version = "1", optional = true }
+serde_json = "1"
 topcoat-asset = { version = "0.12.1", features = ["bundler"], optional = true }
 graph-demo = { path = "libraries/topcoat-graph/site", optional = true }
 prompt-demo = { features = ["local-catalog"], path = "libraries/topcoat-prompt/site", optional = true }

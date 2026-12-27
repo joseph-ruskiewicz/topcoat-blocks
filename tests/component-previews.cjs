@@ -83,9 +83,32 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
             languageViews++;
           }
         } else if (tab === "usage") {
+          if (process.env.USAGE_DIR) {
+            const rust = await snippets(tab).evaluateAll(nodes => nodes
+              .filter(node => node.closest("[data-slot=code-block]").firstElementChild.firstElementChild.textContent === "rust")
+              .map(node => node.textContent));
+            assert(rust.length, "No Rust usage for " + path);
+            require("node:fs").writeFileSync(
+              require("node:path").join(process.env.USAGE_DIR, lib + "-" + id + ".json"), JSON.stringify(rust));
+          }
           const examples = [ref.usage, ...(ref.usageExamples || []).map(([, code]) => code)];
           for (const code of examples)
             assert.doesNotMatch(code, /(?:^|\s)(?:autofocus|checked|disabled|hidden|inert|open|required)=""/m);
+          // Foundations shares imports across variants. Other Rust examples stand alone.
+          const scopes = lib === "foundations" ? [blocks.join("\n")] : blocks;
+          for (const block of scopes) {
+            const rust = block.replace(/"(?:\\[\s\S]|[^"\\])*"|\/\/[^\n]*/g, "");
+            const imports = /^\s*use\s+[^;]+;/gm;
+            const body = rust.replace(imports, "");
+            for (const [statement] of rust.matchAll(imports)) {
+              assert.doesNotMatch(statement, /\*/, "Wildcard import in " + path);
+              for (const [name] of statement.trimStart().slice(3).matchAll(/\b\w+\b(?!\s*::)/g)) {
+                assert.match(body, new RegExp("\\b" + name + "\\b"), "Unused import " + name + " in " + path);
+              }
+              assert.doesNotMatch(statement, /::\{\s*[\w:*]+(?:\{[^{}]+\})?\s*,?\s*\}/,
+                "Redundant import braces in " + path + ": " + statement);
+            }
+          }
           const content = blocks.join("\n").toLowerCase();
           assert(content.includes(name) && /\w+\s*\(/.test(content), "Missing usage for " + name);
 

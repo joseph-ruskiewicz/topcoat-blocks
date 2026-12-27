@@ -1,4 +1,4 @@
-use crate::components::topcoat_reasoning::*;
+use crate::components::topcoat_reasoning::DecisionLog;
 let data = DecisionLog::new(&[("Decision","Add a second morning class."),("Evidence","Booking report shows 96% occupancy."),("Assumption","The instructor is available on Fridays.")]);
 // Inside view!
 decision_log(data: data)

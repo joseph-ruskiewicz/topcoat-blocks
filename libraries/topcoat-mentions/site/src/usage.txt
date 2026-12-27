@@ -1,4 +1,4 @@
-use crate::components::topcoat_mentions::*;
+use crate::components::topcoat_mentions::Directory;
 let data = Directory::new(&["alex","alina","casey","morgan","sam"]);
 // Inside view!
 mention_input(data: data)

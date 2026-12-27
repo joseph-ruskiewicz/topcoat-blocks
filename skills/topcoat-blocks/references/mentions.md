@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_mentions::CSS` as a stylesheet and `crate::com
 
 ```rust
 use crate::components::mention_input::mention_input;
-use crate::components::topcoat_mentions::*;
+use crate::components::topcoat_mentions::Directory;
 let data = Directory::new(&["alex","alina","casey","morgan","sam"]);
 view! {
     mention_input(data: data)

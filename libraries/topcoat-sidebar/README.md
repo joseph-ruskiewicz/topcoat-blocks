@@ -20,7 +20,7 @@ topcoat-blocks add side_nav
 Import `crate::components::side_nav::side_nav`. Serve `crate::components::topcoat_sidebar::CSS` as a stylesheet and `crate::components::topcoat_sidebar::JS` as a deferred script. See the [demo routes](site/src/sidebar.rs).
 
 ```rust
-use crate::components::topcoat_sidebar::*;
+use crate::components::topcoat_sidebar::Sidebar;
 let data = Sidebar::new(&[("Overview","12 projects in progress"),("Inbox","3 requests need a reply"),("Reports","Weekly summary ready")],0).unwrap();
 // Inside view!
 side_nav(data: data)

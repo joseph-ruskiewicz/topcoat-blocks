@@ -1,4 +1,4 @@
-use crate::components::topcoat_agent::*;
+use crate::components::topcoat_agent::AgentRun;
 let data = AgentRun::new(&["Read project notes","Group action items","Draft a weekly update"]);
 // Inside view!
 agent_run(data: data)

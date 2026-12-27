@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_inbox::CSS` as a stylesheet and `crate::compon
 
 ```rust
 use crate::components::message_inbox::message_inbox;
-use crate::components::topcoat_inbox::*;
+use crate::components::topcoat_inbox::Inbox;
 let data = Inbox{messages:vec![("Design review".into(),"Can we move the review to Thursday?".into(),true),("Weekly report".into(),"Traffic is up 8% this week.".into(),false),("Artwork".into(),"Your prints are ready.".into(),true)]};
 view! {
     message_inbox(data: data)

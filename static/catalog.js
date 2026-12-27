@@ -4,32 +4,7 @@
   const cards = root.querySelector("#cards");
   const more = root.querySelector("#more");
   const filters = [...root.querySelectorAll("[data-category]")];
-  const groups = {
-    foundations: "foundations",
-    forms:
-      "select calendar datepicker color forms auth settings upload onboarding signature",
-    navigation: "breadcrumbs command sidebar tabs tour tree",
-    data: "grid filters databuilder query inspector pivot sheet report files",
-    charts: "graph gauge heatmap metrics sparkline map gantt",
-    layout: "layout dock drawer popover modal",
-    feedback: "notify reactions",
-    editors:
-      "flow editor code diff markdown slides canvas image media pdf terminal whiteboard",
-    ai: "prompt agent artifacts reasoning",
-    commerce: "pricing cart checkout",
-    collaboration: "activity comments presence mentions inbox kanban timeline",
-  };
-  const special = {
-    input_otp: "OTP input",
-    json_inspector: "JSON inspector",
-    kbd: "Keyboard shortcut",
-    pdf_viewer: "PDF viewer",
-    spark_line: "Sparkline",
-    heat_map: "Heatmap",
-    side_nav: "Side navigation",
-    textarea: "Text area",
-    menubar: "Menu bar",
-  };
+  const { groups, special, featured, docLinks, guides, order } = JSON.parse(document.getElementById("navigation-data").textContent);
   const human = (id) =>
     special[id] || (id[0].toUpperCase() + id.slice(1)).replaceAll("_", " ");
   const entries = [];
@@ -47,7 +22,7 @@
       builtin,
       customized: foundation && !builtin && uiNames.has(id),
       group,
-      title: module === "foundation_select" ? "Select (Foundations)" : human(id),
+      title: special[module] || human(id),
       demo: `/${lib}`,
       code: `/code/${{ graph: "forecast", prompt: "prompt" }[lib] || "topcoat-" + lib}.html`,
       command: (builtin ? "topcoat ui add " : "topcoat-blocks add ") + module,
@@ -59,20 +34,6 @@
     if (!entries.some(row => row.lib === "foundations" && row.id === id))
       add("foundations", id, true);
   }
-  const featured = [
-    "select",
-    "area_chart",
-    "date_picker",
-    "data_grid",
-    "prompt_input",
-    "slider",
-    "kanban_board",
-    "color_picker",
-    "bar_chart",
-    "file_upload",
-    "tab_group",
-    "command_palette",
-  ];
   function rank(row) {
     const i = featured.indexOf(row.id);
     return row.builtin || row.customized || i < 0 ? featured.length : i;
@@ -741,7 +702,7 @@
   groupsByName.set("favorites", "Favorites");
   const sectionRows = key => all.filter(row => row.group === key)
     .sort((a, b) => a.title.localeCompare(b.title));
-  const catalogSections = Object.keys(groups).flatMap(sectionRows);
+  const catalogSections = order.flatMap(sectionRows);
   const route = (row) =>
     row.image ? `/templates/${row.id}` : `/components/${row.lib}/${row.id}`;
   const modulePath = (row) => `/modules/${row.lib}/${row.id}`;
@@ -883,12 +844,6 @@
       } else link.removeAttribute("aria-current");
     }
   }
-  const docLinks = {
-    start: "Getting started",
-    install: "Installation",
-    skill: "Agent skill",
-    themes: "Theming",
-  };
   const docMenu = document.createElement("div");
   docMenu.className = "doc-menu";
   docMenu.innerHTML = Object.entries(docLinks)
@@ -1020,7 +975,6 @@
     panel.append(frame);
     return frame;
   }
-  const cargo = "cargo install topcoat-blocks-cli --locked";
   function docs(topic) {
     if (!Object.hasOwn(docLinks, topic)) topic = "start";
     title.textContent = docLinks[topic];
@@ -1029,55 +983,21 @@
         "aria-current",
         a.pathname === "/docs/" + topic ? "page" : "false",
       );
-    const panel = document.createElement("div");
-    panel.className = "prose";
-    reader.append(panel);
-    if (topic === "install") {
-      panel.innerHTML =
-        "<p>Install the CLI once, then choose the blocks to add to your project.</p>";
-      panel.append(copyable(cargo));
-      panel.insertAdjacentHTML("beforeend", '<p>Starting in 0.1.10, <code>topcoat-blocks upgrade</code> updates the CLI and the <a href="/docs/skill">shared agent skill</a>.</p>');
-      embed(panel, "/topcoat-blocks", "Install builder", "guide");
-    } else if (topic === "themes") {
-      panel.innerHTML =
-        "<p>Choose colors and a corner radius, then export the theme for your project.</p>";
-      embed(panel, "/themes?library=select", "Theme editor", "studio");
-    } else if (topic === "skill") {
-      panel.innerHTML =
-        "<p>Install the shared Topcoat Blocks skill for Codex, Claude Code and Antigravity CLI. Use Install agent skill above to select just one client.</p>";
-      panel.append(
-        copyable(
-          "curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global",
-        ),
-      );
-      panel.insertAdjacentHTML("beforeend",
-        "<h2>Automatic updates</h2><p>With CLI 0.1.10 or later, upgrade the CLI and refresh your shared skill together.</p>");
-      panel.append(copyable("topcoat-blocks upgrade", "sh"));
-      panel.insertAdjacentHTML("beforeend",
-        "<p>After a direct Cargo upgrade, the next CLI command checks the shared skill offline. The CLI leaves project skills and edited files untouched.</p>");
-      panel.insertAdjacentHTML(
-        "beforeend",
-        '<a href="/install.sh">Inspect installer</a> · <a href="/skills/topcoat-blocks.zip">Download ZIP</a>',
-      );
-    } else {
-      panel.innerHTML =
-        '<p>Browse the <a href="/components">component gallery</a> to preview a block, see its Rust API and copy its install command.</p><h2>Start a Topcoat app</h2>';
-      panel.append(
-        copyable(
-          "topcoat new demo --minimal --ui --interaction topcoat --tailwind --icons iconify\ncd demo",
-        ),
-      );
-      panel.insertAdjacentHTML(
-        "beforeend",
-        "<h2>Add a block</h2><p>Install the CLI once. Run the add command in your app directory to get editable Rust files in <code>src/components</code>.</p>",
-      );
-      panel.append(
-        copyable(cargo + "\ntopcoat-blocks add select\ntopcoat dev"),
-      );
-      panel.insertAdjacentHTML(
-        "beforeend",
-        '<p>See <a href="/components/select/select/usage">Select usage</a> for the component example. Use <code>topcoat-blocks add input input_group</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href="/docs/skill">Set up an agent skill</a> · <a href="/docs/themes">Customize a theme</a></p>',
-      );
+    let panel = reader.querySelector(`[data-guide="${topic}"]`);
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.className = "prose";
+      panel.dataset.guide = topic;
+      panel.innerHTML = guides[topic];
+      reader.replaceChildren(panel);
+    }
+    for (const pre of panel.querySelectorAll("pre:not([data-slot] pre)"))
+      pre.replaceWith(copyable(pre.textContent));
+    const frame = panel.querySelector("iframe");
+    if (frame) {
+      frame.onload = () => syncFrame(frame);
+      if (frame.contentDocument?.readyState === "complete" && frame.contentDocument.URL !== "about:blank")
+        syncFrame(frame);
     }
   }
 
@@ -1281,17 +1201,21 @@
         : native
           ? `/${row.lib}/docs/${row.id.replace(/^prompt_file_upload$/, "file_upload")}`
           : `${row.demo}?embed=1`;
-    const frame = embed(
+    // Keep the server's iframe alive, including any early focus or interaction.
+    const existing = panel.querySelector("iframe");
+    const frame = existing || embed(
       panel,
       url,
       row.title + " preview",
       foundation ? "control" : row.image ? "app" : "demo",
     );
+    if (existing) frame.onload = () => syncFrame(frame);
     if (row.lib === "grid" || row.lib === "calendar") {
       // Both native GET submissions and AJAX updates rebuild the query from the form.
-      frame.addEventListener("load", () => {
-        frame.contentDocument?.addEventListener("formdata", event => event.formData.set("embed", "1"));
-      });
+      const keepEmbedded = event => event.formData.set("embed", "1");
+      const bindForm = () => frame.contentDocument?.addEventListener("formdata", keepEmbedded);
+      bindForm();
+      frame.addEventListener("load", bindForm);
     }
     if (row.lib === "select") {
       frame.onload = () => {
@@ -1347,10 +1271,15 @@
       picker.onchange = focusExample;
       frame.onload = focusExample;
     }
-    frame.addEventListener("load", () => {
+    const log = () => {
       panel.querySelector(".preview-events")?.remove();
       previewLog(frame, row);
-    });
+    };
+    frame.addEventListener("load", log);
+    if (existing && frame.contentDocument?.readyState === "complete" && frame.contentDocument.URL !== "about:blank") {
+      frame.onload();
+      log();
+    }
     if (row.command) {
       const label = document.createElement("h2");
       label.textContent = "Installation";
@@ -1363,142 +1292,142 @@
   // Keep the installation instructions and the examples paired with each API.
   const foundationGuides = {
     accordion: {
-      imports: "accordion::*",
+      imports: "accordion::{accordion, accordion_content, accordion_item, accordion_trigger}",
       usage: "Set <code>open: true</code> on the item readers should see first. Give mutually exclusive items the same <code>name</code>. Leave it off to let readers compare answers side by side.",
       api: "The open flag on accordion_item defaults to false. Set name on each item to group related disclosures. Items sharing a nonempty name allow only one open panel. The accordion_trigger helper renders the summary and should come first.",
     },
     alert: {
-      imports: "alert::*, button::*",
+      imports: "alert::{alert, alert_description, alert_title, AlertVariant}, button::{button, ButtonType, ButtonVariant}",
       usage: "Use a persistent notice for feedback that needs attention. The dismiss example announces a saved draft and returns focus to Save draft.",
       api: "The variant defaults to AlertVariant::Neutral. Use Destructive for errors. The alert_title and alert_description helpers accept child content and attributes. Set a live region explicitly for announcements. Use hidden=(true) in attrs to hide a notice until an action reveals it.",
       extra: "topcoat-blocks add button",
     },
     aspect_ratio: {
-      imports: "aspect_ratio::*",
+      imports: "aspect_ratio::aspect_ratio",
       usage: "Set the parent width and use object-cover to crop the image. Replace the demo URL and describe meaningful images. Use empty alt text for decoration.",
       api: "width and height default to 16 and 9. Both are positive ratio terms, with zero clamped to one. A 320px wide default frame is 180px tall.",
     },
     badge: {
-      imports: "badge::*, spinner::*",
+      imports: "badge::{badge, badge_variants, BadgeVariant}, spinner::spinner",
       usage: "Pair a short status with a decorative icon. For navigation, apply the badge classes to an anchor with a real destination.",
       api: "The default variant is BadgeVariant::Primary. The badge_variants helper returns the classes for a given variant. Secondary, Outline and Destructive are alternatives to the default appearance.",
       extra: "topcoat-blocks add spinner",
     },
     breadcrumb: {
-      imports: "breadcrumb::*, dropdown_menu::*",
+      imports: "breadcrumb::{breadcrumb, breadcrumb_ellipsis, breadcrumb_item, breadcrumb_link, breadcrumb_list, breadcrumb_page, breadcrumb_separator}, dropdown_menu::{dropdown_menu, dropdown_menu_content, dropdown_menu_item, dropdown_menu_trigger}",
       usage: "Mark the current page once. Collapse intermediate levels into a menu and keep decorative separators out of the accessible name.",
       api: "Pass href and an optional target to breadcrumb_link. breadcrumb_list groups items. Use breadcrumb_link for ancestors, breadcrumb_page for the current location and breadcrumb_ellipsis inside a named menu trigger. The example applies inert=(true) to the inactive page so its links stay out of the tab order.",
       extra: "topcoat-blocks add dropdown_menu",
     },
     collapsible: {
-      imports: "collapsible::*",
+      imports: "collapsible::collapsible",
       usage: "Use the native summary to expand a section. When a second button controls it, listen for toggle so both controls stay in sync.",
       api: "The required title supplies the summary text. Pass open: true to start expanded. A nested checkbox has its own checked state. The native details element emits toggle when its state changes. Use attrs for an id and nest additional panels in the child content.",
     },
     dialog: {
-      imports: "dialog::*",
+      imports: "dialog::{dialog, dialog_content}",
       usage: "Call showModal() on a closed dialog. Focus the first editable field, keep actions visible during scrolling and restore focus to the opener on close.",
       api: "Set label to name the dialog or use aria-labelledby in attrs to reference a heading. The required open argument accepts a boolean or a runtime expression. Wrap the panel in dialog_content. Put autofocus=(true) on the control that should receive focus when the dialog opens. A form with method=dialog sets the dialog’s returnValue to the submit button’s value.",
     },
     direction: {
-      imports: "direction::*",
+      imports: "direction::direction",
       usage: "Wrap related controls together. Set lang separately for pronunciation and check directional icons alongside text entry.",
       api: "rtl defaults to false. A nested direction with rtl set to false restores left-to-right order for codes inside a right-to-left section.",
     },
     kbd: {
-      imports: "kbd::*, tooltip::*, input_group::*, input::*",
+      imports: "kbd::{kbd, kbd_group}, tooltip::{tooltip, tooltip_content}, input_group::{input_group, input_group_addon, InputGroupAlign}, input::{input, InputType}",
       usage: "Keep a readable action name next to the key hint. The slash shortcut skips editable fields so typing stays uninterrupted.",
       api: "kbd and kbd_group render key labels. Register shortcuts separately and set aria-keyshortcuts on the action. In the search example, hidden=(true) hides the input until the shortcut runs.",
       extra: "topcoat-blocks add tooltip input_group input",
     },
     label: {
-      imports: "label::*, checkbox::*",
+      imports: "label::label, checkbox::checkbox",
       usage: "Click the label to focus a text field or toggle a checkbox. Keep the label next to its control or wrap the control directly.",
       api: "Set <code>for_id</code> to match the input’s <code>id</code>. A wrapping label associates its nested control without an id.",
       extra: "topcoat-blocks add checkbox",
     },
     pagination: {
-      imports: "pagination::*",
+      imports: "pagination::{pagination, pagination_content, pagination_item, pagination_link, pagination_next, pagination_previous}",
       usage: "Provide real page URLs in your app. The preview switches pages locally and removes href from unavailable arrows.",
       api: "pagination_link uses active to mark the current page. Set href on links and arrows. Set disabled: true at a boundary to omit the destination and mark the link unavailable.",
     },
     popover: {
-      imports: "foundation_popover::*, floating::FloatingAlign",
+      imports: "foundation_popover::{popover, popover_content, popover_trigger}, floating::FloatingAlign",
       usage: "Match the trigger target to the panel id. Focus the project name on open and use Escape to cancel changes.",
       api: "Set label on popover_content. Match the trigger’s target to the content’s id. The panel defaults to FloatingSide::Bottom and FloatingAlign::Center. Use Start or End to align an edge with the trigger. Put autofocus=(true) and required=(true) on the project input to focus it and require a value.",
     },
     progress: {
-      imports: "progress::*",
+      imports: "progress::progress",
       usage: "Label the task, show the amount completed and omit value when the total is unknown. The interactive example advances in quarters.",
       api: "Use label for an accessible task name. The value is the completed amount out of max, which defaults to 100. An omitted value is indeterminate. Zero means work has yet to start.",
     },
     scroll_area: {
-      imports: "scroll_area::*",
+      imports: "scroll_area::scroll_area",
       usage: "Constrain the viewport and let its children exceed it along the intended axes. Focus the area and use arrow keys to scroll or Tab to leave.",
       api: "label names the focusable region. Use attrs to set width and height. Content dimensions determine which axes scroll.",
     },
     separator: {
-      imports: "separator::*",
+      imports: "separator::{separator, SeparatorOrientation}",
       usage: "Separate groups of related actions. Hide purely decorative lines from assistive technology.",
       api: "SeparatorOrientation::Vertical needs a parent with height. The default horizontal line spans its container.",
     },
     sheet: {
-      imports: "sheet::*",
+      imports: "sheet::{sheet, sheet_content, SheetSide}",
       usage: "Open a panel from the edge closest to the action. Keep the close control above a scrollable body and name icon buttons.",
       api: "Pass label to name the sheet. The required open argument accepts a boolean or runtime expression. Use autofocus=(true) on the initial focus target inside the sheet. The side on sheet_content defaults to SheetSide::Right and also accepts Left, Top or Bottom.",
     },
     sidebar: {
-      imports: "foundation_sidebar::*",
+      imports: "foundation_sidebar::{sidebar, sidebar_content, sidebar_menu, sidebar_menu_button, sidebar_menu_item, sidebar_menu_sub, sidebar_menu_sub_button, sidebar_menu_sub_item, sidebar_provider, sidebar_trigger, SidebarCollapsible}",
       usage: "Try Alt+B to toggle the navigation. Keep labels accessible in icon mode and restore focus after dismissing the mobile drawer.",
       api: "Use href on sidebar_menu_sub_button for nested destinations. The sidebar starts open on desktop and closed on mobile. The side defaults to Left. SidebarCollapsible defaults to Offcanvas and also accepts Icon or None. Pass drawer attributes through sheet_attrs. Set autofocus=(true) on the mobile close button to focus it when the drawer opens.",
     },
     skeleton: {
-      imports: "skeleton::*",
+      imports: "skeleton::skeleton",
       usage: "Reserve the final layout while content loads. Replace the placeholders and clear aria-busy when the data arrives.",
       api: "Use attrs to set the size and corner radius of each skeleton. Hide decorative shapes and put the busy state on the containing region.",
     },
     spinner: {
-      imports: "spinner::*, button::*, input_group::*, input::*, badge::*",
+      imports: "spinner::spinner, button::{button, ButtonType}, input_group::{input_group, input_group_addon, InputGroupAlign}, input::{input, InputType}, badge::{badge, BadgeVariant}",
       usage: "Use a single status message for loading. Hide the icon from assistive technology when the adjacent text already describes the work.",
       api: "The size defaults to Length::em(1.0) and the accessible label defaults to “Loading”. Use decorative: true when surrounding text announces the status. Pass loading: true to the button to prevent repeat submissions.",
       extra: "topcoat-blocks add button input_group input\ntopcoat ui add badge",
     },
     table: {
-      imports: "table::*, badge::*",
+      imports: "table::{table, table_body, table_caption, table_cell, table_footer, table_head, table_header, table_row, TableScope}, badge::{badge, BadgeVariant}",
       extra: "topcoat ui add badge",
       usage: "Use a caption and column headers for readable data. On small screens, scroll the table inside its own region. For sorting or filtering, see Data Grid.",
       api: "Compose table_header, table_body and an optional table_footer with rows. Use label on a table without a caption. Set scope on header cells with TableScope::Row, Col, RowGroup or ColGroup. Use rowspan and colspan on table_cell to span multiple rows or columns.",
     },
     textarea: {
-      imports: "textarea::*, field::*",
+      imports: "textarea::textarea, field::{field, field_description, field_label}",
       usage: "Use <code>disabled: true</code> for archived notes and <code>required: true</code> for a message that cannot be empty. Connect instructions or validation errors with aria-describedby. Enter adds a line break. The submit button sends the full value to the local preview.",
       api: "The disabled and required flags default to false. Disabled fields are omitted from submission. Required fields need a value. Use name, rows, maxlength and placeholder to configure the field. Use readonly for selectable text that still submits. Set invalid to expose an error. Supply initial text as child content and read the live value from the form.",
       extra: "topcoat-blocks add field",
     },
     typography: {
-      imports: "typography::*",
+      imports: "typography::typography",
       usage: "Wrap article content in a single reading column. Keep headings in order and allow wide tables and code samples to scroll within the text.",
       api: "typography styles its children. Use semantic headings, lists, blockquote, pre and table elements. Change the column width through attrs.",
     },
     alert_dialog: {
-      imports: "alert_dialog::*, dialog::*",
+      imports: "alert_dialog::{alert_dialog, alert_dialog_actions, alert_dialog_media}, dialog::{dialog_content, dialog_description, dialog_header, dialog_title}",
       usage: "Open the dialog with showModal(). Use method=dialog actions and check returnValue on close. Only confirm should apply a destructive change. Reset the value before reopening.",
       api: "Pass label to name the alert dialog. The required open argument controls visibility. Set compact to true for a narrower panel. The alert_dialog_actions helper requires confirm text and defaults the cancel label to “Cancel”. Cancel receives initial focus. The buttons set returnValue to cancel or confirm.",
       install: "Includes Dialog. The examples simulate confirmation without changing data.",
     },
     avatar: {
-      imports: "avatar::*",
+      imports: "avatar::{avatar, avatar_count, avatar_fallback, avatar_group, avatar_image, avatar_status, AvatarSize}",
       usage: "Give the avatar one accessible name and leave its image alt empty when the wrapper already supplies it. The shared script hides unavailable images so the initials remain visible.",
       api: "Pass label to name the avatar as an image. Pass src and alt to avatar_image. AvatarSize defaults to Md and also accepts Sm and Lg. avatar_group takes a label and children. avatar_count describes the number of additional members. avatar_status takes a label and optional away flag.",
       install: "Replace the example photo with your own image.",
     },
     calendar: {
-      imports: "calendar::*",
+      imports: "calendar::{calendar, calendar_day, calendar_preset, CalendarMode}",
       usage: "Choose single, multiple or range selection. Pass ISO dates, use calendar_day for custom cells and calendar_preset for shortcuts relative to today.",
       api: "CalendarMode defaults to Single and also accepts Multiple and Range. Pass selected as comma-separated ISO dates. min, max, disabled_dates and disable_weekends also apply to presets. months accepts 1 or 2. week_start uses 0 for Sunday. time_zone takes an IANA zone for today and presets, falling back to local time. The start and optional end of calendar_preset are signed day offsets. Read event.detail.dates on calendarchange or use new FormData(form).getAll(name). Arrow keys move by day or week and Page Up or Down changes the month.",
     },
     card: {
-      imports: "card::*",
+      imports: "card::{card, card_action, card_content, card_description, card_footer, card_header, card_title}",
       usage: "Place card_action in the header beside the title and description. Put the main view in card_content and related controls in card_footer. Replace the image URL with your own asset.",
       api: "compact defaults to false. Set it to true for tighter padding and gaps. card_action accepts child content and attrs. Use a named button for an icon-only action.",
     },
@@ -1510,35 +1439,35 @@
       extra: "topcoat ui add badge\ntopcoat-blocks add toggle progress",
     },
     context_menu: {
-      imports: "context_menu::*",
+      imports: "context_menu::{context_menu, menu_action, menu_group, menu_submenu}",
       usage: "Right-click, tap or press Shift+F10. Use the actions slice for plain labels or compose menu_action children for stable values, icons and state.",
       api: "menu_action accepts value, label, shortcut, disabled, destructive and optional icon content. Use checked: Some(false) for a checkbox or set radio_group for exclusive choices. menu_group names a section. menu_submenu nests actions. A shortcut such as Alt+S runs while the menu has focus. Listen for menuaction detail.value, action, menu and checked.",
     },
     menubar: {
-      imports: "menubar::*, context_menu::*",
+      imports: "menubar::{menubar, menubar_menu}, context_menu::{menu_action, menu_group, menu_submenu}",
       usage: "Use the menus slice for simple commands. Compose menubar_menu with shared menu_action, menu_group and menu_submenu helpers for more control. Arrow keys navigate. Escape closes one level.",
       api: "menubar_menu takes a label and children. The included <a href='/components/foundations/context_menu/api'>Context Menu helpers</a> support icons, focused keyboard shortcuts, disabled, checked and radio_group. menuaction bubbles with detail.menu, action, value and checked.",
       install: "Includes the Context Menu helpers.",
     },
     empty: {
-      imports: "empty::*, avatar::*",
+      imports: "empty::{empty, empty_actions, empty_header, empty_media}, avatar::{avatar, avatar_fallback}",
       usage: "Pass title and description for a simple notice. For a custom layout, order empty_media, empty_header and empty_actions inside empty.",
       api: "The empty helper renders nonempty title and description strings before its children. For a custom layout, empty_media, empty_header and empty_actions each accept attrs and child content.",
       install: "The team example also uses Avatar.", extra: "topcoat-blocks add avatar",
     },
     item: {
-      imports: "item::*, avatar::*",
+      imports: "item::{item, item_actions, item_content, item_group, item_media, ItemSize, ItemVariant}, avatar::{avatar, avatar_fallback}",
       usage: "Start with title and description or supply media, content and actions. Put the link inside item_content so the trailing button stays independently focusable.",
       api: "ItemSize accepts Sm, Md (default) and Lg. ItemVariant accepts Plain, Outline (default) and Muted. item_group stacks rows. item_media, item_content and item_actions accept child content and attrs.",
       install: "The media example also uses Avatar.", extra: "topcoat-blocks add avatar",
     },
     slider: {
-      imports: "slider::*",
+      imports: "slider::{range_slider, slider}",
       usage: "Use slider for one value. Use range_slider with two names and starting values for an interval. Each thumb is independently focusable and submits its own value.",
       api: "range_slider takes names and values as pairs ordered lower then upper. Both sliders default to min 0, max 100 and step 1. The disabled and vertical flags default to false. The range clamps crossing thumbs. Use input for live updates and change for committed values.",
     },
     toast: {
-      imports: "toast::*",
+      imports: "toast::{toast, toast_trigger, ToastKind}",
       usage: "Pass trigger and message together or target a separate region with toast_trigger. For async work, dispatch toastshow to update the same status region. Listen for toastaction to handle Undo.",
       api: "ToastKind defaults to Info and also supports Success, Error and Loading. duration_ms defaults to 5000. A duration of zero or the Loading kind keeps the toast open. Set action for a button. toastshow accepts detail.message, kind (lowercase), duration in milliseconds and action. toasthide dismisses it. toastdismiss reports detail.reason and toastaction reports detail.action.",
     },
@@ -1699,6 +1628,31 @@
     }
   }
 
+  // Foundations snippets share one import block and sit inside an existing view!.
+  function foundationImports(imports, usage) {
+    const paths = imports.split(/, (?=\w+::)/);
+    const lines = paths.map(path => {
+      const statement = "use crate::components::" + path + ";";
+      if (statement.length <= 100) return statement;
+      return statement.replace(/\{(.+)\}/, (_, names) => {
+        const rows = [];
+        for (const name of names.split(", ")) {
+          if (!rows.length || rows.at(-1).length + name.length > 94) rows.push("    " + name + ",");
+          else rows[rows.length - 1] += " " + name + ",";
+        }
+        return "{\n" + rows.join("\n") + "\n}";
+      });
+    });
+    const code = usage.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*/g, "");
+    const icons = [];
+    if (/\bicon\s*\(/.test(code)) icons.push("icon");
+    if (/\biconify_icon!/.test(code)) icons.push("iconify::iconify_icon");
+    if (icons.length)
+      lines.push("use topcoat::icon::" + (icons.length === 1 ? icons[0] : "{" + icons.join(", ") + "}") + ";");
+    if (/\battributes!/.test(code)) lines.push("use topcoat::view::attributes;");
+    return copyable(lines.join("\n"), "rust");
+  }
+
   function usage(row, ref, panel) {
     const heading = document.createElement("h2");
     heading.textContent = row.title + " in Rust";
@@ -1714,34 +1668,34 @@
     if (actionExamples) {
       const [guide, imports] = guideInfo ? [guideInfo.usage, guideInfo.imports] : {
         select: ['Use select for native options. Use custom_select with select_option for icons, groups and rich labels. Include <code>&lt;span data-value=""&gt;&lt;/span&gt;</code> inside a custom trigger for the selected label.', "foundation_select::{select, custom_select, select_trigger, select_option, select_group}"],
-        combobox: ["Use select_option and select_group to build a searchable list. Set multiple to collect several values under one name. Only the Input Group example needs input_group.", "combobox::combobox, foundation_select::{select_group, select_option}, input_group::*"],
+        combobox: ["Use select_option and select_group to build a searchable list. Set multiple to collect several values under one name. Only the Input Group example needs input_group.", "combobox::combobox, foundation_select::{select_group, select_option}, input_group::{input_group, input_group_addon, input_group_control, InputGroupAlign}"],
         button: [
           'Choose a variant and size, then pass text or an icon as children. Give icon-only buttons an <code>aria-label</code>. Use <code>button_type: ButtonType::Button</code> inside forms for actions, or <code>ButtonType::Submit</code> to submit. Use an anchor with <code>button_variants</code> for navigation.',
-          "button::*, spinner::spinner",
+          "button::{button, button_variants, ButtonSize, ButtonType, ButtonVariant}, spinner::spinner",
         ],
         button_group: [
           'Give related actions a shared label. Set the size on each button. Place menu and popover triggers inside the group and their panels outside it. Nest groups to separate sets of actions. For persistent selections, use Toggle Group.',
-          "button::*, button_group::*, checkbox::checkbox, dropdown_menu::*, floating::FloatingAlign, foundation_popover::*, foundation_select::select, input::{input, InputType}, input_group::*",
+          "button::{button, button_variants, ButtonSize, ButtonType, ButtonVariant}, button_group::{button_group, button_group_separator, button_group_text, ButtonGroupOrientation}, checkbox::checkbox, dropdown_menu::{dropdown_menu_content, dropdown_menu_item, dropdown_menu_trigger}, floating::FloatingAlign, foundation_popover::{popover_content, popover_trigger}, foundation_select::select, input::{input, InputType}, input_group::{input_group, input_group_addon, input_group_copy_button, InputGroupAlign}",
         ],
         checkbox: [
           'Set <code>checked: true</code> for an initial selection. Use <code>required: true</code> for consent. Give the input a label. Use <code>indeterminate: true</code> for a partial selection. Checkbox Group maintains the parent state automatically for lists and tables.',
-          "checkbox::checkbox, checkbox_group::checkbox_group, field::*",
+          "checkbox::checkbox, checkbox_group::checkbox_group, field::{field, field_choice, field_content, field_description, field_error, field_label, FieldOrientation}",
         ],
         checkbox_group: [
           'Give each checkbox a distinct value. Pass a shared name to the group and read selections with <code>new FormData(form).getAll(name)</code>. Add an unnamed checkbox with <code>select_all: true</code> for a parent that reflects all enabled children.',
-          "checkbox::checkbox, checkbox_group::checkbox_group, field::*",
+          "checkbox::checkbox, checkbox_group::checkbox_group, field::{field_choice, field_description}",
         ],
         radio_group: [
           'Use one name per group. Pass <code>value</code> and label content directly to each item. Set checked for the initial choice or disabled for unavailable items. For a choice card or an external label, pass the native value inside <code>attrs</code> instead. Group defaults and form reset use the shared script.',
-          "radio_group::*, field::*",
+          "radio_group::{radio_group, radio_group_item, RadioGroupOrientation}, field::{field_choice, field_description, field_error, field_legend, field_set}",
         ],
         switch: [
           'Use a switch for a setting that takes effect immediately. Pass <code>checked</code> for an initial on state and listen for <code>change</code> to read <code>event.target.checked</code>. Set value to control what a checked switch submits.',
-          "switch::{switch, SwitchSize}, field::*",
+          "switch::{switch, SwitchSize}, field::{field, field_choice, field_content, field_description, field_error, field_label, FieldOrientation}",
         ],
         field: [
           'Wrap one control and its text in <code>field_choice</code> for a clickable card. Use spans inside the label and link supporting text with <code>aria-describedby</code>.',
-          "field::*, input::{input, InputType}, checkbox::checkbox, radio_group::*, switch::switch, textarea::textarea, foundation_select::select, slider::slider, input_group::*",
+          "field::{field, field_choice, field_content, field_description, field_error, field_group, field_label, field_legend, field_separator, field_set, FieldOrientation}, input::{input, InputType}, checkbox::checkbox, radio_group::{radio_group, radio_group_item}, switch::switch, textarea::textarea, foundation_select::select, slider::slider, input_group::{input_group, input_group_addon, input_group_password_toggle, InputGroupAlign}",
         ],
         toggle: [
           'Use a toggle for an action that stays on until you switch it off. Add <code>checked</code> to start selected and listen for the native <code>change</code> event. Give an icon-only toggle an <code>aria-label</code>. The bookmark example uses <code>peer-checked:fill-current</code> to fill the icon when selected.',
@@ -1752,44 +1706,68 @@
           "toggle::{toggle, ToggleSize, ToggleVariant}, toggle_group::{toggle_group, ToggleGroupMode, ToggleGroupOrientation}",
         ],
       }[row.id];
-      panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>Keep the imports your example uses. Place the example inside <code>view!</code>.</p>");
-      panel.append(copyable(`use crate::components::{${imports}};\nuse topcoat::{icon::{icon, iconify::iconify_icon}, view::{attributes, view}};`, "rust"));
+      panel.insertAdjacentHTML("beforeend", "<p>" + guide + "</p><p>The examples share these imports. Place each example inside <code>view!</code>.</p>");
+      panel.append(foundationImports(imports, ref.usage));
     }
     if (row.lib === "foundations" && row.id === "input")
-      panel.append(copyable("use crate::components::input::{input, InputType};", "rust"));
+      panel.append(foundationImports("input::{input, InputType}", ref.usage));
     if (row.lib === "foundations" && row.id === "field")
       panel.insertAdjacentHTML("beforeend",
         "<p>Choose one example below. Match each label’s <code>for_id</code> to the control’s <code>id</code> and link supporting text with <code>aria-describedby</code>. Responsive fields switch to a row when their <code>field_group</code> has enough space.</p>");
     if (row.lib === "foundations" && row.id === "input_group") {
       panel.insertAdjacentHTML("beforeend",
         "<p>Place the input or textarea first so keyboard users reach it before any actions. Use <code>InlineStart</code> and <code>InlineEnd</code> for the sides, or <code>BlockStart</code> and <code>BlockEnd</code> for rows above and below. Set <code>disabled</code> on the group to disable every control.</p><p>For password visibility, start with <code>type=&quot;password&quot;</code> and place <code>input_group_password_toggle()</code> in an end addon. Add <code>input_group_copy_button()</code> alongside it to copy the current value, even while masked. Clipboard access requires HTTPS or localhost.</p>");
-      panel.append(copyable("use crate::components::{input::{input, InputType}, input_group::*, kbd::kbd, spinner::spinner, textarea::textarea};\nuse topcoat::{icon::{icon, iconify::iconify_icon}, view::{attributes, view}};", "rust"));
+      panel.append(foundationImports("input::{input, InputType}, input_group::{input_group, input_group_addon, input_group_button, input_group_control, input_group_copy_button, input_group_password_toggle, input_group_text, InputGroupAlign, InputGroupButtonSize}, kbd::kbd, spinner::spinner, textarea::textarea", ref.usage));
     }
     if (row.lib === "foundations" && row.id === "input_otp") {
       panel.insertAdjacentHTML("beforeend",
         "<p>Pass <code>required: false</code> for an optional code. The default is a required six-digit code. Set <code>pattern</code> to allow letters or a mix of letters and numbers. Use <code>group_size</code> to show separators. Pasting <code>123-456</code> into a six-digit field submits <code>123456</code>.</p>");
-      panel.append(copyable("use crate::components::input_otp::{input_otp, OtpPattern};\nuse topcoat::view::{attributes, view};", "rust"));
+      panel.append(foundationImports("input_otp::{input_otp, OtpPattern}", ref.usage));
     }
     if (row.lib === "prompt" && row.id === "copy_button") {
       panel.insertAdjacentHTML("beforeend",
         "<p>Pass the value to <code>text</code> and name the action with <code>label</code>. After a successful copy, the icon shows a checkmark for two seconds. Clipboard access requires HTTPS or localhost.</p>");
-      panel.append(copyable('copy_button(text: "https://example.com/invite", label: "Copy invite link")', "rust"));
+      panel.append(copyable(`use crate::components::copy_button::copy_button;
+use topcoat::view::view;
+
+view! {
+    copy_button(text: "https://example.com/invite", label: "Copy invite link")
+}`, "rust"));
       panel.insertAdjacentHTML("beforeend",
         "<h2>Copy from an editable input</h2><p>Place <code>input_group_copy_button()</code> in an end addon to copy the current value, including edits. Load the Foundations stylesheet for the group.</p>");
       panel.append(copyable("topcoat-blocks add input input_group"));
-      panel.append(copyable(`input_group(
-    label: "Share link",
-    input(value: "https://example.com/share", attrs: attributes! { aria-label="Link" })
-    input_group_addon(
-        align: InputGroupAlign::InlineEnd,
-        input_group_copy_button()
+      panel.append(copyable(`use crate::components::input::input;
+use crate::components::input_group::{
+    input_group, input_group_addon, input_group_copy_button, InputGroupAlign,
+};
+use topcoat::view::{attributes, view};
+
+view! {
+    input_group(
+        label: "Share link",
+        input(value: "https://example.com/share", attrs: attributes! { aria-label="Link" })
+        input_group_addon(
+            align: InputGroupAlign::InlineEnd,
+            input_group_copy_button()
+        )
     )
-)`, "rust"));
+}`, "rust"));
       panel.insertAdjacentHTML("beforeend",
         "<h2>Copy a read-only link</h2><p>The preview uses a separate Copy Button and Input with the same link. When the app generates a new link, render both again with the updated value.</p>");
       panel.append(copyable("topcoat-blocks add input copy_button"));
       usageExamples(row, ref, panel);
       return;
+    }
+    if (row.lib === "foundations" && !ref.examples?.length) {
+      const imports = {
+        dropdown_menu: "dropdown_menu::{dropdown_menu, dropdown_menu_content, dropdown_menu_item, dropdown_menu_trigger}",
+        floating: "floating::FloatingSide, foundation_popover::{popover, popover_content, popover_trigger}",
+        hover_card: "hover_card::{hover_card, hover_card_content}",
+        navigation_menu: "navigation_menu::{navigation_menu, navigation_menu_content, navigation_menu_item, navigation_menu_link, navigation_menu_list, navigation_menu_trigger, NavigationMenuLinkVariant}",
+        tabs: "foundation_tabs::{tabs, tabs_content, tabs_list, tabs_trigger}",
+        tooltip: "button::{button, ButtonSize, ButtonType, ButtonVariant}, floating::{FloatingAlign, FloatingSide}, tooltip::{tooltip, tooltip_content}",
+      }[row.id];
+      if (imports) panel.append(foundationImports(imports, ref.usage));
     }
     if (row.lib === "foundations" && ref.examples?.length) {
       for (const example of ref.usage.split(/^\/\/ /m).filter(Boolean)) {
@@ -1904,13 +1882,9 @@
       if (row.id === "floating") {
         panel.insertAdjacentHTML("beforeend", "<p>Installing Popover includes Floating. Import the positioning helper and the panel controls for this example.</p>");
         panel.append(copyable("topcoat-blocks add foundation_popover", "sh"));
-        panel.append(copyable("use crate::components::{floating::FloatingSide, foundation_popover::*};", "rust"));
-        return;
       }
       if (row.id === "tooltip")
-        panel.insertAdjacentHTML("beforeend", "<p>For the example buttons, run <code>topcoat-blocks add button</code> and import <code>button::*</code> and <code>floating::*</code>.</p>");
-      if (row.command.endsWith(" foundation_" + row.id))
-        panel.append(copyable("use crate::components::foundation_" + row.id + "::*;", "rust"));
+        panel.insertAdjacentHTML("beforeend", "<p>For the example buttons, run <code>topcoat-blocks add button</code>.</p>");
       if (row.id === "input")
         panel.insertAdjacentHTML("beforeend", "<p>For a reveal or copy button, see <a href='/components/foundations/input_group/usage'>Input Group usage</a>.</p>");
       panel.append(copyable(row.command));
@@ -2187,7 +2161,8 @@
       currentRow = row;
       reference = null;
       title.textContent = row.title;
-      reader.innerHTML = `<div class="byline"><a href="${galleryLink(row.group)}">${groupsByName.get(row.group)}</a> / ${row.builtin ? "Topcoat UI" : row.image ? "Starter app" : "Topcoat Blocks"}</div>
+      if (root.dataset.initialPath !== path + "/" + tab || !reader.querySelector("[data-initial]"))
+        reader.innerHTML = `<div class="byline"><a href="${galleryLink(row.group)}">${groupsByName.get(row.group)}</a> / ${row.builtin ? "Topcoat UI" : row.image ? "Starter app" : "Topcoat Blocks"}</div>
         <p class="description"></p>
         <div class="view-tabs">${tabs.map((t) => `<a href="${path}/${t}">${t === "api" ? "API" : human(t)}</a>`).join("")}
         </div>
@@ -2212,12 +2187,23 @@
       );
     for (const child of reader.querySelector(".panels").children)
       child.hidden = child.dataset.view !== tab;
-    if (reader.querySelector(`[data-view="${tab}"]`)) return;
-    const panel = document.createElement("div");
-    panel.className = "prose";
-    panel.dataset.view = tab;
-    panel.textContent = "Loading…";
-    reader.querySelector(".panels").append(panel);
+    const initial = reader.querySelector(`[data-view="${tab}"]`);
+    if (initial && !initial.hasAttribute("data-initial")) return;
+    const panel = initial || document.createElement("div");
+    if (initial) {
+      initial.removeAttribute("data-initial");
+      if (tab === "preview") {
+        const examples = JSON.parse(panel.querySelector("iframe").dataset.examples);
+        panel.querySelector("[data-install]").remove();
+        preview(row, { examples }, panel);
+        return;
+      }
+    } else {
+      panel.className = "prose";
+      panel.dataset.view = tab;
+      panel.textContent = "Loading…";
+      reader.querySelector(".panels").append(panel);
+    }
     try {
       if (!row.image && !reference) {
         const request = read(modulePath(row) + ".json");
@@ -2231,8 +2217,9 @@
       if (!row.image) {
         const summary = reader.querySelector(".description");
         summary.textContent = ref.description;
+        document.querySelector('meta[name="description"]').content = ref.description;
       }
-      panel.replaceChildren();
+      if (tab !== "source") panel.replaceChildren();
       if (tab === "preview") preview(row, ref, panel);
       if (tab === "usage") usage(row, ref, panel);
       if (tab === "api") {
@@ -2313,11 +2300,12 @@
           const assets = ref.sharedAssets
             ? await read('/modules/' + row.lib + '/_assets.json')
             : ref.assets;
+          panel.replaceChildren();
           showSource(panel, { rust: ref.source, ...assets });
         }
       }
     } catch (error) {
-      panel.textContent = "This reference couldn’t load. ";
+      if (!initial) panel.textContent = "This reference couldn’t load. ";
       const retry = document.createElement("button");
       retry.textContent = "Retry";
       retry.onclick = () => {
@@ -2355,6 +2343,10 @@
           : null;
     const guide = page === "docs";
     const target = document.getElementById(location.hash.slice(1));
+    if (!target && !document.getElementById("prompt") && page === "" && ["examples", "grid", "prompt"].includes(fragment)) {
+      location.reload();
+      return;
+    }
     const legacy = target?.closest("#examples,#grid,#prompt");
     root.parentElement.classList.toggle("legacy", !!legacy);
     if (legacy) requestAnimationFrame(() => target.scrollIntoView());
@@ -2388,7 +2380,7 @@
       cards.replaceChildren();
     }
     if (!row) {
-      reader.replaceChildren();
+      if (!guide) reader.replaceChildren();
       currentRow = null;
     }
     if (guide) docs(lib);
@@ -2401,7 +2393,14 @@
       find.value = history.state?.search || "";
       render(false, history.state?.limit || batchSize);
     }
-    document.title = title.textContent + " · Topcoat Blocks";
+    const activeTab = row && reader.querySelector('.view-tabs [aria-current="page"]');
+    const suffix = row ? " · " + groupsByName.get(row.group) + " · " + activeTab.textContent : guide ? " · Docs" : "";
+    document.title = title.textContent + suffix + " · Topcoat Blocks";
+    const canonical = activeTab?.pathname || location.pathname;
+    document.querySelector('link[rel="canonical"]').href = "https://topcoat-blocks.dev" + canonical;
+    if (!row) document.querySelector('meta[name="description"]').content = guide
+      ? title.textContent + " for Topcoat Blocks and the Rust CLI."
+      : "Browse " + title.textContent + " and explore Rust examples for Topcoat.";
     if (
       ["", "components", "templates", "docs", "category", "home"].includes(page)
     ) {

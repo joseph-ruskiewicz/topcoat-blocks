@@ -20,7 +20,7 @@ topcoat-blocks add confirm_modal
 Import `crate::components::confirm_modal::confirm_modal`. Serve `crate::components::topcoat_modal::CSS` as a stylesheet and `crate::components::topcoat_modal::JS` as a deferred script. See the [demo routes](site/src/modal.rs).
 
 ```rust
-use crate::components::topcoat_modal::*;
+use crate::components::topcoat_modal::Modal;
 let data = Modal::new("Review changes","Publish this draft?","The demo only records your selection.","Publish").unwrap();
 // Inside view!
 confirm_modal(data: data)

@@ -1,0 +1,81 @@
+{
+  "groups": {
+    "foundations": "foundations",
+    "forms": "select calendar datepicker color forms auth settings upload onboarding signature",
+    "navigation": "breadcrumbs command sidebar tabs tour tree",
+    "data": "grid filters databuilder query inspector pivot sheet report files",
+    "charts": "graph gauge heatmap metrics sparkline map gantt",
+    "layout": "layout dock drawer popover modal",
+    "feedback": "notify reactions",
+    "editors": "flow editor code diff markdown slides canvas image media pdf terminal whiteboard",
+    "ai": "prompt agent artifacts reasoning",
+    "commerce": "pricing cart checkout",
+    "collaboration": "activity comments presence mentions inbox kanban timeline"
+  },
+  "special": {
+    "input_otp": "OTP input",
+    "json_inspector": "JSON inspector",
+    "kbd": "Keyboard shortcut",
+    "pdf_viewer": "PDF viewer",
+    "spark_line": "Sparkline",
+    "heat_map": "Heatmap",
+    "side_nav": "Side navigation",
+    "textarea": "Text area",
+    "menubar": "Menu bar",
+    "foundation_select": "Select (Foundations)"
+  },
+  "docLinks": {
+    "start": "Getting started",
+    "install": "Installation",
+    "skill": "Agent skill",
+    "themes": "Theming"
+  },
+  "featured": [
+    "select",
+    "area_chart",
+    "date_picker",
+    "data_grid",
+    "prompt_input",
+    "slider",
+    "kanban_board",
+    "color_picker",
+    "bar_chart",
+    "file_upload",
+    "tab_group",
+    "command_palette"
+  ],
+  "categories": {
+    "all": "All components",
+    "foundations": "Foundations",
+    "forms": "Forms & inputs",
+    "navigation": "Navigation",
+    "data": "Data display",
+    "charts": "Charts & analytics",
+    "layout": "Layout",
+    "feedback": "Feedback",
+    "editors": "Editors & media",
+    "ai": "AI & conversation",
+    "commerce": "Commerce",
+    "collaboration": "Collaboration",
+    "favorites": "Favorites"
+  },
+  "guides": {
+    "start": "<p>Browse the <a href=\"/components\">component gallery</a> to preview a block, see its Rust API and copy its install command.</p><h2>Start a Topcoat app</h2>\n<pre>topcoat new demo --minimal --ui --interaction topcoat --tailwind --icons iconify\ncd demo</pre>\n<h2>Add a block</h2><p>Install the CLI once. Run the add command in your app directory to get editable Rust files in <code>src/components</code>.</p>\n<pre>cargo install topcoat-blocks-cli --locked\ntopcoat-blocks add select\ntopcoat dev</pre>\n<p>See <a href=\"/components/select/select/usage\">Select usage</a> for the component example. Use <code>topcoat-blocks add input input_group</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href=\"/docs/skill\">Set up an agent skill</a> · <a href=\"/docs/themes\">Customize a theme</a></p>",
+    "install": "<p>Install the CLI once, then choose the blocks to add to your project.</p><pre>cargo install topcoat-blocks-cli --locked</pre><p>Starting in 0.1.10, <code>topcoat-blocks upgrade</code> updates the CLI and the <a href=\"/docs/skill\">shared agent skill</a>.</p><iframe class=\"reader-frame view-guide\" data-shell=\"guide\" title=\"Install builder\" src=\"/topcoat-blocks\"></iframe>",
+    "skill": "<p>Install the shared Topcoat Blocks skill for Codex, Claude Code and Antigravity CLI. Use Install agent skill above to select just one client.</p><pre>curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global</pre><h2>Automatic updates</h2><p>With CLI 0.1.10 or later, upgrade the CLI and refresh your shared skill together.</p><pre>topcoat-blocks upgrade</pre><p>After a direct Cargo upgrade, the next CLI command checks the shared skill offline. The CLI leaves project skills and edited files untouched.</p><a href=\"/install.sh\">Inspect installer</a> · <a href=\"/skills/topcoat-blocks.zip\">Download ZIP</a>",
+    "themes": "<p>Choose colors and a corner radius, then export the theme for your project.</p><iframe class=\"reader-frame view-studio\" data-shell=\"studio\" title=\"Theme editor\" src=\"/themes?library=select\"></iframe>"
+  },
+  "order": [
+    "foundations",
+    "forms",
+    "navigation",
+    "data",
+    "charts",
+    "layout",
+    "feedback",
+    "editors",
+    "ai",
+    "commerce",
+    "collaboration"
+  ]
+}

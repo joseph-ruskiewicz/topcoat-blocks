@@ -3,12 +3,12 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
-import json
+from routes import config
 import re
 import sys
 
 root = Path(__file__).resolve().parents[1]
-routes = json.loads((root / "vercel/config.json").read_text())["routes"]
+routes = config()["routes"]
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -26,10 +26,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             if not rule.get("dest", "").endswith(".html"):
                 continue
-            if not re.fullmatch(rule["src"], request.path):
+            match = re.fullmatch(rule["src"], request.path)
+            if not match:
                 continue
             if all(f["value"] in params.get(f["key"], []) for f in rule.get("has", [])):
-                self.path = rule["dest"]
+                self.path = re.sub(r"\$(\d+)", lambda m: match[int(m[1])], rule["dest"])
                 break
         super().do_GET()
 

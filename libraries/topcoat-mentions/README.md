@@ -20,7 +20,7 @@ topcoat-blocks add mention_input
 Import `crate::components::mention_input::mention_input`. Serve `crate::components::topcoat_mentions::CSS` as a stylesheet and `crate::components::topcoat_mentions::JS` as a deferred script. See the [demo routes](site/src/mentions.rs).
 
 ```rust
-use crate::components::topcoat_mentions::*;
+use crate::components::topcoat_mentions::Directory;
 let data = Directory::new(&["alex","alina","casey","morgan","sam"]);
 // Inside view!
 mention_input(data: data)

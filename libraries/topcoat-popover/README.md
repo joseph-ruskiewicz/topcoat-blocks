@@ -20,7 +20,7 @@ topcoat-blocks add action_popover
 Import `crate::components::action_popover::action_popover`. Serve `crate::components::topcoat_popover::CSS` as a stylesheet and `crate::components::topcoat_popover::JS` as a deferred script. See the [demo routes](site/src/popover.rs).
 
 ```rust
-use crate::components::topcoat_popover::*;
+use crate::components::topcoat_popover::Popover;
 let data = Popover::new("Show details","Team plan","12 of 15 seats are assigned.","View seats").unwrap();
 // Inside view!
 action_popover(data: data)

@@ -1,4 +1,4 @@
-use crate::components::topcoat_checkout::*;
+use crate::components::topcoat_checkout::Order;
 let data = Order{subtotal:3100,shipping:vec![("Pickup".into(),0),("Standard".into(),500),("Express".into(),1200)]};
 // Inside view!
 checkout_review(data: data)

@@ -20,7 +20,7 @@ topcoat-blocks add side_drawer
 Import `crate::components::side_drawer::side_drawer`. Serve `crate::components::topcoat_drawer::CSS` as a stylesheet and `crate::components::topcoat_drawer::JS` as a deferred script. See the [demo routes](site/src/drawer.rs).
 
 ```rust
-use crate::components::topcoat_drawer::*;
+use crate::components::topcoat_drawer::Drawer;
 let data = Drawer::new("View shipment","Shipment 1842","In transit. Your parcel is due on Friday.","Acknowledge").unwrap();
 // Inside view!
 side_drawer(data: data)

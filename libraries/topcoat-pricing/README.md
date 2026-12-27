@@ -20,7 +20,7 @@ topcoat-blocks add plan_picker
 Import `crate::components::plan_picker::plan_picker`. Serve `crate::components::topcoat_pricing::CSS` as a stylesheet and `crate::components::topcoat_pricing::JS` as a deferred script. See the [demo routes](site/src/pricing.rs).
 
 ```rust
-use crate::components::topcoat_pricing::*;
+use crate::components::topcoat_pricing::Pricing;
 let data = Pricing{plans:vec![("Starter".into(),900,9000),("Team".into(),2400,24000),("Studio".into(),4900,49000)]};
 // Inside view!
 plan_picker(data: data)

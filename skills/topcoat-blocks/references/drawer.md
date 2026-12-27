@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_drawer::CSS` as a stylesheet and `crate::compo
 
 ```rust
 use crate::components::side_drawer::side_drawer;
-use crate::components::topcoat_drawer::*;
+use crate::components::topcoat_drawer::Drawer;
 let data = Drawer::new("View shipment","Shipment 1842","In transit. Your parcel is due on Friday.","Acknowledge").unwrap();
 view! {
     side_drawer(data: data)

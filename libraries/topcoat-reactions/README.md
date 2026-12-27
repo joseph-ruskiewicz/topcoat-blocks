@@ -20,7 +20,7 @@ topcoat-blocks add reaction_bar
 Import `crate::components::reaction_bar::reaction_bar`. Serve `crate::components::topcoat_reactions::CSS` as a stylesheet and `crate::components::topcoat_reactions::JS` as a deferred script. See the [demo routes](site/src/reactions.rs).
 
 ```rust
-use crate::components::topcoat_reactions::*;
+use crate::components::topcoat_reactions::Reactions;
 let data = Reactions{counts:vec![("Like".into(),8,false),("Celebrate".into(),3,true),("Helpful".into(),0,false)]};
 // Inside view!
 reaction_bar(data: data)

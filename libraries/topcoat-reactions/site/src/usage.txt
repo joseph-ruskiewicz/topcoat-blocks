@@ -1,4 +1,4 @@
-use crate::components::topcoat_reactions::*;
+use crate::components::topcoat_reactions::Reactions;
 let data = Reactions{counts:vec![("Like".into(),8,false),("Celebrate".into(),3,true),("Helpful".into(),0,false)]};
 // Inside view!
 reaction_bar(data: data)

@@ -4,6 +4,7 @@ mod data;
 mod examples;
 mod grid;
 mod repositories;
+mod pages;
 mod site_controls;
 #[cfg(feature = "local")]
 mod local;
@@ -42,6 +43,10 @@ async fn main() {
         return local::serve().await;
     }
     let router = site(AssetBundle::load().unwrap());
+    if let Some(dir) = std::env::var_os("TOPCOAT_PAGE_OUTPUT") {
+        pages::export(&router, std::path::Path::new(&dir)).await;
+        return;
+    }
     if let Some(path) = std::env::var_os("TOPCOAT_FONT_MANIFEST") {
         // The combined router knows the distinct hashed stylesheets of every demo.
         let fonts = router
@@ -96,6 +101,19 @@ async fn comparison(cx: &Cx, index: usize) -> Result<impl View> {
 }
 #[page]
 async fn home(cx: &Cx) -> Result<impl View> {
+    let initial = topcoat::router::request::parts(cx).extensions.get::<pages::Page>();
+    let legacy = initial.is_none_or(|page|page.path=="/");
+    let fallback = pages::Page {
+        heading: "UI components for Topcoat".into(),
+        title: "UI components for Topcoat".into(),
+        description: "Browse Topcoat UI components, Rust examples and API documentation.".into(),
+        path: "/".into(),
+        group: "all".into(),
+        ..Default::default()
+    };
+    let page = initial.cloned().unwrap_or(fallback);
+    let reading = !page.reader.is_empty();
+    use topcoat::view::Unescaped;
     let builtins = include_str!("../libraries/topcoat-foundations/site/components.toml")
         .lines()
         .filter_map(|line| line.strip_prefix("[registries.topcoat.components.")?.strip_suffix(']'))
@@ -108,7 +126,10 @@ async fn home(cx: &Cx) -> Result<impl View> {
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
-            <title>"Topcoat Blocks · UI components for Topcoat"</title>
+            <title>(format!("{} · Topcoat Blocks",page.title))</title>
+            <meta name="description" content=(page.description.clone())>
+            <link rel="canonical" href=(format!("https://topcoat-blocks.dev{}",page.path))>
+            <script id="navigation-data" type="application/json">(Unescaped::new_unchecked(pages::NAV))</script>
             <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
             <link rel="icon" type="image/svg+xml" sizes="any" href="/mark.svg">
             <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -116,12 +137,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
             <link rel="stylesheet" href="/style.css">
             <link rel="stylesheet" href="/catalog.css">
             <link rel="stylesheet" href="/explorer.css">
+            <link rel="stylesheet" href="/dropdowns.css">
             <script defer=(true) src="/registry.js"></script>
             <script defer=(true) src="/code-block.js"></script>
             <script defer=(true) src="/catalog.js"></script>
             topcoat::runtime::script()
-            <script defer=(true) src="/demo.js"></script>
-            <script defer=(true) src="/example-tabs.js"></script>
+            if legacy {
+                <script defer=(true) src="/demo.js"></script>
+                <script defer=(true) src="/example-tabs.js"></script>
+            }
         </head>
         <body>
         <header><nav>
@@ -132,9 +156,9 @@ async fn home(cx: &Cx) -> Result<impl View> {
             <button id="theme" aria-label="Dark mode" aria-pressed="false">icon(data:iconify_icon!("lucide:moon"))</button>
         </nav></header>
         <main id="home">
-        <div id="catalog" data-builtins=(&builtins)>
+        <div id="catalog" data-initial-path=(page.path.clone()) class=(if reading {"reading"}else{""}) data-builtins=(&builtins)>
             <div class="directory">
-                <aside aria-label="Filter components">
+                <aside class=(if page.guide {"guides"}else{""}) aria-label="Filter components">
                     <label class="catalog-search">
                         icon(data:iconify_icon!("lucide:search"))
                         <input id="find" type="search" autocomplete="off" aria-label="Search components" placeholder="Search…">
@@ -154,9 +178,12 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         ("commerce", iconify_icon!("lucide:shopping-bag"), "Commerce"),
                         ("collaboration", iconify_icon!("lucide:users"), "Collaboration"),
                     ] {
-                        <button data-category=(key) aria-pressed=(if key=="all" {"true"} else {"false"})>
+                        <button data-category=(key) aria-pressed=(if key==page.group {"true"} else {"false"})>
                             icon(data:glyph) (label)
                         </button>
+                        if key==page.group && key!="all" {
+                            <div class="subitems">(Unescaped::new_unchecked(page.links.clone()))</div>
+                        }
                         if key=="all" {
                             <button id="favorites" aria-pressed="false">icon(data:iconify_icon!("lucide:star")) "Favorites"</button>
                         }
@@ -164,7 +191,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                 </aside>
                 <div class="workbench">
                     <div class="catalog-head">
-                        <h1 tabindex="-1">"UI components for Topcoat"</h1>
+                        <h1 tabindex="-1">(page.heading.clone())</h1>
                         <div id="start">
                             <details id="cli">
                                 <summary>icon(data:iconify_icon!("lucide:terminal")) "Install CLI"</summary>
@@ -209,22 +236,23 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             </details>
                         </div>
                     </div>
-                    <div id="reader" hidden=(true)></div>
-                    <div class="results">
+                    <div id="reader" hidden=(!reading)>(Unescaped::new_unchecked(page.reader.clone()))</div>
+                    <div class="results" hidden=(reading)>
                         <div class="catalog-info">
-                            <h2 aria-live="polite"></h2>
+                            <h2 aria-live="polite">(page.count.clone())</h2>
                             <a id="more" href="/topcoat-blocks">"Build install command" icon(data:iconify_icon!("lucide:arrow-up-right"))</a>
                         </div>
-                        <div id="cards"></div>
+                        <div id="cards">(Unescaped::new_unchecked(page.cards.clone()))</div>
                         <button id="back-to-top" type="button" inert="" aria-label="Back to top" title="Back to top">
                             icon(data:iconify_icon!("lucide:arrow-up"))
                         </button>
                         <div id="no-match" hidden=(true)><p>"No matches in this category."</p><button>"Show all components"</button></div>
                     </div>
-                    <a class="see-examples" href="#examples">"Browse interactive examples"</a>
+                    <a class="see-examples" href="/#examples">"Browse interactive examples"</a>
                 </div>
             </div>
         </div>
+        if legacy {
         <details class="sources">
             <summary>"Component source"</summary>
             <div class="repos">
@@ -278,6 +306,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
         </section>
         grid::daily_metrics()
         examples::gallery()
+        }
         </main>
         <footer>"Topcoat Blocks · MIT license"<span>"Demo uses simulated data"</span></footer>
         </body></html>

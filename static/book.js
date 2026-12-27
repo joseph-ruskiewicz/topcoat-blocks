@@ -4,8 +4,7 @@ const $ = (id) => document.getElementById(id);
 for (const [id, lang] of [["commands", "sh"], ["snippet", "rust"], ["tokens", "css"]]) {
   TopcoatCode.upgrade($(id), lang);
 }
-const mode = location.pathname.split("/")[1].split(".")[0],
-  docs = mode === "docs";
+let mode, docs;
 const display = (n) =>
   ({ databuilder: "Data builder", datepicker: "Date picker", pdf: "PDF" })[n] ||
   n[0].toUpperCase() + n.slice(1);
@@ -82,6 +81,8 @@ function fail(error) {
   $("description").textContent = error.message;
 }
 async function load() {
+  mode = location.pathname.split("/")[1].split(".")[0];
+  docs = mode === "docs";
   const id = ++serial;
   clearTimeout(timer);
   clearTimeout(previewTimer);
@@ -93,8 +94,14 @@ async function load() {
         ? "grid"
         : "heatmap";
   const item = index[current];
+  const initial = document.body.dataset.library === current && document.body.className === mode;
   document.body.className = mode;
-  $("guide").hidden = $("studio").hidden = true;
+  delete document.body.dataset.library;
+  if (!initial) $("guide").hidden = $("studio").hidden = true;
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.href = "https://topcoat-blocks.dev/" + mode + "?library=" + current;
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.content = item.summary;
   $("title").textContent = display(current);
   document.title = display(current) + " · " + display(mode) + " · Topcoat Blocks";
   $("breadcrumb").textContent = display(mode) + " / topcoat-" + current;
@@ -103,7 +110,7 @@ async function load() {
   for (const a of document.querySelectorAll("nav a")) {
     if (a.origin !== location.origin) continue;
     const target = a.pathname.slice(1);
-    if (target === mode) a.setAttribute("aria-current", "page");
+    a.setAttribute("aria-current", target === mode ? "page" : "false");
     if (target !== "templates")
       a.href =
         "/" +
@@ -413,7 +420,7 @@ function stylesheet() {
 .topcoat-theme main :is(.tools,.tcsh-top,.tce-head)>strong {font-size:15px; font-weight:600}
 .topcoat-theme main :is(.tools,.examples,.composer,.tdf-head,.tdk-top,.tdk-tabs,.tfb-top,.tfb-head,
  .tfm-top,.tly-tools,.tm-head,.tsh-head,.ttl-head,.tn-tabs,.ttour,.tcsh-top,.tce-head,.panel) button:not([aria-label^="Remove"]),
-.topcoat-theme main select {
+.topcoat-theme main select, .topcoat-theme main .tf-calendar select {
  font-size:14px; font-weight:500; line-height:1.45
 }
 .topcoat-theme main button:is(.primary,[aria-selected=true],[aria-pressed=true]):not([style]) {font-weight:600}
@@ -501,7 +508,7 @@ function stylesheet() {
 ` + (tokens["--topcoat-ink"] === "#ffffff" ? darkStyles : "")
   );
 }
-const embeddedTheme = mode === "themes" && window.parent !== window;
+const embeddedTheme = () => mode === "themes" && window.parent !== window;
 
 function page(inline = false) {
   let markup = draft.html;
@@ -576,7 +583,7 @@ function render() {
   } catch {}
   $("tokens").textContent = stylesheet();
   TopcoatCode.colorize($("tokens"), "css");
-  mountPreview(page(embeddedTheme));
+  mountPreview(page(embeddedTheme()));
 }
 function preset() {
   const [a, s, r] = presets[$("preset").value];
@@ -595,7 +602,7 @@ function save(content, ext) {
 }
 window.addEventListener("message", (e) => {
   if (e.source !== $("preview").contentWindow || e.data?.id !== renderID) return;
-  if (embeddedTheme && Number.isSafeInteger(e.data.height) && e.data.height > 0) {
+  if (embeddedTheme() && Number.isSafeInteger(e.data.height) && e.data.height > 0) {
     $("preview").style.height = Math.min(e.data.height, 20000) + "px";
   } else if (typeof e.data.error === "string") {
     clearTimeout(previewTimer);
@@ -647,6 +654,16 @@ $("palette").addEventListener("dropdownaction", ({ detail }) => {
   if (detail === "css") save(stylesheet(), "css");
   if (detail === "json") save(JSON.stringify(theme(), null, 2), "json");
   if (detail === "html") save(page(), "html");
+});
+document.addEventListener("click", event => {
+  const link = event.target.closest("nav a, #play");
+  if (!index || !link || event.defaultPrevented || event.button !== 0 ||
+      event.ctrlKey || event.shiftKey || event.metaKey || event.altKey ||
+      link.origin !== location.origin || !["/docs", "/playground", "/themes"].includes(link.pathname)) return;
+  event.preventDefault();
+  history.pushState(null, "", link.href);
+  $("search").value = "";
+  load().catch(fail);
 });
 window.onpopstate = () => load().catch(fail);
 preset();

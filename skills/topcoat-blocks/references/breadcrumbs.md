@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_breadcrumbs::CSS` as a stylesheet and `crate::
 
 ```rust
 use crate::components::breadcrumb_trail::breadcrumb_trail;
-use crate::components::topcoat_breadcrumbs::*;
+use crate::components::topcoat_breadcrumbs::Trail;
 let data = Trail::new(&["Home","Studio","Design","Brand","Logos"]).unwrap();
 view! {
     breadcrumb_trail(data: data)

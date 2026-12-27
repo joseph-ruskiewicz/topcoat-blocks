@@ -20,7 +20,7 @@ topcoat-blocks add checkout_review
 Import `crate::components::checkout_review::checkout_review`. Serve `crate::components::topcoat_checkout::CSS` as a stylesheet and `crate::components::topcoat_checkout::JS` as a deferred script. See the [demo routes](site/src/checkout.rs).
 
 ```rust
-use crate::components::topcoat_checkout::*;
+use crate::components::topcoat_checkout::Order;
 let data = Order{subtotal:3100,shipping:vec![("Pickup".into(),0),("Standard".into(),500),("Express".into(),1200)]};
 // Inside view!
 checkout_review(data: data)

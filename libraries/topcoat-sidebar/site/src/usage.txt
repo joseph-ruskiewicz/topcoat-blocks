@@ -1,4 +1,4 @@
-use crate::components::topcoat_sidebar::*;
+use crate::components::topcoat_sidebar::Sidebar;
 let data = Sidebar::new(&[("Overview","12 projects in progress"),("Inbox","3 requests need a reply"),("Reports","Weekly summary ready")],0).unwrap();
 // Inside view!
 side_nav(data: data)

@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+TOPCOAT_EXPORT=1 TOPCOAT_PAGE_OUTPUT=dist target/debug/topcoat-blocks
 python3 tests/install-docs.py
 python3 tests/site-controls.py
 python3 tests/skills.py

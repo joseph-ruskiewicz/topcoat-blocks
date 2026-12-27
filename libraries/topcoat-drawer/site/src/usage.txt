@@ -1,4 +1,4 @@
-use crate::components::topcoat_drawer::*;
+use crate::components::topcoat_drawer::Drawer;
 let data = Drawer::new("View shipment","Shipment 1842","In transit. Your parcel is due on Friday.","Acknowledge").unwrap();
 // Inside view!
 side_drawer(data: data)

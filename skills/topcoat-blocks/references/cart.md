@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_cart::CSS` as a stylesheet and `crate::compone
 
 ```rust
 use crate::components::shopping_cart::shopping_cart;
-use crate::components::topcoat_cart::*;
+use crate::components::topcoat_cart::Cart;
 let data = Cart{items:vec![("Canvas tote".into(),1800,1),("Pencil set".into(),650,2)]};
 view! {
     shopping_cart(data: data)

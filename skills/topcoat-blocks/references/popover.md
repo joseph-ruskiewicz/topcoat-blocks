@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_popover::CSS` as a stylesheet and `crate::comp
 
 ```rust
 use crate::components::action_popover::action_popover;
-use crate::components::topcoat_popover::*;
+use crate::components::topcoat_popover::Popover;
 let data = Popover::new("Show details","Team plan","12 of 15 seats are assigned.","View seats").unwrap();
 view! {
     action_popover(data: data)

@@ -20,7 +20,7 @@ topcoat-blocks add agent_run
 Import `crate::components::agent_run::agent_run`. Serve `crate::components::topcoat_agent::CSS` as a stylesheet and `crate::components::topcoat_agent::JS` as a deferred script. See the [demo routes](site/src/agent.rs).
 
 ```rust
-use crate::components::topcoat_agent::*;
+use crate::components::topcoat_agent::AgentRun;
 let data = AgentRun::new(&["Read project notes","Group action items","Draft a weekly update"]);
 // Inside view!
 agent_run(data: data)

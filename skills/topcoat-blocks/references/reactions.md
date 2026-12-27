@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_reactions::CSS` as a stylesheet and `crate::co
 
 ```rust
 use crate::components::reaction_bar::reaction_bar;
-use crate::components::topcoat_reactions::*;
+use crate::components::topcoat_reactions::Reactions;
 let data = Reactions{counts:vec![("Like".into(),8,false),("Celebrate".into(),3,true),("Helpful".into(),0,false)]};
 view! {
     reaction_bar(data: data)

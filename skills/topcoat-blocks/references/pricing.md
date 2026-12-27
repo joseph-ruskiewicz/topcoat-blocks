@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_pricing::CSS` as a stylesheet and `crate::comp
 
 ```rust
 use crate::components::plan_picker::plan_picker;
-use crate::components::topcoat_pricing::*;
+use crate::components::topcoat_pricing::Pricing;
 let data = Pricing{plans:vec![("Starter".into(),900,9000),("Team".into(),2400,24000),("Studio".into(),4900,49000)]};
 view! {
     plan_picker(data: data)

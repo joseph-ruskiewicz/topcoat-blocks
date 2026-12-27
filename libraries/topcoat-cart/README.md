@@ -20,7 +20,7 @@ topcoat-blocks add shopping_cart
 Import `crate::components::shopping_cart::shopping_cart`. Serve `crate::components::topcoat_cart::CSS` as a stylesheet and `crate::components::topcoat_cart::JS` as a deferred script. See the [demo routes](site/src/cart.rs).
 
 ```rust
-use crate::components::topcoat_cart::*;
+use crate::components::topcoat_cart::Cart;
 let data = Cart{items:vec![("Canvas tote".into(),1800,1),("Pencil set".into(),650,2)]};
 // Inside view!
 shopping_cart(data: data)

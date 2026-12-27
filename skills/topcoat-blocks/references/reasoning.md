@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_reasoning::CSS` as a stylesheet and `crate::co
 
 ```rust
 use crate::components::decision_log::decision_log;
-use crate::components::topcoat_reasoning::*;
+use crate::components::topcoat_reasoning::DecisionLog;
 let data = DecisionLog::new(&[("Decision","Add a second morning class."),("Evidence","Booking report shows 96% occupancy."),("Assumption","The instructor is available on Fridays.")]);
 view! {
     decision_log(data: data)

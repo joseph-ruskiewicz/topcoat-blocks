@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_artifacts::CSS` as a stylesheet and `crate::co
 
 ```rust
 use crate::components::artifact_viewer::artifact_viewer;
-use crate::components::topcoat_artifacts::*;
+use crate::components::topcoat_artifacts::Artifacts;
 let data = Artifacts::new(&[("Draft 1","New chart types are available."),("Draft 2","Explore three new chart types.\nStart with the weekly dashboard.")],1).unwrap();
 view! {
     artifact_viewer(data: data)

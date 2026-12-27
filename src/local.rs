@@ -33,10 +33,13 @@ pub async fn serve() {
         "foundations" => foundations_demo
     );
     apps.insert("prompt", prompt_demo::local_router(assets.clone()).await);
+    let root = super::site(assets);
     let site = Catalog {
-        root: super::site(assets),
+        books: crate::pages::books(&root).await,
+        root,
         apps,
         pages: pages(),
+        catalog: crate::pages::routes(),
     };
     let host = env::var("HOST").unwrap_or_else(|_| "127.0.0.1".into());
     let port = env::var("PORT").unwrap_or_else(|_| "4000".into());
@@ -67,6 +70,8 @@ fn prepare() -> AssetBundle {
     ]
     .iter()
     .any(|file| !Path::new("dist").join(file).is_file())
+        || fs::read_to_string("dist/registry.js").ok().as_deref()
+            != Some(include_str!("../static/registry.js"))
     {
         assert!(
             Command::new("sh")
@@ -82,6 +87,8 @@ fn prepare() -> AssetBundle {
 
 struct Catalog {
     root: Router,
+    catalog: crate::pages::Routes,
+    books: crate::pages::Books,
     apps: HashMap<&'static str, Router>,
     pages: Vec<(Regex, bool, Page)>,
 }
@@ -133,6 +140,24 @@ impl Layer for Catalog {
                 .query()
                 .is_some_and(|q| q.split('&').any(|v| v == "embed=1"));
             let get = matches!(req.method().as_str(), "GET" | "HEAD");
+            if get {
+                if let Some(key) =
+                    crate::pages::book_key(&path, req.uri().query().unwrap_or_default())
+                {
+                    let default = crate::pages::book_key(&path, "").unwrap();
+                    let html = self.books.get(&key).unwrap_or(&self.books[&default]);
+                    return Ok(Response::builder()
+                        .header("Content-Type", "text/html; charset=utf-8")
+                        .body(Body::from(html.clone()))
+                        .unwrap());
+                }
+                let key = crate::pages::canonical(&path);
+                if let Some(page) = self.catalog.get(&key) {
+                    req.extensions_mut().insert(page.clone());
+                    *req.uri_mut() = "/".parse().unwrap();
+                    return Ok(self.root.handle(req).await);
+                }
+            }
             let page = match self
                 .pages
                 .iter()

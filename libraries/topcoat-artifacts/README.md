@@ -20,7 +20,7 @@ topcoat-blocks add artifact_viewer
 Import `crate::components::artifact_viewer::artifact_viewer`. Serve `crate::components::topcoat_artifacts::CSS` as a stylesheet and `crate::components::topcoat_artifacts::JS` as a deferred script. See the [demo routes](site/src/artifacts.rs).
 
 ```rust
-use crate::components::topcoat_artifacts::*;
+use crate::components::topcoat_artifacts::Artifacts;
 let data = Artifacts::new(&[("Draft 1","New chart types are available."),("Draft 2","Explore three new chart types.\nStart with the weekly dashboard.")],1).unwrap();
 // Inside view!
 artifact_viewer(data: data)

@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_agent::CSS` as a stylesheet and `crate::compon
 
 ```rust
 use crate::components::agent_run::agent_run;
-use crate::components::topcoat_agent::*;
+use crate::components::topcoat_agent::AgentRun;
 let data = AgentRun::new(&["Read project notes","Group action items","Draft a weekly update"]);
 view! {
     agent_run(data: data)

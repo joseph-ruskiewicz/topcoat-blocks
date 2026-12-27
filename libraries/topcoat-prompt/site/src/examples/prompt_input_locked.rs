@@ -1,4 +1,7 @@
-use crate::components::prompt_input::*;
+use crate::components::prompt_input::{
+    prompt_input, prompt_input_button, prompt_input_submit, prompt_input_textarea,
+    prompt_input_toolbar, prompt_input_tools,
+};
 use topcoat::{
     Result,
     context::Cx,

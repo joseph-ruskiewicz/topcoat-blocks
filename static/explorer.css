@@ -532,3 +532,20 @@ header nav [aria-current="page"] {
 .preview-events :is(ol, p) { margin: 4px 0 0; padding: 0; list-style: none; }
 .preview-events li:first-child { color: var(--ink); font-weight: 600; }
 .preview-events ol:not(:empty) + p { display: none; }
+
+/* The server's links and code remain usable before the interactive controls load. */
+.initial-card .catalog-caption {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.initial-card .sample > span {
+  overflow-wrap: anywhere;
+}
+#reader [data-initial] pre, #reader [data-guide] > pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}

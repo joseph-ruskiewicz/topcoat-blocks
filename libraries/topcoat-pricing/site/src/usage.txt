@@ -1,4 +1,4 @@
-use crate::components::topcoat_pricing::*;
+use crate::components::topcoat_pricing::Pricing;
 let data = Pricing{plans:vec![("Starter".into(),900,9000),("Team".into(),2400,24000),("Studio".into(),4900,49000)]};
 // Inside view!
 plan_picker(data: data)

@@ -18,7 +18,7 @@ Serve `crate::components::topcoat_sidebar::CSS` as a stylesheet and `crate::comp
 
 ```rust
 use crate::components::side_nav::side_nav;
-use crate::components::topcoat_sidebar::*;
+use crate::components::topcoat_sidebar::Sidebar;
 let data = Sidebar::new(&[("Overview","12 projects in progress"),("Inbox","3 requests need a reply"),("Reports","Weekly summary ready")],0).unwrap();
 view! {
     side_nav(data: data)
