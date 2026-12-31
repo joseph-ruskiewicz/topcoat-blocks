@@ -102,6 +102,7 @@ source = "components/artifact.rs"
 
 [components.context_meter]
 source = "components/context_meter.rs"
+dependencies = [{ registry = "topcoat", name = "hover_card" }]
 
 [components.token_usage]
 source = "components/token_usage.rs"
@@ -151,3 +152,31 @@ dependencies = ["trace"]
 
 [components.questionnaire]
 source = "components/questionnaire.rs"
+
+[components.snippet]
+source = "components/snippet.rs"
+dependencies = ["copy_button"]
+
+[components.package_info]
+source = "components/package_info.rs"
+dependencies = ["snippet"]
+
+[components.environment_variables]
+source = "components/environment_variables.rs"
+
+[components.schema_display]
+source = "components/schema_display.rs"
+
+[components.web_preview]
+source = "components/web_preview.rs"
+
+[components.sandbox]
+source = "components/sandbox.rs"
+dependencies = ["web_preview"]
+
+[components.file_changes]
+source = "components/file_changes.rs"
+dependencies = ["diff"]
+
+[components.agent_terminal]
+source = "components/agent_terminal.rs"

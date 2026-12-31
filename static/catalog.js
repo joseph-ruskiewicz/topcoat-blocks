@@ -497,6 +497,22 @@
         return plate(line("Print report", "A4") + '<hr>Annual sales<br><strong>$82,400</strong><hr>' + line("Page 1", "Print"));
       case "slide_deck":
         return plate('<div class="mini-landscape"><strong>Launch plan</strong></div>' + line("‹　 1 / 5　 ›", "Present"));
+      case "agent_terminal":
+        return plate(line("$ cargo test", chip("Exit 0")) + "<code>24 passed · 1.4 s</code>");
+      case "file_changes":
+        return list(["Changed files", "3"], ["M　main.rs", "+8 −2"], ["A　config.rs", "+14"], ["D　old.rs", "−7"]);
+      case "web_preview":
+        return plate(line("Preview", "↗") + '<div class="mini-landscape">North Studio</div>');
+      case "sandbox":
+        return list(["Generated card", chip("Ready")], ["›　Source", "HTML"], ["›　Build log", "42 ms"]);
+      case "schema_display":
+        return list(["⌄　Profile", "2 fields"], ["name", "string"], ["age", "integer"]);
+      case "package_info":
+        return list(["studio-kit", chip("1.3.0")], ["Installed", "1.2.0"], ["Update package", arrow]);
+      case "environment_variables":
+        return list(["Environment", "3 keys"], ["APP_MODE", "preview"], ["API_KEY", "••••••"], ["REGION", "Missing"]);
+      case "snippet":
+        return plate(line("<code>$ cargo add topcoat</code>", copy));
       case "agent_run":
         return list(["✓　Read project"], ["✓　Compare options"], ["○　Review results", "Pause"]);
       case "steps":
@@ -1260,7 +1276,7 @@
       ? modulePath(row) + ".html"
       : row.image
         ? row.demo
-        : native
+        : native && !["tree", "terminal"].includes(row.lib)
           ? `/${row.lib}/docs/${row.id.replace(/^prompt_file_upload$/, "file_upload")}`
           : `${row.demo}?embed=1`;
     // Keep the server's iframe alive, including any early focus or interaction.
@@ -1302,6 +1318,11 @@
         syncFrame(frame);
         const section = doc.getElementById(picker.value);
         if (!section) return;
+        if (["tree", "terminal"].includes(row.lib)) {
+          for (const [id] of ref.examples) doc.getElementById(id).hidden = id !== picker.value;
+          frame.style.height = Math.max(320, section.offsetHeight + 60) + "px";
+          return;
+        }
         if (foundation) {
           for (const example of doc.querySelectorAll("[data-example]")) {
             if (example !== section && !example.hidden) {
@@ -1573,8 +1594,11 @@
     slides: {
       slide_deck: "Give each slide a title, body and presenter note. Notes are included in the page and visible to anyone with access. Dispatch slidego with a zero-based index to navigate and listen for slidechange to track the current slide.",
     },
+    terminal: {
+      terminal_console: "Choose an interactive console for command history or pass command to show a collapsible run. Append output with terminalwrite and dispatch terminalexit with code and duration on completion.",
+    },
     tree: {
-      file_tree: "Give each node a stable ID and reference its parent folder by ID. Load file content on treeopen, save the node order on treechange and read checked IDs from treeselect.",
+      file_tree: "Give each node a stable ID and reference its parent folder by ID. Load file content on treeopen, save the node order on treechange and read checked IDs from treeselect. Pass changes to show file statuses and expandable patches.",
     },
     graph: {
       box_plot: "Pass the raw observations for each group. Use median labels to compare typical delivery times and keep outliers visible when investigating delays.",
@@ -1607,6 +1631,14 @@
       pie_chart: "Create one PieSlice per part of the total. Use donut for center content, half for a semicircle, and slice_labels to customize text. Use active and exploded together to pull out one slice.",
     },
     prompt: {
+      agent_terminal: "Pass the command and output from your runner. Append new chunks while the command is active. Set the exit code and elapsed time when it finishes.",
+      file_changes: "List paths with their change labels and unified patches. Expand a row to inspect the diff or copy the patch.",
+      web_preview: "Preview static markup with html or pass a trusted HTTPS page as url. The preview blocks scripts. Some websites restrict embedding.",
+      sandbox: "Review generated HTML alongside the source and build logs. Run builds separately and pass the resulting markup or error into the panel.",
+      schema_display: "Describe each field with a name, type, required flag and help text. Nest another schema for object properties.",
+      package_info: "Supply package metadata from your project and include a copyable installation command when useful.",
+      environment_variables: "Pass variable names with public display values. Use None for missing settings and Some(\"\") for configured secrets. Keep actual secrets on the server.",
+      snippet: "Give the copy button a short command or configuration block. A visual shell prompt stays out of the copied text.",
       checkpoint: "Save the draft in your app before offering Restore. The example swaps local text. Confirm destructive changes and check ownership on the server before restoring a saved turn.",
       plan: "Supply the proposed steps in execution order. Replace their statuses as work finishes. The plan computes progress from the list so the count stays in sync.",
       questionnaire: "Ask a focused question before the next turn. Use a unique name per question and read the values with FormData.getAll(name). Send only answers the user confirms.",
@@ -1621,8 +1653,8 @@
       branch_picker: "Keep the selected answer number in your app. The example counts from one, then subtracts one to look up the text. Disable the previous or next button at each boundary with disabled: true.",
       chain_of_thought: "Group reader-facing progress updates into steps. Give each step a short trigger label and put supporting details in its content. Set default_open on the step readers should see first.",
       code_block: "Pass the original text as code and use language to label it. The copy button copies the original text, including line breaks.",
-      context_meter: "Pass the tokens already used and the model’s context limit for the same conversation. Update both values when the user switches models.",
-      conversation: "Give the conversation a bounded height so the message list can scroll. Append messages inside conversation_content. The list follows new messages while the reader is at the bottom.",
+      context_meter: "Pass the tokens already used and the model’s context limit for the same conversation. Update both values when the user switches models. Use compact for a focusable breakdown and warn_at for a custom warning threshold.",
+      conversation: "Give the conversation a bounded height so the message list can scroll. Append messages inside conversation_content. The list follows new messages while the reader is at the bottom. Use anchor_turn with conversation_turn for a question that stays near the top as the answer starts streaming.",
       diff: "Pass a unified diff as patch. Include the hunk header and preserve the leading plus and minus signs so added and removed lines are highlighted.",
       feedback_bar: "Handle the helpful, unhelpful and close actions separately. Save a vote against the relevant reply only when the reader chooses a rating.",
       image: "Pass an image URL as src or supply base64 data with its media_type. Describe the image in alt. If both sources are set, src takes precedence.",
@@ -1632,7 +1664,7 @@
       message_edit: "Pass the original message as text. Track edits through input_attrs, save the draft on submit and use cancel_attrs to discard changes.",
       model_selector: "Supply native option elements and group models by provider with optgroup. Use effort_selector for a separate reasoning budget and offer only levels supported by the current model.",
       prompt_file_upload: "Wrap the composer in file_upload. Read the selected files on the input’s change event and handle uploads in your app. Set multiple to allow more than one attachment. Send attachments combines the picker with prompt_input and previews selected files as removable chips.",
-      prompt_input: "Enter submits the form and Shift+Enter adds a line break. Set placeholder on prompt_input_textarea. Use readonly to keep a draft selectable and disabled to block interaction. Give icon buttons a label. In Send attachments, the form adds the selected files to FormData and shows a local receipt. Post the FormData to your upload endpoint in a real app.",
+      prompt_input: "Enter submits the form and Shift+Enter adds a line break. Set placeholder on prompt_input_textarea. Use readonly to keep a draft selectable and disabled to block interaction. Give icon buttons a label. In Send attachments, the form adds the selected files to FormData and shows a local receipt. Post the FormData to your upload endpoint in a real app. The combined composer sends model and effort with the draft. Set multipart for native file forms.",
       reasoning: "Use streaming while a public progress summary is updating. Set open: true to show the completed summary expanded when streaming finishes.",
       sources: "Pass the number of references as count and place a source with a title and URL inside sources_content for each reference. Use open: true to display the list immediately.",
       steps: "Use steps_trigger for the short summary and put the individual actions in the expandable section. Set default_open to show the list initially.",
@@ -1641,8 +1673,8 @@
       text_shimmer: "Wrap a short status label while work is in progress. Replace it with plain text or the result when the work finishes.",
       thinking_bar: "Show the bar while a response is pending. Set stop_label to offer an action and handle it through stop_attrs so your app can request an answer immediately.",
       token_usage: "Pass the total input tokens and generated output tokens for one reply. Cached tokens are already included in input, so don’t add them again.",
-      tool_approval: "Describe the proposed action before it runs. Handle approval and rejection separately and wait for an explicit approval before starting the action.",
-      tool_call: "Give each call a name and status. Set open: true to show the input and output immediately, for example when a call fails.",
+      tool_approval: "Describe the proposed action before it runs. Handle approval and rejection separately and wait for an explicit approval before starting the action. Disable the choices while saving. Switch to tool_call to display progress or a refusal.",
+      tool_call: "Give each call a name and status. Set open: true to show the input and output immediately, for example when a call fails. Set StreamingInput while arguments arrive. Use AwaitingApproval, Approved or Denied to reflect the decision and Cancelled for interrupted work.",
     },
     select: {
       select: "Give the field a name and use stable option values. The browser submits the selected value under that name. Listen for change to respond immediately.",
@@ -2222,6 +2254,17 @@ view! {
     "reasoning chain_of_thought steps",
     "steps agent_run decision_log",
     "tool_call tool_approval agent_run",
+    "tool_call agent_terminal tool_approval",
+    "conversation context_meter prompt_input",
+    "agent_terminal terminal_console test_results",
+    "file_tree file_changes diff",
+    "file_changes agent_run",
+    "web_preview sandbox artifact",
+    "sandbox agent_terminal",
+    "schema_display json_inspector tool_call",
+    "package_info snippet copy_button",
+    "environment_variables settings_panel package_info",
+    "snippet code_block",
     "token_usage context_meter model_selector",
   ];
   const byModule = new Map(entries.map(row => [row.module, row]));

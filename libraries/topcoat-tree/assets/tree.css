@@ -135,3 +135,15 @@
   display: block;
   margin: 12px auto;
 }
+
+.ttr-change {
+  margin-inline-start: 8px;
+  color: #006855;
+  font-size: 12px;
+}
+.ttr-change pre {
+  max-width: 38ch;
+  padding: 8px;
+  overflow: auto;
+  background: #eef5f2;
+}

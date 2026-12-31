@@ -44,6 +44,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       ["/category/ai_agents", "h1", "AI Agents & Tools"],
       ["/category/ai_reasoning", "h1", "AI Reasoning"],
       ["/category/ai_diagnostics", "h1", "AI Diagnostics"],
+      ["/category/ai_development", "h1", "AI Development"],
       ["/docs/start", "#reader", "Start a Topcoat app"],
       ["/docs/install", "#reader", "Install the CLI"],
       ["/docs/skill", "#reader", "Automatic updates"],

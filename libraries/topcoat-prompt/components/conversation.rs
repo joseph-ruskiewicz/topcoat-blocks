@@ -3,7 +3,10 @@ use topcoat::{
     context::Cx,
     icon::{icon, iconify::iconify_icon},
     runtime::{Event, Expr, signal},
-    view::{Attributes, Child, StaticClass, View, attributes, class, component, element_id, view},
+    view::{
+        Attributes, Child, StaticClass, View, ViewExt, attributes, class, component, element_id,
+        view,
+    },
 };
 
 use super::button::{ButtonSize, ButtonVariant, button};
@@ -51,6 +54,9 @@ const CONVERSATION: StaticClass = class!(
 #[component]
 pub async fn conversation(
     cx: &Cx,
+    /// Place the latest conversation_turn at the top and let a reply fill the space below.
+    #[default]
+    anchor_turn: bool,
     /// Extra attributes for the scrolling `<div>` element.
     #[default]
     mut attrs: Attributes,
@@ -58,9 +64,49 @@ pub async fn conversation(
     #[default]
     child: Child<'_>,
 ) -> Result<impl View> {
+    if anchor_turn {
+        return Ok(view! {
+            <div
+                role="log"
+                aria-live="polite"
+                tabindex="0"
+                class=(class!(
+                    "min-h-0 flex-1 overflow-y-auto",
+                    attrs.remove("class"),
+                ))
+                (attrs)
+            >
+                (child)
+                <script>
+                    (topcoat::view::Unescaped::new_unchecked(
+                        r#"
+                    (() => {
+                        const log = document.currentScript.parentElement;
+                        let last;
+                        function anchor() {
+                            const turn = Array.from(log.querySelectorAll('[data-slot=conversation-turn]')).at(-1);
+                            if (!turn || !log.clientHeight) return;
+                            const height = log.clientHeight + "px";
+                            if (turn.style.minHeight !== height) turn.style.minHeight = height;
+                            // Streaming updates must preserve the reader's position.
+                            if (turn === last) return;
+                            if (last) last.style.removeProperty("min-height");
+                            last = turn;
+                            log.scrollTop += turn.getBoundingClientRect().top - log.getBoundingClientRect().top;
+                        }
+                        new MutationObserver(anchor).observe(log, {childList:true, subtree:true});
+                        new ResizeObserver(anchor).observe(log);
+                        anchor();
+                    })();
+                "#,
+                    ))
+                </script>
+            </div>
+        }.boxed());
+    }
+
     let id = element_id(cx);
     let at_bottom = signal(cx, || true);
-
     Ok(view! {
         <div
             id=(&id)
@@ -84,6 +130,21 @@ pub async fn conversation(
             // The first child sits at the bottom of the reversed column.
             conversation_scroll_button(target: &id, visible: $(!at_bottom.get()))
             <div class="flex shrink-0 grow flex-col">(child)</div>
+        </div>
+    }
+    .boxed())
+}
+
+/// Group a question and its streaming answer inside an anchored conversation.
+#[component]
+pub async fn conversation_turn(
+    cx: &Cx,
+    /// The user's message and its response.
+    child: Child<'_>,
+) -> Result<impl View> {
+    Ok(view! {
+        <div data-slot="conversation-turn" class="grid content-start gap-4 p-4">
+            (child)
         </div>
     })
 }

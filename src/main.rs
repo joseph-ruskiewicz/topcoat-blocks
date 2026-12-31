@@ -182,6 +182,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         ("ai_agents", iconify_icon!("lucide:bot"), "AI Agents & Tools"),
                         ("ai_reasoning", iconify_icon!("lucide:brain"), "AI Reasoning"),
                         ("ai_diagnostics", iconify_icon!("lucide:activity"), "AI Diagnostics"),
+                        ("ai_development", iconify_icon!("lucide:terminal"), "AI Development"),
                         ("commerce", iconify_icon!("lucide:shopping-bag"), "Commerce"),
                         ("collaboration", iconify_icon!("lucide:users"), "Collaboration"),
                     ] {

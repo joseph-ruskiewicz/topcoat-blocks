@@ -97,7 +97,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 state = json.loads(Path('topcoat-blocks.json').read_text())
-assert len(state["requested"]) == 179
+assert len(state["requested"]) == 187
 for name in state["hashes"]:
     assert (Path("src/components") / name).is_file(), name
 manifest = Path("Cargo.toml").read_text()

@@ -67,6 +67,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                     </header>
                 }
                 <main>
+                    <div id="tree_default">
                     <div class="project">
                         <h1>"Trail guide"</h1>
                         <p>
@@ -81,6 +82,10 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             endpoint: String::from("/tree/preview")
                         )
                     </div>
+                    </div>
+                    if embedded {
+                        <div id="tree_changes" hidden=(true)>tree_changes::example()</div>
+                    }
                     if !embedded {
                         <article class="guide">
                             <section id="install">
@@ -186,3 +191,6 @@ async fn preview(cx: &Cx, source: String) -> Result<Response> {
         .header("Cache-Control", "no-store")
         .body(Body::from(html))?)
 }
+
+#[path = "tree_changes.rs"]
+mod tree_changes;

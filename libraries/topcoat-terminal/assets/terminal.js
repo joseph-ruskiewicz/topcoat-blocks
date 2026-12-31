@@ -109,6 +109,17 @@
       if (typeof e.detail === "string") write(e.detail);
     });
     root.addEventListener("terminalclear", clear);
+    if (!input) {
+      root.addEventListener("terminalstart", () => {
+        root.querySelector('[role=status]').textContent = "Running";
+      });
+      root.addEventListener("terminalexit", ({ detail }) => {
+        if (Number.isInteger(detail?.code))
+          root.querySelector('[role=status]').textContent =
+            ("Exit " + detail.code + " " + (detail.duration || "")).trim();
+      });
+      continue;
+    }
     root.querySelector("button").onclick = () => {
       clear();
       input.focus();

@@ -8,6 +8,8 @@ Use conversation and message for history, prompt_input for drafts, tool_call for
 
 Use `checkpoint` to restore saved turns and `questionnaire` to collect answers. Pair `model_selector` with `effort_selector` when the provider supports reasoning budgets. For visible progress, use `plan` for ordered steps, `queue` for outstanding work, `task` for a log and `subagent` for delegated results. These install `trace` and its `TraceStatus` enum. Render sanitized failures with `stack_trace` and per-suite outcomes with `test_results`.
 
+Use `agent_terminal` for command logs, `file_changes` for patches, `schema_display` for fields and `snippet` for copyable commands. Pair `package_info` with `environment_variables` for setup review. Keep secrets on the server. Use `web_preview` for a script-disabled preview or `sandbox` for static HTML with source and build logs. Run code separately.
+
 ## Add the component
 
 ```sh

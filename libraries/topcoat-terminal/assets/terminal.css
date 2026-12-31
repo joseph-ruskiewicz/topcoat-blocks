@@ -53,3 +53,12 @@
 .tcsh form:focus-within {
   box-shadow: inset 3px 0 #84e3ae;
 }
+
+.tcsh summary.tcsh-top {
+  cursor: pointer;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.tcsh summary.tcsh-top::before { content: "›"; }
+.tcsh details[open] summary.tcsh-top::before { transform: rotate(90deg); }
+.tcsh summary.tcsh-top [role="status"] { margin-inline-start: auto; }

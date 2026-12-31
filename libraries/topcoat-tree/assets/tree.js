@@ -162,6 +162,7 @@ document.querySelectorAll(".ttr").forEach((root) => {
     change();
   }
   list.onclick = (e) => {
+    if (e.target.closest(".ttr-change")) return;
     const r = e.target.closest("[role=treeitem]");
     if (!r || editing) return;
     focus(r);
@@ -169,6 +170,7 @@ document.querySelectorAll(".ttr").forEach((root) => {
     else toggle(r);
   };
   list.onkeydown = (e) => {
+    if (e.target.closest(".ttr-change")) return;
     const r = e.target.closest("[role=treeitem]");
     if (!r || editing) return;
     const visible = [...list.children].filter((n) => !n.hidden),

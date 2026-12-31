@@ -72,6 +72,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                     </header>
                 }
                 <main>
+                    <div id="terminal_default">
                     <h1>"Terminal"</h1>
                     <div class="examples">
                         "Try a simulated command"
@@ -83,6 +84,12 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         title: String::from("studio / workspace"),
                         terminal: sample()
                     )
+                    </div>
+                    if embedded {
+                        <div id="terminal_success" hidden=(true)>terminal_success::example()</div>
+                        <div id="terminal_failure" hidden=(true)>terminal_failure::example()</div>
+                        <div id="terminal_stream" hidden=(true)>terminal_stream::example()</div>
+                    }
                     if !embedded {
                         <article class="guide">
                             <section id="install">
@@ -126,3 +133,12 @@ fn sample() -> Terminal {
     t.push("\x1b[32mStudio console\x1b[0m   /   local simulation\n\n❯ ls\nCargo.toml   README.md   src/\n\n❯ build\n\x1b[36mChecking\x1b[0m  workspace\n\x1b[32mFinished\x1b[0m  3 tasks complete\n");
     t
 }
+
+#[path = "terminal_success.rs"]
+mod terminal_success;
+
+#[path = "terminal_failure.rs"]
+mod terminal_failure;
+
+#[path = "terminal_stream.rs"]
+mod terminal_stream;

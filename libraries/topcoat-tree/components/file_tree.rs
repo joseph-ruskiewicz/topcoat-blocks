@@ -1,16 +1,19 @@
 use super::select::select;
+use super::topcoat_tree::{Node, Tree};
 use topcoat::{
     Result,
     context::Cx,
     view::{Child, View, component, view},
 };
-use super::topcoat_tree::{Node, Tree};
 pub type Renderer = for<'a> fn(&'a Cx, &'a Node) -> Child<'a>;
 #[component]
 pub async fn file_tree(
     cx: &Cx,
     label: String,
     tree: Tree,
+    /// Associate node IDs with a change label and optional unified diff.
+    #[default]
+    changes: &[(u32, &str, &str)],
     #[default] render_icon: Option<Renderer>,
 ) -> Result<impl View> {
     Ok(view! {
@@ -66,6 +69,22 @@ pub async fn file_tree(
                             }
                         </span>
                         <span class="ttr-name">(&n.name)</span>
+                        if let Some(&(_, status, patch)) = changes
+                            .iter()
+                            .find(|item| item.0 == n.id) {
+                            if patch.is_empty() {
+                                <span class="ttr-change">(status)</span>
+                            } else {
+                                <details class="ttr-change">
+                                    <summary
+                                        aria-label=(format!("{status} · {} · View diff", n.name))
+                                    >
+                                        (status)
+                                    </summary>
+                                    <pre tabindex="0">(patch)</pre>
+                                </details>
+                            }
+                        }
                     </div>
                 }
             </div>

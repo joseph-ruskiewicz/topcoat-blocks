@@ -54,7 +54,15 @@
     "prompt/context_meter": "ai_diagnostics",
     "prompt/stack_trace": "ai_diagnostics",
     "prompt/test_results": "ai_diagnostics",
-    "prompt/token_usage": "ai_diagnostics"
+    "prompt/token_usage": "ai_diagnostics",
+    "prompt/agent_terminal": "ai_development",
+    "prompt/environment_variables": "ai_development",
+    "prompt/file_changes": "ai_development",
+    "prompt/package_info": "ai_development",
+    "prompt/sandbox": "ai_development",
+    "prompt/schema_display": "ai_development",
+    "prompt/snippet": "ai_development",
+    "prompt/web_preview": "ai_development"
   },
   "special": {
     "input_otp": "OTP input",
@@ -106,6 +114,7 @@
     "ai_agents": "AI Agents & Tools",
     "ai_reasoning": "AI Reasoning",
     "ai_diagnostics": "AI Diagnostics",
+    "ai_development": "AI Development",
     "commerce": "Commerce",
     "collaboration": "Collaboration",
     "favorites": "Favorites"
@@ -133,6 +142,7 @@
     "ai_agents",
     "ai_reasoning",
     "ai_diagnostics",
+    "ai_development",
     "commerce",
     "collaboration"
   ]

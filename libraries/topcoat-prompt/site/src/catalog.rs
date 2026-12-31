@@ -28,7 +28,7 @@ pub struct ComponentDoc {
 
 /// An example: a component in `src/examples/` and its source.
 pub struct Example {
-    /// The file name without `.rs`, unique across the site.
+    /// The file name without `.rs`, unique within the page.
     pub id: &'static str,
     pub title: &'static str,
     /// A sentence under the title, or `""`.
@@ -71,6 +71,19 @@ macro_rules! registry_source {
 /// Every component, in sidebar order: alphabetical by title.
 pub static COMPONENTS: &[ComponentDoc] = &[
     ComponentDoc {
+        name: "agent_terminal",
+        title: "Agent Terminal",
+        description: "A collapsible command transcript with duration and exit status.",
+        new: true,
+        crates: &[],
+        source: registry_source!("agent_terminal"),
+        examples: &[
+            example!(agent_terminal_passed, "Successful command", "Expand the command to review its output, elapsed time and exit code."),
+            example!(agent_terminal_failed, "Failed command", "Keep a failed command open so the error is visible immediately."),
+            example!(agent_terminal_stream, "Streaming output", "Start the simulation to watch the build log fill one line at a time."),
+        ],
+    },
+    ComponentDoc {
         name: "artifact",
         title: "Artifact",
         description: "An expandable preview for a generated document, code sample or chart.",
@@ -95,7 +108,7 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 prompt_attachments,
                 "Send attachments",
-                "Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
+                "Choose a model and reasoning effort. Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
             ),
             example!(
                 attachment_app_state,
@@ -213,7 +226,12 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         new: true,
         crates: &[],
         source: registry_source!("context_meter"),
-        examples: &[example!(context_meter_basic, "Context Meter")],
+        examples: &[
+            example!(context_meter_basic, "Context Meter"),
+            example!(context_meter_compact, "Compact breakdown", "Hover or focus the indicator to see how much space messages and tools use."),
+            example!(context_meter_warning, "Custom warning threshold", "This conversation has passed its 80% warning threshold."),
+            example!(context_meter_unknown, "Unknown capacity", "A zero limit shows only the known token count."),
+        ],
     },
     ComponentDoc {
         name: "conversation",
@@ -243,6 +261,7 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "A log of your own",
                 "`conversation` renders its scroll button itself. For another scrolling log, give `conversation_scroll_button` the ID of a reversed column as `target`, and `visible` while the reader is scrolled up."
             ),
+            example!(conversation_anchored, "Anchor the latest question", "Scroll up for earlier turns. Each new question starts at the top with space for its answer."),
         ],
     },
     ComponentDoc {
@@ -275,6 +294,18 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         examples: &[example!(diff_basic, "Diff")],
     },
     ComponentDoc {
+        name: "environment_variables",
+        title: "Environment Variables",
+        description: "Inspect configuration names and whether each setting is present.",
+        new: true,
+        crates: &[],
+        source: registry_source!("environment_variables"),
+        examples: &[
+            example!(environment_variables_review, "Configuration review", "Expand APP_MODE to see its public value. The API key stays on the server."),
+            example!(environment_variables_public, "Public values", "Use an expanded view for public development settings."),
+        ],
+    },
+    ComponentDoc {
         name: "feedback_bar",
         title: "Feedback Bar",
         description: "Asks whether a response helped, with thumbs up, thumbs down and close.",
@@ -295,6 +326,18 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         ],
     },
     ComponentDoc {
+        name: "file_changes",
+        title: "File Changes",
+        description: "Review changed paths and expand each file to inspect its patch.",
+        new: true,
+        crates: &[],
+        source: registry_source!("file_changes"),
+        examples: &[
+            example!(file_changes_summary, "Review changes", "Expand a file to see its patch. Binary changes can have a status without a text diff."),
+            example!(file_changes_patch, "Expanded patch", "Copy the patch or collapse the file to hide its contents."),
+        ],
+    },
+    ComponentDoc {
         name: "file_upload",
         title: "File Upload",
         description: "A drop zone around a real file input, with a picker button and overlay.",
@@ -310,7 +353,7 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 prompt_attachments,
                 "Send attachments",
-                "Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
+                "Choose a model and reasoning effort. Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
             ),
             example!(
                 file_upload_attachments,
@@ -453,6 +496,18 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         examples: &[example!(model_selector_basic, "Model Selector"), example!(model_selector_effort, "Model and reasoning effort")],
     },
     ComponentDoc {
+        name: "package_info",
+        title: "Package Info",
+        description: "Package name, installed version, update and installation command.",
+        new: true,
+        crates: &[],
+        source: registry_source!("package_info"),
+        examples: &[
+            example!(package_info_install, "Install a crate", "Copy the install command without the shell prompt."),
+            example!(package_info_update, "Update available", "Compare the installed version with the available release."),
+        ],
+    },
+    ComponentDoc {
         name: "plan",
         title: "Plan",
         description: "An ordered plan with a progress bar and a count of completed steps.",
@@ -480,7 +535,7 @@ pub static COMPONENTS: &[ComponentDoc] = &[
             example!(
                 prompt_attachments,
                 "Send attachments",
-                "Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
+                "Choose a model and reasoning effort. Pick or drop files, preview images and remove individual chips. Send the remaining files with an optional message in a local simulation."
             ),
             example!(
                 prompt_input_actions,
@@ -543,6 +598,42 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Set `open: true` to expand the finished summary when streaming ends."
             ),
             example!(reasoning_custom, "Custom layout"),
+        ],
+    },
+    ComponentDoc {
+        name: "sandbox",
+        title: "Sandbox",
+        description: "Review generated source, a static preview and build logs in one panel.",
+        new: true,
+        crates: &[],
+        source: registry_source!("sandbox"),
+        examples: &[
+            example!(sandbox_preview, "Preview and source", "Inspect the HTML and open the build log. Scripts are disabled in the preview."),
+            example!(sandbox_error, "Build failure", "Review the failing source and build log together."),
+        ],
+    },
+    ComponentDoc {
+        name: "schema_display",
+        title: "Schema Display",
+        description: "Expandable field names, types, requirements and descriptions.",
+        new: true,
+        crates: &[],
+        source: registry_source!("schema_display"),
+        examples: &[
+            example!(schema_display_tool, "Tool parameters", "The search tool requires a query and accepts an optional result limit."),
+            example!(schema_display_nested, "Nested object", "Expand Address to inspect its nested fields."),
+        ],
+    },
+    ComponentDoc {
+        name: "snippet",
+        title: "Snippet",
+        description: "A copyable command or short piece of code.",
+        new: true,
+        crates: &[],
+        source: registry_source!("snippet"),
+        examples: &[
+            example!(snippet_command, "Shell command", "Copy the command without the dollar sign."),
+            example!(snippet_config, "Multiline configuration", "Copy both lines with the original line break."),
         ],
     },
     ComponentDoc {
@@ -760,7 +851,11 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         new: true,
         crates: &[],
         source: registry_source!("tool_approval"),
-        examples: &[example!(tool_approval_basic, "Tool Approval")],
+        examples: &[
+            example!(tool_approval_basic, "Tool Approval"),
+            example!(tool_approval_locked, "Saving a decision", "Disable both buttons while the server saves a decision."),
+            example!(tool_call_lifecycle, "Approve or deny a tool", "Approve to simulate a search, or deny to skip it. Reset to try the other choice."),
+        ],
     },
     ComponentDoc {
         name: "tool_call",
@@ -786,6 +881,9 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Set `open: true` to show input and output immediately when a call needs attention."
             ),
             example!(tool_call_custom, "Custom layout"),
+            example!(tool_call_streaming_input, "Streaming input", "Show partial arguments while the model is preparing a tool call."),
+            example!(tool_call_decisions, "Approval and cancellation", "Compare an approval request, both decisions and a cancelled call."),
+            example!(tool_call_lifecycle, "Approve or deny a tool", "Approve to simulate a search, or deny to skip it. Reset to try the other choice."),
         ],
     },
     ComponentDoc {
@@ -798,6 +896,19 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         examples: &[
             example!(trace_running, "In progress"),
             example!(trace_complete, "Missing file"),
+        ],
+    },
+    ComponentDoc {
+        name: "web_preview",
+        title: "Web Preview",
+        description: "An isolated preview of an HTTPS page or static HTML.",
+        new: true,
+        crates: &[],
+        source: registry_source!("web_preview"),
+        examples: &[
+            example!(web_preview_page, "Page preview", "Display static HTML in an isolated frame."),
+            example!(web_preview_mobile, "Narrow viewport", "Constrain the frame to 280 pixels to inspect a narrow layout."),
+            example!(web_preview_address, "Blocked address", "A non-HTTPS URL displays a fallback without requesting the page."),
         ],
     },
 ];
@@ -1130,13 +1241,11 @@ mod tests {
 
     #[test]
     fn example_ids_are_unique() {
-        let ids: Vec<&str> = COMPONENTS
-            .iter()
-            .flat_map(|doc| doc.examples)
-            .chain(super::BLOCKS.iter().map(|block| &block.example))
-            .map(|example| example.id)
-            .collect();
-        let unique: BTreeSet<&str> = ids.iter().copied().collect();
-        assert_eq!(ids.len(), unique.len());
+        for doc in COMPONENTS {
+            let ids: BTreeSet<_> = doc.examples.iter().map(|example| example.id).collect();
+            assert_eq!(ids.len(), doc.examples.len(), "{}", doc.name);
+        }
+        let ids: BTreeSet<_> = super::BLOCKS.iter().map(|block| block.example.id).collect();
+        assert_eq!(ids.len(), super::BLOCKS.len());
     }
 }

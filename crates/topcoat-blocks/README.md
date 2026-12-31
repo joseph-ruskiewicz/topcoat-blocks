@@ -70,6 +70,8 @@ The CLI recognizes unmodified shared releases from 0.1.5 onward, including match
 
 Install one Topcoat Blocks skill for Codex, Claude Code and Antigravity CLI (`agy`). Codex and Antigravity read `~/.agents/skills/topcoat-blocks/` directly. The installer links `~/.claude/skills/topcoat-blocks` to that directory. If Claude Code already has a separate copy, move it aside and save any edits first.
 
+CLI 0.3.6 adds eight AI development components, including `agent_terminal`, `file_changes` and `web_preview`. If you update `tool_call`, review exhaustive matches on `ToolStatus` for the new streaming, approval and cancellation states.
+
 CLI 0.3.5 groups chart components and layout helpers under `crate::components::chart`. Run `topcoat-blocks update topcoat-graph` to migrate existing charts while keeping previous imports working. Custom charts generate an accessible table automatically when you supply categories and series.
 
 CLI 0.3.4 includes 19 chart types, range selection, linked tooltips, live updates and SVG, PNG and CSV export. It also adds AI workflow components and expands named parameters across the component library.

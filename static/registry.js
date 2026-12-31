@@ -252,7 +252,15 @@ const registry = {
     "queue",
     "stack_trace",
     "test_results",
-    "questionnaire"
+    "questionnaire",
+    "snippet",
+    "package_info",
+    "environment_variables",
+    "schema_display",
+    "web_preview",
+    "sandbox",
+    "file_changes",
+    "agent_terminal"
   ],
   "query": [
     "query_builder"

@@ -186,6 +186,15 @@ def export_modules(dist, registry, index):
                 if len(ids) != 1:
                     raise ValueError(f"Provide component-specific examples for {lib}")
                 reference.update(usage_guide(dist, lib, key))
+                variants = {
+                    "tree": [("tree_default", "Project explorer"), ("tree_changes", "Changed files and diffs")],
+                    "terminal": [("terminal_default", "Interactive console"), ("terminal_success", "Completed command"), ("terminal_failure", "Failed command"), ("terminal_stream", "Streaming command")],
+                }.get(lib)
+                if variants:
+                    reference["examples"] = variants
+                    reference["usageExamples"] = [
+                        (label, (site / (name + ".rs")).read_text()) for name, label in variants[1:]
+                    ]
             if lib == "foundations":
                 comments = re.search(
                     r"((?:///[^\n]*\n)+)(?:#\[[^\n]+\n)*pub async fn "

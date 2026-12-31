@@ -67,6 +67,9 @@ const PROMPT_INPUT: StaticClass = class!(
 #[component]
 pub async fn prompt_input(
     cx: &Cx,
+    /// Use multipart encoding for submissions that include file controls.
+    #[default]
+    multipart: bool,
     /// Extra attributes for the `<form>` element.
     #[default]
     mut attrs: Attributes,
@@ -75,7 +78,16 @@ pub async fn prompt_input(
     child: Child<'_>,
 ) -> Result<impl View> {
     Ok(view! {
-        <form class=(class!(PROMPT_INPUT, attrs.remove("class"))) (attrs)>(child)</form>
+        <form
+            if multipart {
+                method="post"
+                enctype="multipart/form-data"
+            }
+            class=(class!(PROMPT_INPUT, attrs.remove("class")))
+            (attrs)
+        >
+            (child)
+        </form>
     })
 }
 

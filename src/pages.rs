@@ -108,7 +108,7 @@ impl Entry {
                 let (lib, id) = (&self.lib, &self.id);
                 let (url, kind) = if lib == "foundations" {
                     (format!("/modules/{lib}/{id}.html"), "control")
-                } else if reference["examples"]
+                } else if !matches!(lib.as_str(), "terminal" | "tree") && reference["examples"]
                     .as_array()
                     .is_some_and(|a| !a.is_empty())
                 {

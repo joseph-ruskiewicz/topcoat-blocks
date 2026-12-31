@@ -1,6 +1,6 @@
 # Topcoat Blocks
 
-Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **179 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
+Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **187 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
 
 ## Quick start
 
@@ -180,6 +180,8 @@ curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global
 ```
 
 [Review the script](https://topcoat-blocks.dev/install.sh) before running it. The script uses `unzip` and checks the ZIP against its SHA-256 digest. For a project install, replace `--global` with `codex`, `agy` or `claude`. The installer stops if an existing file differs. Back up customizations before using `--force`. [ZIP fallback](https://topcoat-blocks.dev/skills/topcoat-blocks.zip).
+
+CLI 0.3.6 adds eight AI development components, including `agent_terminal`, `file_changes` and `web_preview`. If you update `tool_call`, review exhaustive matches on `ToolStatus` for the new streaming, approval and cancellation states.
 
 CLI 0.3.5 groups chart components and layout helpers under `crate::components::chart`. Run `topcoat-blocks update topcoat-graph` to migrate existing charts while keeping previous imports working. Custom charts generate an accessible table automatically when you supply categories and series.
 

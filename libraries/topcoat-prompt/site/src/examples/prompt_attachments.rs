@@ -7,6 +7,7 @@ use topcoat::{
 use crate::components::{
     attachment::{attachment, attachments},
     file_upload::{file_upload, file_upload_content, file_upload_trigger},
+    model_selector::{model_selector, effort_selector},
     prompt_input::{
         prompt_input, prompt_input_submit, prompt_input_textarea, prompt_input_toolbar,
         prompt_input_tools,
@@ -21,11 +22,16 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                 multiple: true,
                 name: "attachments",
                 prompt_input(
+                    multipart: true,
                     attachments(attrs: attributes! { class="px-3 pt-3 empty:hidden" })
                     prompt_input_textarea(
                         placeholder: "Write a message or drop files here…",
                         attrs: attributes! { name="message" aria-label="Message" }
                     )
+                    <div class="flex flex-wrap gap-2 px-3">
+                        model_selector(name: "model", <option>"Compact"</option><option>"Advanced"</option>)
+                        effort_selector(<option>"Low"</option><option>"Medium"</option><option>"High"</option>)
+                    </div>
                     prompt_input_toolbar(
                         prompt_input_tools(file_upload_trigger("Attach files"))
                         prompt_input_submit()
@@ -91,7 +97,7 @@ pub async fn example(cx: &Cx) -> Result<impl View> {
                         // In an app, POST data to your upload endpoint here.
                         const names = data.getAll(picker.name).map(file => file.name);
                         root.querySelector('[role=status]').textContent =
-                            ['Sent locally', data.get('message').trim(), ...names].filter(Boolean).join('\n');
+                            ['Sent locally', data.get('model') + ' · ' + data.get('effort'), data.get('message').trim(), ...names].filter(Boolean).join('\n');
                         for (const chip of queue.keys()) discard(chip);
                         form.reset();
                         message.dispatchEvent(new Event('input', { bubbles: true }));

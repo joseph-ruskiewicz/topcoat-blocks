@@ -20,6 +20,11 @@ pub enum ToolStatus {
     /// The model asked for the tool, but it has not started.
     #[default]
     Pending,
+    StreamingInput,
+    AwaitingApproval,
+    Approved,
+    Denied,
+    Cancelled,
     /// The tool is running.
     Running,
     /// The tool finished and returned output.
@@ -33,6 +38,11 @@ impl ToolStatus {
     fn label(self) -> &'static str {
         match self {
             Self::Pending => "Pending",
+            Self::StreamingInput => "Receiving input",
+            Self::AwaitingApproval => "Awaiting approval",
+            Self::Approved => "Approved",
+            Self::Denied => "Denied",
+            Self::Cancelled => "Cancelled",
             Self::Running => "Running",
             Self::Completed => "Completed",
             Self::Error => "Error",
@@ -42,9 +52,11 @@ impl ToolStatus {
     /// The badge style for the status.
     fn variant(self) -> BadgeVariant {
         match self {
-            Self::Pending => BadgeVariant::Outline,
-            Self::Running | Self::Completed => BadgeVariant::Secondary,
-            Self::Error => BadgeVariant::Destructive,
+            Self::Pending | Self::AwaitingApproval | Self::Cancelled => BadgeVariant::Outline,
+            Self::Running | Self::Completed | Self::StreamingInput | Self::Approved => {
+                BadgeVariant::Secondary
+            }
+            Self::Error | Self::Denied => BadgeVariant::Destructive,
         }
     }
 }
@@ -167,14 +179,18 @@ pub async fn tool_call_header(
             badge(
                 variant: status.variant(),
                 match status {
-                    ToolStatus::Pending => icon(
+                    ToolStatus::Pending | ToolStatus::AwaitingApproval => icon(
                         data: iconify_icon!("lucide:circle-dashed")
                     ),
-                    ToolStatus::Running => spinner(label: ""),
-                    ToolStatus::Completed => icon(
+                    ToolStatus::Running | ToolStatus::StreamingInput => spinner(
+                        label: ""
+                    ),
+                    ToolStatus::Completed | ToolStatus::Approved => icon(
                         data: iconify_icon!("lucide:circle-check")
                     ),
-                    ToolStatus::Error => icon(data: iconify_icon!("lucide:circle-x")),
+                    ToolStatus::Error | ToolStatus::Denied | ToolStatus::Cancelled => icon(
+                        data: iconify_icon!("lucide:circle-x")
+                    ),
                 }
                 (status.label())
             )

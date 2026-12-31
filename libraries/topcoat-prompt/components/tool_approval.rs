@@ -10,6 +10,15 @@ pub async fn tool_approval(
     cx: &Cx,
     /// The action and its consequences.
     description: &str,
+    /// The action label on the positive button.
+    #[default("Approve")]
+    approve_label: &str,
+    /// The action label on the negative button.
+    #[default("Reject")]
+    reject_label: &str,
+    /// Prevent repeat decisions while the application saves a response.
+    #[default]
+    disabled: bool,
     /// Approve button attributes. Validate permission on the server.
     #[default]
     approve_attrs: Attributes,
@@ -36,18 +45,20 @@ pub async fn tool_approval(
                 <button
                     type="button"
                     value="Rejected"
+                    disabled=(disabled)
                     class="rounded-lg border border-border px-3 py-1.5 hover:bg-muted"
                     (reject_attrs)
                 >
-                    "Reject"
+                    (reject_label)
                 </button>
                 <button
                     type="button"
                     value="Approved"
+                    disabled=(disabled)
                     class="rounded-lg bg-primary px-3 py-1.5 text-primary-foreground"
                     (approve_attrs)
                 >
-                    "Approve"
+                    (approve_label)
                 </button>
             </div>
         </div>
