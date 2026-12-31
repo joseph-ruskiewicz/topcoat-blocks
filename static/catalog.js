@@ -497,6 +497,18 @@
         return plate(line("Print report", "A4") + '<hr>Annual sales<br><strong>$82,400</strong><hr>' + line("Page 1", "Print"));
       case "slide_deck":
         return plate('<div class="mini-landscape"><strong>Launch plan</strong></div>' + line("‹　 1 / 5　 ›", "Present"));
+      case "audio_player":
+        return list(["Bell recording", chip("1.25×")], ["▶　━━●──────", "0:02 / 0:06"]);
+      case "mic_selector":
+        return list(["Microphone", "⌄"], ["Built-in microphone"], ["USB microphone", "✓"]);
+      case "speech_input":
+        return list([chip("Listening…"), "Stop"], ["Draft a reply to Alex…"]);
+      case "transcription":
+        return list(["0:00　Welcome back."], [chip("0:03　Ready to start?")], ["0:05　Yes, let’s go."]);
+      case "voice_selector":
+        return list(["Voice", "⌄"], ["Brook", "English (US)"], [chip("▶　Preview voice")]);
+      case "open_in_chat":
+        return list(["Open in chat", "⌄"], ["ChatGPT", "↗"], ["Claude", "↗"]);
       case "agent_terminal":
         return plate(line("$ cargo test", chip("Exit 0")) + "<code>24 passed · 1.4 s</code>");
       case "file_changes":
@@ -1631,6 +1643,12 @@
       pie_chart: "Create one PieSlice per part of the total. Use donut for center content, half for a semicircle, and slice_labels to customize text. Use active and exploded together to pull out one slice.",
     },
     prompt: {
+      audio_player: "Replace /media/bells.wav with your recording. Give the player a unique ID when linking it to a transcript.",
+      transcription: "Set each cue’s start time in seconds. To enable playback, match the player ID to an audio element and replace /media/bells.wav with your recording.",
+      mic_selector: "Supply a list of microphones or use the browser device list. The access button requests permission and releases the temporary stream after reading the device labels.",
+      speech_input: "Try the sample without a microphone. Live dictation needs browser support and microphone permission. The browser may send audio to a recognition service. Keep the draft editable for manual input.",
+      voice_selector: "Supply your own voices or list the browser’s speech synthesis voices. Use the locale filter to narrow the choices and preview a phrase before saving the selection.",
+      open_in_chat: "Use trusted destinations and a prompt that’s safe to share in a URL. Handle the chatopen event to route the prompt to your own chat.",
       agent_terminal: "Pass the command and output from your runner. Append new chunks while the command is active. Set the exit code and elapsed time when it finishes.",
       file_changes: "List paths with their change labels and unified patches. Expand a row to inspect the diff or copy the patch.",
       web_preview: "Preview static markup with html or pass a trusted HTTPS page as url. The preview blocks scripts. Some websites restrict embedding.",
@@ -2254,6 +2272,11 @@ view! {
     "reasoning chain_of_thought steps",
     "steps agent_run decision_log",
     "tool_call tool_approval agent_run",
+    "audio_player transcription voice_selector",
+    "speech_input mic_selector prompt_input",
+    "speech_input transcription voice_selector",
+    "open_in_chat conversation copy_button",
+    "open_in_chat prompt_input message",
     "tool_call agent_terminal tool_approval",
     "conversation context_meter prompt_input",
     "agent_terminal terminal_console test_results",

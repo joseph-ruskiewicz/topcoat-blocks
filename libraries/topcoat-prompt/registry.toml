@@ -180,3 +180,22 @@ dependencies = ["diff"]
 
 [components.agent_terminal]
 source = "components/agent_terminal.rs"
+
+[components.audio_player]
+source = "components/audio_player.rs"
+
+[components.transcription]
+source = "components/transcription.rs"
+
+[components.mic_selector]
+source = "components/mic_selector.rs"
+
+[components.voice_selector]
+source = "components/voice_selector.rs"
+
+[components.speech_input]
+source = "components/speech_input.rs"
+
+[components.open_in_chat]
+source = "components/open_in_chat.rs"
+dependencies = ["copy_button"]

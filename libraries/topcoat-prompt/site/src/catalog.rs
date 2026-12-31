@@ -123,6 +123,20 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         ],
     },
     ComponentDoc {
+        name: "audio_player",
+        title: "Audio Player",
+        description: "An accessible audio player with native playback, optional speed control and a download link.",
+        new: true,
+        crates: &[],
+        source: registry_source!("audio_player"),
+        examples: &[
+            example!(audio_player_basic, "Playback", "Play, pause or seek through the sample recording."),
+            example!(audio_player_speed, "Speed and download", "Compare playback speeds or save the original recording."),
+            example!(audio_player_repeat, "Loop playback", "Start the recording to hear it repeat."),
+            example!(audio_player_linked, "Synced captions", "Select a caption to play from that point. The highlight follows playback."),
+        ],
+    },
+    ComponentDoc {
         name: "branch_picker",
         title: "Branch Picker",
         description: "Previous and next controls for moving between regenerated responses.",
@@ -487,6 +501,19 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         examples: &[example!(message_edit_basic, "Message Edit")],
     },
     ComponentDoc {
+        name: "mic_selector",
+        title: "Mic Selector",
+        description: "Choose a microphone from browser inputs or a list supplied by your app.",
+        new: true,
+        crates: &[],
+        source: registry_source!("mic_selector"),
+        examples: &[
+            example!(mic_selector_options, "Sample microphones", "Switch between example inputs without accessing a device."),
+            example!(mic_selector_browser, "Browser devices", "Refresh the device list or grant access to show labels. The temporary stream closes after discovery."),
+            example!(mic_selector_disabled, "Locked input", "Prevent device changes while a recording is in progress."),
+        ],
+    },
+    ComponentDoc {
         name: "model_selector",
         title: "Model Selector",
         description: "A labeled model picker that accepts native options and provider groups.",
@@ -494,6 +521,19 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         crates: &[],
         source: registry_source!("model_selector"),
         examples: &[example!(model_selector_basic, "Model Selector"), example!(model_selector_effort, "Model and reasoning effort")],
+    },
+    ComponentDoc {
+        name: "open_in_chat",
+        title: "Open in Chat",
+        description: "Copy a prompt or open it in a chat destination chosen by the reader.",
+        new: true,
+        crates: &[],
+        source: registry_source!("open_in_chat"),
+        examples: &[
+            example!(open_in_chat_destinations, "Choose a destination", "Choosing a service opens a new tab and passes this sample prompt in the URL."),
+            example!(open_in_chat_local, "Handle in your app", "Choose a destination to preview the handoff locally. This example cancels navigation."),
+            example!(open_in_chat_copy, "Copy only", "Keep the prompt on this page and copy it for use in any chat."),
+        ],
     },
     ComponentDoc {
         name: "package_info",
@@ -670,6 +710,21 @@ pub static COMPONENTS: &[ComponentDoc] = &[
                 "Set `open: true` to show the references initially."
             ),
             example!(sources_custom, "Custom layout"),
+        ],
+    },
+    ComponentDoc {
+        name: "speech_input",
+        title: "Speech Input",
+        description: "Dictate into an editable text field or type when speech recognition is unavailable.",
+        new: true,
+        crates: &[],
+        source: registry_source!("speech_input"),
+        examples: &[
+            example!(speech_input_sample, "Simulated dictation", "Try the start and stop controls without using a microphone. Edit the completed text."),
+            example!(speech_input_live, "Live dictation", "Start dictation requests microphone access. Your browser may send audio to its recognition service."),
+            example!(speech_input_continuous, "Continuous dictation", "Dictate in Spanish until you press Stop. Your browser may send audio to its recognition service."),
+            example!(speech_input_disabled, "Disabled", "Show a completed transcript while the controls are locked."),
+            example!(speech_input_composer, "Dictate a prompt", "Try dictating a sample request, edit it, then send it to the local preview."),
         ],
     },
     ComponentDoc {
@@ -896,6 +951,33 @@ pub static COMPONENTS: &[ComponentDoc] = &[
         examples: &[
             example!(trace_running, "In progress"),
             example!(trace_complete, "Missing file"),
+        ],
+    },
+    ComponentDoc {
+        name: "transcription",
+        title: "Transcription",
+        description: "Timed segments that follow playback and seek to the selected passage.",
+        new: true,
+        crates: &[],
+        source: registry_source!("transcription"),
+        examples: &[
+            example!(transcription_speakers, "Speaker labels", "Select a line to mark it and emit its start time. This example has no recording."),
+            example!(transcription_linked, "Synced captions", "Select a caption to play from that point. The highlight follows playback."),
+            example!(transcription_empty, "Waiting for text", "Render a placeholder until the first segment arrives."),
+        ],
+    },
+    ComponentDoc {
+        name: "voice_selector",
+        title: "Voice Selector",
+        description: "Select a speech synthesis voice and preview a short phrase.",
+        new: true,
+        crates: &[],
+        source: registry_source!("voice_selector"),
+        examples: &[
+            example!(voice_selector_options, "App voices", "Pass your own voice IDs and labels for a custom speech provider."),
+            example!(voice_selector_browser, "Browser voice preview", "Select a voice available on this device and play the sample sentence."),
+            example!(voice_selector_locale, "Filter by language", "Limit the list to English voices provided by the browser."),
+            example!(voice_selector_locked, "Locked voice", "Keep a preset visible while preventing changes."),
         ],
     },
     ComponentDoc {

@@ -203,13 +203,16 @@ impl Layer for Catalog {
                     *req.uri_mut() = format!("{route}{query}").parse().unwrap();
                 }
             }
+            let range = req.headers().get("range").cloned();
             let response = self.root.handle(req).await;
             if !get || response.status() != 404 {
                 return Ok(response);
             }
             let file = page.unwrap_or_else(|| path.trim_start_matches('/'));
             for dir in ["static", "dist"] {
-                if let Some(res) = read_file(dir, file).await {
+                if let Some(res) =
+                    read_file(dir, file, range.as_ref().and_then(|v| v.to_str().ok())).await
+                {
                     return Ok(res);
                 }
             }
@@ -218,7 +221,7 @@ impl Layer for Catalog {
     }
 }
 
-async fn read_file(dir: &str, file: &str) -> Option<Response> {
+async fn read_file(dir: &str, file: &str, range: Option<&str>) -> Option<Response> {
     let root = PathBuf::from(dir).canonicalize().ok()?;
     let path = root.join(file).canonicalize().ok()?;
     if !path.starts_with(root) || !path.is_file() {
@@ -226,8 +229,39 @@ async fn read_file(dir: &str, file: &str) -> Option<Response> {
     }
     let mime = mime_guess::from_path(&path).first_or_octet_stream();
     let bytes = tokio::fs::read(path).await.ok()?;
-    Response::builder()
-        .header("Content-Type", mime.as_ref())
-        .body(Body::from(bytes))
-        .ok()
+    let mut response = Response::builder().header("Content-Type", mime.as_ref());
+    if matches!(mime.type_().as_str(), "audio" | "video") {
+        response = response.header("Accept-Ranges", "bytes");
+        let len = bytes.len();
+        if let Some((start, end)) = range.and_then(|v| media_range(v, len)) {
+            if start >= end {
+                return response
+                    .status(416)
+                    .header("Content-Range", format!("bytes */{len}"))
+                    .body(Body::from(Vec::<u8>::new()))
+                    .ok();
+            }
+            return response
+                .status(206)
+                .header("Content-Range", format!("bytes {start}-{}/{len}", end - 1))
+                .body(Body::from(bytes[start..end].to_vec()))
+                .ok();
+        }
+    }
+    response.body(Body::from(bytes)).ok()
+}
+
+// Browser media controls use single byte ranges to seek. Ignore multipart requests.
+fn media_range(header: &str, len: usize) -> Option<(usize, usize)> {
+    let (first, last) = header.strip_prefix("bytes=")?.split_once('-')?;
+    if first.is_empty() {
+        return Some((len.saturating_sub(last.parse().ok()?), len));
+    }
+    let start = first.parse().ok()?;
+    let end = if last.is_empty() {
+        len
+    } else {
+        last.parse::<usize>().ok()?.saturating_add(1).min(len)
+    };
+    Some((start, end))
 }

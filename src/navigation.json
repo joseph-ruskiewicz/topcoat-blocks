@@ -62,7 +62,12 @@
     "prompt/sandbox": "ai_development",
     "prompt/schema_display": "ai_development",
     "prompt/snippet": "ai_development",
-    "prompt/web_preview": "ai_development"
+    "prompt/web_preview": "ai_development",
+    "prompt/audio_player": "ai_voice",
+    "prompt/mic_selector": "ai_voice",
+    "prompt/speech_input": "ai_voice",
+    "prompt/transcription": "ai_voice",
+    "prompt/voice_selector": "ai_voice"
   },
   "special": {
     "input_otp": "OTP input",
@@ -115,6 +120,7 @@
     "ai_reasoning": "AI Reasoning",
     "ai_diagnostics": "AI Diagnostics",
     "ai_development": "AI Development",
+    "ai_voice": "AI Voice & Audio",
     "commerce": "Commerce",
     "collaboration": "Collaboration",
     "favorites": "Favorites"
@@ -143,6 +149,7 @@
     "ai_reasoning",
     "ai_diagnostics",
     "ai_development",
+    "ai_voice",
     "commerce",
     "collaboration"
   ]

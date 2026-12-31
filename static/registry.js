@@ -260,7 +260,13 @@ const registry = {
     "web_preview",
     "sandbox",
     "file_changes",
-    "agent_terminal"
+    "agent_terminal",
+    "audio_player",
+    "transcription",
+    "mic_selector",
+    "voice_selector",
+    "speech_input",
+    "open_in_chat"
   ],
   "query": [
     "query_builder"

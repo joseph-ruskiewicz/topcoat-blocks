@@ -55,7 +55,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     assert(await backToTop.isHidden());
     assert.equal(await el("#next-page").count(), 0);
     const initial = await samples.count();
-    assert(initial < 191);
+    assert(initial < 197);
     await samples.first().focus();
     await samples.last().scrollIntoViewIfNeeded();
     await samples.nth(initial).waitFor();
@@ -101,7 +101,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       assert.equal(await el('a[href*="/templates"], [data-category="templates"]').count(), 0);
     }
     await el("#cards .sample").first().waitFor();
-    assert.equal(await count(), "191 components");
+    assert.equal(await count(), "197 components");
     await expand();
     assert(await el("#cards article").evaluateAll(cards => cards.every(card =>
       card.querySelector(".catalog-caption a").getBoundingClientRect().bottom <=
@@ -129,7 +129,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       }, theme));
     }
     const all = await commands();
-    assert.equal(new Set(all).size, 191);
+    assert.equal(new Set(all).size, 197);
     const sections = await el("#cards .catalog-section").allTextContents();
     const categories = await el("[data-category]").evaluateAll(nodes =>
       nodes.slice(1).map(el => el.textContent.trim()));
@@ -156,20 +156,21 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
       ["chart", "chart_axis", "chart_label", "chart_legend", "chart_plot", "chart_reference", "chart_tooltip"]);
     assert.deepEqual(graphIds("Chart Utilities"), ["chart_controls", "chart_export"]);
     const aiGroups = {
-      "AI Conversation": "branch_picker checkpoint conversation feedback_bar message message_edit system_message",
+      "AI Conversation": "branch_picker checkpoint conversation feedback_bar message message_edit open_in_chat system_message",
       "AI Input": "attachment model_selector prompt_file_upload prompt_input questionnaire suggestion",
       "AI Output": "artifact artifact_viewer code_block copy_button diff image markdown sources",
       "AI Agents & Tools": "agent_run plan queue steps subagent task tool_approval tool_call trace",
       "AI Reasoning": "chain_of_thought decision_log loader reasoning text_shimmer thinking_bar",
       "AI Diagnostics": "context_meter stack_trace test_results token_usage",
       "AI Development": "agent_terminal environment_variables file_changes package_info sandbox schema_display snippet web_preview",
+      "AI Voice & Audio": "audio_player mic_selector speech_input transcription voice_selector",
     };
     const ai = categories.indexOf("AI Conversation");
-    assert.deepEqual(categories.slice(ai, ai + 7), Object.keys(aiGroups));
+    assert.deepEqual(categories.slice(ai, ai + 8), Object.keys(aiGroups));
     for (const [label, ids] of Object.entries(aiGroups)) {
       assert.deepEqual(grouped[label].map(path => path.split("/")[3]).sort(), ids.split(" ").sort(), label);
     }
-    assert.equal(Object.values(grouped).flat().length, 191);
+    assert.equal(Object.values(grouped).flat().length, 197);
     assert(await el("#cards .catalog-section").evaluateAll(nodes => nodes.every(h =>
       h.offsetWidth === h.parentElement.clientWidth && h.offsetHeight > 0)));
     await page.setViewportSize({width:1280, height:820});
@@ -321,7 +322,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core");
     await find.fill("not-a-real-component");
     await el("#no-match button").click();
     await el("#no-match").waitFor({ state: "hidden" });
-    assert.equal(await count(), "191 components");
+    assert.equal(await count(), "197 components");
     await category("foundations");
     assert.equal(await count(), "53 components");
     await el("#cli summary").click();

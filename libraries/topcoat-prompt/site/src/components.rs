@@ -119,3 +119,15 @@ pub mod sandbox;
 pub mod file_changes;
 #[path = "../../components/agent_terminal.rs"]
 pub mod agent_terminal;
+#[path = "../../components/audio_player.rs"]
+pub mod audio_player;
+#[path = "../../components/transcription.rs"]
+pub mod transcription;
+#[path = "../../components/mic_selector.rs"]
+pub mod mic_selector;
+#[path = "../../components/voice_selector.rs"]
+pub mod voice_selector;
+#[path = "../../components/speech_input.rs"]
+pub mod speech_input;
+#[path = "../../components/open_in_chat.rs"]
+pub mod open_in_chat;
