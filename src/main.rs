@@ -193,6 +193,8 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         ("block_communication", iconify_icon!("lucide:message-square"), "Communication"),
                         ("block_ai", iconify_icon!("lucide:bot"), "AI applications"),
                         ("block_dashboard", iconify_icon!("lucide:layout-grid"), "Dashboards"),
+                        ("block_navigation", iconify_icon!("lucide:panel-left"), "App navigation"),
+                        ("block_productivity", iconify_icon!("lucide:list-checks"), "Productivity"),
                         ("collaboration", iconify_icon!("lucide:users"), "Collaboration"),
                     ] {
                         <button hidden=(blocks != (key=="blocks" || key.starts_with("block_"))) data-category=(key) aria-pressed=(if key==page.group {"true"} else {"false"})>
@@ -227,7 +229,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                             <details class="skills">
                                 <summary>icon(data:iconify_icon!("lucide:sparkles")) "Install agent skill"</summary>
                                 <div class="setup-body">
-                                    <p>"Install all 66 guides once for Codex, Claude Code and Antigravity CLI (agy)."</p>
+                                    <p>"Install all 67 guides once for Codex, Claude Code and Antigravity CLI (agy)."</p>
                                     <p>"The global installer links Claude Code to the shared skill. Choose a single client to install only in the current project."</p>
                                     <p>"With CLI 0.1.10 or later, run " <code>"topcoat-blocks upgrade"</code> " to upgrade the CLI and refresh the shared skill. Local edits are preserved."</p>
                                     <div class="skill-command" data-skill="topcoat-blocks">

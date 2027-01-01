@@ -12,7 +12,7 @@ const assert = require("node:assert/strict");
     const $ = (s) => p.locator(s);
     await p.goto(process.argv[2] || "https://topcoat-blocks.dev/topcoat-blocks");
     assert.equal(await $(".tb-native-select #category, .tb-native-select #format").count(), 2);
-    assert.equal(await $("#features input").count(), 66);
+    assert.equal(await $("#features input").count(), 67);
     assert.equal(await $("#commands").innerText(), "topcoat-blocks add gantt_chart media_gallery");
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
     await $("#clear").click();
@@ -60,12 +60,12 @@ const assert = require("node:assert/strict");
     for (const component of ["activity_feed", "comment_thread", "presence_bar"])
       assert((await $("#modules").innerText()).includes(component));
     await $("#all").click();
-    assert.equal(await $("#features :checked").count(), 66);
+    assert.equal(await $("#features :checked").count(), 67);
     assert.match(await $("#commands").innerText(), /^topcoat-blocks add all$/);
     assert.equal(
       (await $("#modules code").allTextContents()).flatMap((x) => x.split(", "))
         .length,
-      200,
+      209,
     );
     await $("#copy-cmd").click();
     assert.equal(

@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@source "../components/**/*.rs";
+@source "./src/**/*.rs";
+@source "../../topcoat-prompt/components/workflow_*.rs";
+@theme {
+  --color-background: white;
+  --color-foreground: #182329;
+  --color-muted: #eef3f4;
+  --color-muted-foreground: #52606c;
+  --color-border: #d7e0e3;
+}
+body { margin:0; padding:14px; background:#f6f8f9; font:14px/1.5 system-ui,sans-serif; }
+html.dark { color-scheme:dark; --color-background:#23272c; --color-foreground:#f3f4f6; --color-muted:#292d33; --color-muted-foreground:#b8c4ca; --color-border:#434b54; }
+.dark body { background:#191b1e }

@@ -1713,6 +1713,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "patterns-demo"
+version = "0.1.0"
+dependencies = [
+ "tokio",
+ "topcoat",
+ "vercel_runtime",
+]
+
+[[package]]
 name = "pdf-demo"
 version = "0.1.0"
 dependencies = [

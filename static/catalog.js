@@ -396,6 +396,24 @@
           ["Sam shared a file", "2m"],
           ["Draft saved", "8m"],
         );
+      case "login_form":
+        return list(["Welcome back"], ["Email", "you@example.com"], [chip("Sign in")]);
+      case "registration_form":
+        return list(["Join Studio"], ["Name", "Alex Park"], ["Password", "••••••••"], [chip("Create account")]);
+      case "analytics_dashboard":
+        return list(["Store overview", "Latest"], ["Orders", "126"], ["Customers", chip("+28")]);
+      case "chat_workspace":
+        return list(["Research assistant"], ["What should we investigate?"], [chip("Find sources"), "Send"]);
+      case "ai_workflow_builder":
+        return list(["Draft an answer"], [chip("Question"), "→", chip("Search")], ["Output", "Draft"]);
+      case "order_checkout":
+        return list(["Canvas tote", "$28.00"], ["Delivery", "$4.00"], ["Total", chip("$32.00")]);
+      case "account_settings":
+        return list(["Account settings"], ["Notifications", "Weekly"], ["Reset", chip("Save changes")]);
+      case "app_navigation":
+        return list(["Studio", chip("Menu")], ["Overview", "3 projects"], ["Team", "2 online"]);
+      case "task_planner":
+        return list(["Launch checklist", "1 of 3"], ["✓ Review copy"], ["□ Test on mobile"], ["□ Publish"]);
       case "auth_panel":
         return list(
           ["Sign in"],
@@ -1310,6 +1328,7 @@
       ? modulePath(row) + ".html"
       : row.image
         ? row.demo
+        : row.lib === "patterns" ? `/patterns/${row.id}.html`
         : native && !row.block && !["tree", "terminal"].includes(row.lib)
           ? `/${row.lib}/docs/${row.id.replace(/^prompt_file_upload$/, "file_upload")}`
           : `${row.demo}?embed=1`;
@@ -1888,7 +1907,7 @@
       paragraph.textContent = note;
       panel.append(paragraph);
     }
-    if (row.block) {
+    if (row.block && row.lib !== "patterns") {
       const tip = document.createElement("p");
       tip.textContent = "Set title to customize the heading. Pass a child view for extra content below the block. The CLI installs its shared controls automatically.";
       panel.append(tip);
@@ -2267,6 +2286,15 @@ view! {
 
     "alert toast notification_center",
     "alert alert_dialog",
+    "login_form auth_panel registration_form input_otp",
+    "registration_form auth_panel login_form input_otp",
+    "analytics_dashboard metric_strip bar_chart print_report",
+    "chat_workspace conversation message prompt_input suggestion",
+    "ai_workflow_builder workflow_canvas workflow_node workflow_edge workflow_connection workflow_controls",
+    "order_checkout checkout_review shopping_cart plan_picker",
+    "account_settings settings_panel login_form registration_form",
+    "app_navigation side_nav breadcrumb tab_group",
+    "task_planner onboarding_checklist checkbox input",
     "auth_panel onboarding_checklist settings_panel",
     "auth_panel input_otp",
     "onboarding_checklist progress checkbox",
@@ -2492,7 +2520,7 @@ view! {
       if (tab === "api") {
         panel.innerHTML = "<h2>Public Rust functions</h2>";
         if (ref.apiNote) appendReferenceText(panel, ref.apiNote);
-        if (row.block) {
+        if (row.block && row.lib !== "patterns") {
       const tip = document.createElement("p");
       tip.textContent = "Set title to customize the heading. Pass a child view for extra content below the block. The CLI installs its shared controls automatically.";
       panel.append(tip);

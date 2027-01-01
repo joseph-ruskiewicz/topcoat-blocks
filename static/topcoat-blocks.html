@@ -300,6 +300,7 @@ let plan = Schedule::new(vec![
       }
       const groups = {
         "Foundations": "foundations",
+        "Blocks": "patterns",
         "Navigation": "sidebar tabs breadcrumbs",
         "AI interfaces": "agent artifacts reasoning",
         "Commerce": "pricing cart checkout",
@@ -342,8 +343,8 @@ let plan = Schedule::new(vec![
         $("hint").textContent = cli
           ? "Run in a Topcoat UI app with the Topcoat Blocks CLI installed. This copies the selected components and their dependencies."
           : format === "--global"
-            ? "Install all 66 guides once for Codex, Claude Code and Antigravity CLI (agy). Claude Code links to the shared copy."
-            : "Run once in your project directory. The skill includes all 66 references regardless of component selection.";
+            ? "Install all 67 guides once for Codex, Claude Code and Antigravity CLI (agy). Claude Code links to the shared copy."
+            : "Run once in your project directory. The skill includes all 67 references regardless of component selection.";
         $("modules").replaceChildren();
         for (const name of selected) {
           const row = document.createElement("div"),

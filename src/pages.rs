@@ -106,7 +106,9 @@ impl Entry {
             }
             _ => {
                 let (lib, id) = (&self.lib, &self.id);
-                let (url, kind) = if lib == "foundations" {
+                let (url, kind) = if lib == "patterns" {
+                    (format!("/patterns/{id}.html"), "demo")
+                } else if lib == "foundations" {
                     (format!("/modules/{lib}/{id}.html"), "control")
                 } else if !self.group.starts_with("block_")
                     && !matches!(lib.as_str(), "terminal" | "tree")

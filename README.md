@@ -1,6 +1,6 @@
 # Topcoat Blocks
 
-Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **184 editable Rust components and 16 blocks across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
+Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **184 editable Rust components and 25 blocks across 67 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
 
 ## Quick start
 
@@ -180,7 +180,7 @@ Starting with CLI 0.1.10, run `topcoat-blocks upgrade` to upgrade the CLI and re
 
 ## Component sources
 
-The [66 libraries](libraries/) share their `components/`, `helpers/` and `assets/` files with the demos and the CLI. Each library’s `registry.toml` lists its components and dependencies. Run `sh tests/registry.sh` to compare the bundled catalog with the sources.
+The [67 libraries](libraries/) share their `components/`, `helpers/` and `assets/` files with the demos and the CLI. Each library’s `registry.toml` lists its components and dependencies. Run `sh tests/registry.sh` to compare the bundled catalog with the sources.
 
 ## Website
 
@@ -191,6 +191,8 @@ curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global
 ```
 
 [Review the script](https://topcoat-blocks.dev/install.sh) before running it. The script uses `unzip` and checks the ZIP against its SHA-256 digest. For a project install, replace `--global` with `codex`, `agy` or `claude`. The installer stops if an existing file differs. Back up customizations before using `--force`. [ZIP fallback](https://topcoat-blocks.dev/skills/topcoat-blocks.zip).
+
+CLI 0.3.9 adds nine [application blocks](https://topcoat-blocks.dev/blocks) with three examples each. Run `topcoat-blocks add task_planner` to install a task list and its controls. Load `crate::components::topcoat_patterns::CSS` alongside your theme.
 
 CLI 0.3.8 adds seven [AI workflow components](https://topcoat-blocks.dev/category/ai_workflows) and organizes 16 [blocks](https://topcoat-blocks.dev/blocks) around shared controls. Install names stay the same. When updating `agent_run`, handle `agentrequest` and send `agentstate` updates from your app. Only the preview advances on a timer.
 
@@ -248,7 +250,7 @@ The inline gallery in src/examples.rs includes a weather chat, answer picker, se
 
 ## Docs, playground and themes
 
-The [component sources](libraries) include all 66 libraries and their sites. Run a single site from `libraries/topcoat-grid/site` with `topcoat asset bundle && cargo run --locked`. The 54 static examples and 11 server-backed apps keep their existing public routes.
+The [component sources](libraries) include all 67 libraries and their sites. Run a single site from `libraries/topcoat-grid/site` with `topcoat asset bundle && cargo run --locked`. The 54 static examples and 11 server-backed apps keep their existing public routes.
 
 Visit [Docs](http://127.0.0.1:4000/docs), [Playground](http://127.0.0.1:4000/playground) or [Themes](http://127.0.0.1:4000/themes). Select a library with a URL such as `/playground?library=tabs`. The playground renders the exported HTML, CSS and JavaScript in a sandbox. Open the Rust source link to see how Topcoat generated the example. Compile Rust in a local project. The PDF worker and server-backed examples run in their own demos.
 
@@ -256,7 +258,7 @@ The theme builder shares the current palette across examples in the same tab. Ex
 
 After export, run `sh tests/docs.sh` with Chromium and playwright-core available. Set PLAYWRIGHT_PATH and CHROMIUM if needed. The test starts a temporary web server on port 39765. Set PORT to use a different one.
 
-## Deploy Topcoat Blocks and the 66 documentation sites
+## Deploy Topcoat Blocks and the 67 documentation sites
 
 The build uses this checkout alone. Install Zig 0.14.1,
 the Topcoat CLI, and the Rust Linux target with `rustup target add x86_64-unknown-linux-musl`.

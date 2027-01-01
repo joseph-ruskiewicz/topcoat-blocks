@@ -65,6 +65,7 @@ fn prepare() -> AssetBundle {
     let blocks = navigation["blockExamples"].as_object().unwrap();
     if [
         "docs-index.json",
+        "patterns/login_form.html",
         "modules/foundations/sheet.html",
         "workspace.html",
         "code/sales-dashboard.html",

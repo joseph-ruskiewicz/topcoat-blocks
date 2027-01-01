@@ -161,7 +161,21 @@ def export_modules(dist, registry, index):
             # The site also maintains richer, multi-paragraph Foundations guides.
             if note := api_notes.pop(f"{lib}/{key}", None):
                 reference["apiNote"] = note
-            if catalog:
+            if lib == "patterns":
+                labels = block_examples[lib][key]
+                examples = [(f"{key}_{i}", label) for i, label in enumerate(labels, 1)]
+                snippets = [(label, (site / "examples" / f"{name}.rs").read_text().strip())
+                            for name, label in examples]
+                entry = (base / "registry.toml").read_text().split(f"[components.{key}]", 1)[1]
+                reference.update(
+                    description=re.search(r"^/// (.*)", source, re.M)[1],
+                    usageIntro=json.loads((site / "usage.json").read_text())[key],
+                    setup="Load crate::components::topcoat_patterns::CSS once alongside your theme. The CLI installs the controls used by this block.",
+                    install=f"topcoat-blocks add {key}",
+                    componentsUsed=json.loads(re.search(r"dependencies = (\[.*\])", entry)[1]),
+                    examples=examples, usage=snippets[0][1], usageExamples=snippets[1:],
+                )
+            elif catalog:
                 # The last component is followed by home and theme examples.
                 # Stop at the end of this entry, even when no next entry exists.
                 doc = catalog.split(f'name: "{local}",', 1)[1].split("\n    },", 1)[0]

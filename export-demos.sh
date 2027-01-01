@@ -11,7 +11,7 @@ selected() {
     case " $wanted " in "  "|*" $1 "*) return 0 ;; *) return 1 ;; esac
 }
 wanted="$*"
-for app in foundations layout diff sheet map notify dock filters tour terminal code files pivot metrics report gantt whiteboard media pdf image signature comments presence activity sidebar tabs breadcrumbs agent artifacts reasoning pricing cart checkout inbox mentions reactions modal drawer popover markdown slides canvas databuilder query inspector heatmap gauge sparkline select datepicker color auth settings onboarding timeline; do
+for app in patterns foundations layout diff sheet map notify dock filters tour terminal code files pivot metrics report gantt whiteboard media pdf image signature comments presence activity sidebar tabs breadcrumbs agent artifacts reasoning pricing cart checkout inbox mentions reactions modal drawer popover markdown slides canvas databuilder query inspector heatmap gauge sparkline select datepicker color auth settings onboarding timeline; do
     selected "$app" || continue
     (
         cd "libraries/topcoat-$app/site"
@@ -25,6 +25,14 @@ for app in foundations layout diff sheet map notify dock filters tour terminal c
         kill -0 "$server"
         url="http://127.0.0.1:39284/$app"
         mkdir -p "$out/$app"
+        if [ "$app" = patterns ]; then
+            cp ../assets/patterns.css "$out/$app/"
+            for block in $(sed -n 's/^\[components\.\([a-z_]*\)\]$/\1/p' ../registry.toml); do
+                curl --retry 6 --retry-connrefused --retry-delay 1 -fsS "$url?block=$block" -o "$out/$app/$block.html"
+            done
+            cp "$bin"/assets/*.css "$out/_topcoat/assets/"
+            exit 0
+        fi
         # Only Foundations still needs a gallery as input to the module exporter.
         if [ "$app" = foundations ]; then
             curl --retry 6 --retry-connrefused --retry-delay 1 -fsS "$url" -o "$out/$app.html"

@@ -200,6 +200,17 @@ const registry = {
   "onboarding": [
     "onboarding_checklist"
   ],
+  "patterns": [
+    "login_form",
+    "registration_form",
+    "analytics_dashboard",
+    "chat_workspace",
+    "ai_workflow_builder",
+    "order_checkout",
+    "account_settings",
+    "app_navigation",
+    "task_planner"
+  ],
   "pdf": [
     "pdf_viewer"
   ],

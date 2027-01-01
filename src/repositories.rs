@@ -42,6 +42,7 @@ pub const LINKS: &[(&str, &str)] = &[
     ("topcoat-modal", "https://github.com/joseph-ruskiewicz/topcoat-blocks/tree/main/libraries/topcoat-modal"),
     ("topcoat-notify", "https://github.com/joseph-ruskiewicz/topcoat-blocks/tree/main/libraries/topcoat-notify"),
     ("topcoat-onboarding", "https://github.com/joseph-ruskiewicz/topcoat-blocks/tree/main/libraries/topcoat-onboarding"),
+    ("topcoat-patterns", "https://github.com/joseph-ruskiewicz/topcoat-blocks/tree/main/libraries/topcoat-patterns"),
     ("topcoat-pdf", "https://github.com/joseph-ruskiewicz/topcoat-blocks/tree/main/libraries/topcoat-pdf"),
     ("topcoat-pivot", "https://github.com/joseph-ruskiewicz/topcoat-blocks/tree/main/libraries/topcoat-pivot"),
     ("topcoat-popover", "https://github.com/joseph-ruskiewicz/topcoat-blocks/tree/main/libraries/topcoat-popover"),

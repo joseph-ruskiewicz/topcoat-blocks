@@ -1,0 +1,37 @@
+version = 1
+
+[components.login_form]
+source = "components/login_form.rs"
+dependencies = ["label", "input", "button"]
+
+[components.registration_form]
+source = "components/registration_form.rs"
+dependencies = ["label", "input", "button"]
+
+[components.analytics_dashboard]
+source = "components/analytics_dashboard.rs"
+dependencies = ["select", "button"]
+
+[components.chat_workspace]
+source = "components/chat_workspace.rs"
+dependencies = ["button", "textarea"]
+
+[components.ai_workflow_builder]
+source = "components/ai_workflow_builder.rs"
+dependencies = ["workflow_canvas", "workflow_node", "workflow_edge", "workflow_connection", "workflow_controls"]
+
+[components.order_checkout]
+source = "components/order_checkout.rs"
+dependencies = ["select", "button", "label", "input"]
+
+[components.account_settings]
+source = "components/account_settings.rs"
+dependencies = ["label", "input", "select", "button"]
+
+[components.app_navigation]
+source = "components/app_navigation.rs"
+dependencies = ["button"]
+
+[components.task_planner]
+source = "components/task_planner.rs"
+dependencies = ["input", "button"]

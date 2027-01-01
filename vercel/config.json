@@ -113,6 +113,7 @@
     { "src": "^/color/?$", "has": [{ "type": "query", "key": "embed", "value": "1" }], "dest": "/color-embed.html" },
     { "src": "^/color(?:/|[.]html)?$", "status": 307, "headers": { "Location": "/components/color/color_picker/preview" } },
     { "src": "^/auth/?$", "has": [{ "type": "query", "key": "embed", "value": "1" }], "dest": "/auth-embed.html" },
+    { "src": "^/patterns/?$", "status": 307, "headers": { "Location": "/blocks/patterns/login_form/preview" } },
     { "src": "^/auth(?:/|[.]html)?$", "status": 307, "headers": { "Location": "/blocks/auth/auth_panel/preview" } },
     { "src": "^/settings/?$", "has": [{ "type": "query", "key": "embed", "value": "1" }], "dest": "/settings-embed.html" },
     { "src": "^/settings(?:/|[.]html)?$", "status": 307, "headers": { "Location": "/blocks/settings/settings_panel/preview" } },

@@ -14,9 +14,20 @@
     "block_commerce": "cart checkout pricing",
     "block_communication": "inbox notify activity comments",
     "block_ai": "agent artifacts reasoning",
-    "block_dashboard": "report metrics sidebar"
+    "block_dashboard": "report metrics sidebar patterns",
+    "block_navigation": "",
+    "block_productivity": ""
   },
   "componentGroups": {
+    "patterns/login_form": "block_account",
+    "patterns/registration_form": "block_account",
+    "patterns/analytics_dashboard": "block_dashboard",
+    "patterns/chat_workspace": "block_ai",
+    "patterns/ai_workflow_builder": "block_ai",
+    "patterns/order_checkout": "block_commerce",
+    "patterns/account_settings": "block_account",
+    "patterns/app_navigation": "block_navigation",
+    "patterns/task_planner": "block_productivity",
     "graph/chart": "chart_components",
     "graph/chart_axis": "chart_components",
     "graph/chart_label": "chart_components",
@@ -78,6 +89,8 @@
     "prompt/workflow_toolbar": "ai_workflows"
   },
   "special": {
+    "ai_workflow_builder": "AI workflow builder",
+    "login_form": "Sign-in form",
     "input_otp": "OTP input",
     "json_inspector": "JSON inspector",
     "kbd": "Keyboard shortcut",
@@ -137,7 +150,9 @@
     "block_commerce": "Commerce",
     "block_communication": "Communication",
     "block_ai": "AI applications",
-    "block_dashboard": "Dashboards"
+    "block_dashboard": "Dashboards",
+    "block_navigation": "App navigation",
+    "block_productivity": "Productivity"
   },
   "guides": {
     "start": "<p>Browse the <a href=\"/components\">component gallery</a> or <a href=\"/blocks\">blocks</a> to preview a design, see its Rust API and copy its install command.</p><h2>Start a Topcoat app</h2>\n<pre>topcoat new demo --minimal --ui --interaction topcoat --tailwind --icons iconify\ncd demo</pre>\n<h2>Add a block</h2><p>Install the CLI once. Run the add command in your app directory to get editable Rust files in <code>src/components</code>.</p>\n<pre>cargo install topcoat-blocks-cli --locked\ntopcoat-blocks add select\ntopcoat dev</pre>\n<p>See <a href=\"/components/select/select/usage\">Select usage</a> for the component example. Use <code>topcoat-blocks add input input_group</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href=\"/docs/skill\">Set up an agent skill</a> · <a href=\"/docs/themes\">Customize a theme</a></p>",
@@ -172,9 +187,12 @@
     "block_commerce",
     "block_communication",
     "block_ai",
-    "block_dashboard"
+    "block_dashboard",
+    "block_navigation",
+    "block_productivity"
   ],
   "blockExamples": {
+    "patterns": {"login_form": ["Password", "Remember session", "Email link"], "registration_form": ["Personal account", "Invitation only", "Organization"], "analytics_dashboard": ["Store performance", "Support team", "No data"], "chat_workspace": ["Research assistant", "Support assistant", "Open conversation"], "ai_workflow_builder": ["Connected pipeline", "Connect steps", "Read only"], "order_checkout": ["Delivery options", "Store pickup", "Digital download"], "account_settings": ["Profile", "Notifications", "Managed email"], "app_navigation": ["Sidebar", "Top bar", "Compact menu"], "task_planner": ["Launch checklist", "Pending work", "Empty list"]},
     "auth": [
       "Provider choices",
       "Providers::new(&[\"Work SSO\"]).demo()",

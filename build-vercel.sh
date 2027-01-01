@@ -12,6 +12,10 @@ if [ "${1:-}" != --assemble-only ]; then
     done
 fi
 test -s dist/index.html
+test -s dist/patterns/patterns.css
+for block in $(sed -n 's/^\[components\.\([a-z_]*\)\]$/\1/p' libraries/topcoat-patterns/registry.toml); do
+    test -s "dist/patterns/$block.html"
+done
 python3 package-skills.py
 python3 scripts/build-docs.py
 TOPCOAT_EXPORT=1 TOPCOAT_PAGE_OUTPUT=dist target/debug/topcoat-blocks
