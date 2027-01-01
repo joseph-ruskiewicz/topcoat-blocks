@@ -1,3 +1,5 @@
+mod reasoning_variant_1;
+mod reasoning_variant_2;
 mod components;
 mod reasoning;
 

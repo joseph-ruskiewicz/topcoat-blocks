@@ -2,4 +2,4 @@ version = 1
 
 [components.metric_strip]
 source = "components/metric_strip.rs"
-dependencies = ["select"]
+dependencies = ["label", "select"]

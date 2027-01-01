@@ -199,3 +199,24 @@ source = "components/speech_input.rs"
 [components.open_in_chat]
 source = "components/open_in_chat.rs"
 dependencies = ["copy_button"]
+
+[components.workflow_node]
+source = "components/workflow_node.rs"
+
+[components.workflow_edge]
+source = "components/workflow_edge.rs"
+
+[components.workflow_connection]
+source = "components/workflow_connection.rs"
+
+[components.workflow_controls]
+source = "components/workflow_controls.rs"
+
+[components.workflow_panel]
+source = "components/workflow_panel.rs"
+
+[components.workflow_toolbar]
+source = "components/workflow_toolbar.rs"
+
+[components.workflow_canvas]
+source = "components/workflow_canvas.rs"

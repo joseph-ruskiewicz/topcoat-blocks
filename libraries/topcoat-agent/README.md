@@ -26,7 +26,7 @@ let data = AgentRun::new(&["Read project notes","Group action items","Draft a we
 agent_run(data: data)
 ```
 
-Pass ordered task labels to AgentRun::new. Handle agentchange notifications in your application. This component simulates progress and never runs tools or contacts a model.
+Pass ordered task labels to AgentRun::new. Handle agentrequest to start, pause or cancel a run. Dispatch agentstate with state and count on the block. Only the preview advances on a timer.
 
 
 ## Run the demo

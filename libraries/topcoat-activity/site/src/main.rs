@@ -1,4 +1,6 @@
 mod activity;
+mod activity_variant_1;
+mod activity_variant_2;
 mod components;
 
 use topcoat::{

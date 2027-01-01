@@ -1,3 +1,5 @@
+mod settings_variant_1;
+mod settings_variant_2;
 mod components;
 mod settings;
 

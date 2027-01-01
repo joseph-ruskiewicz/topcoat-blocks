@@ -31,7 +31,7 @@ document.querySelectorAll(".tb-auth").forEach((root) => {
     status.textContent = login ? "Waiting for sign-in" : "Signing out";
     for (const b of box.children) b.disabled = true;
     if (preview) {
-      show(login ? { name: "Alex · " + provider } : null);
+      show(login ? { name: provider } : null);
       return;
     }
     root.dispatchEvent(

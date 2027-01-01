@@ -266,7 +266,14 @@ const registry = {
     "mic_selector",
     "voice_selector",
     "speech_input",
-    "open_in_chat"
+    "open_in_chat",
+    "workflow_node",
+    "workflow_edge",
+    "workflow_connection",
+    "workflow_controls",
+    "workflow_panel",
+    "workflow_toolbar",
+    "workflow_canvas"
   ],
   "query": [
     "query_builder"

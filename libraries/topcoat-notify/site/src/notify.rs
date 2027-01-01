@@ -1,3 +1,5 @@
+use crate::notify_variant_2::example as variant_2;
+use crate::notify_variant_1::example as variant_1;
 use crate::components::notification_center::notification_center;
 use topcoat::{
     Result,
@@ -94,7 +96,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </nav>
                     </header>
                 }
-                <main>
+                <main id="notify_default">
                     <div class="play">
                         <div class="composer">
                             <small>"PLAYGROUND"</small>
@@ -143,6 +145,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </article>
                     }
                 </main>
+                if embedded {
+                    <main id="notify_variant_1" hidden=(true)>
+                        variant_1()
+                    </main>
+                    <main id="notify_variant_2" hidden=(true)>
+                        variant_2()
+                    </main>
+                }
             </body>
         </html>
     })

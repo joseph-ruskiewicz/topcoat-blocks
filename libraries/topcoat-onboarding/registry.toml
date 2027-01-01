@@ -2,3 +2,4 @@ version = 1
 
 [components.onboarding_checklist]
 source = "components/onboarding_checklist.rs"
+dependencies = ["button", "label"]

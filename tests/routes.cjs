@@ -8,12 +8,15 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     // Check the first response, before client scripts can repair a wrong page.
     const page = await browser.newPage({ javaScriptEnabled: false });
     const paths = [];
-    await page.goto(base + "/components");
-    for (const href of await page.locator("#cards article a").evaluateAll(links => links.map(a => a.pathname))) {
-      for (const tab of ["preview", "source", "usage", "api"]) paths.push([href + "/" + tab, tab]);
+    for (const gallery of ["/components", "/blocks"]) {
+      await page.goto(base + gallery);
+      const before = paths.length;
+      for (const href of await page.locator("#cards article a").evaluateAll(links => links.map(a => a.pathname))) {
+        for (const tab of ["preview", "source", "usage", "api"]) paths.push([href + "/" + tab, tab]);
+      }
+      const total = parseInt(await page.locator(".catalog-info h2").textContent(), 10);
+      assert(total > 0 && paths.length - before === total * 4);
     }
-    const total = parseInt(await page.locator(".catalog-info h2").textContent(), 10);
-    assert(total > 0 && paths.length === total * 4);
     const queue = [...paths];
     async function worker() {
       while (queue.length) {
@@ -35,6 +38,8 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     console.log("Verified", paths.length, "server-rendered component tabs");
     for (const [path, selector, text] of [
       ["/components/foundations/accordion", "h1", "Accordion"],
+      ["/blocks", "h1", "All blocks"],
+      ["/category/block_commerce", "h1", "Commerce"],
       ["/category/charts", "h1", "Charts"],
       ["/category/chart_components", "h1", "Chart Components"],
       ["/category/chart_utilities", "h1", "Chart Utilities"],
@@ -46,6 +51,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       ["/category/ai_diagnostics", "h1", "AI Diagnostics"],
       ["/category/ai_development", "h1", "AI Development"],
       ["/category/ai_voice", "h1", "AI Voice & Audio"],
+      ["/category/ai_workflows", "h1", "AI Workflows"],
       ["/docs/start", "#reader", "Start a Topcoat app"],
       ["/docs/install", "#reader", "Install the CLI"],
       ["/docs/skill", "#reader", "Automatic updates"],

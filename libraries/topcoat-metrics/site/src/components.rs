@@ -7,3 +7,7 @@ pub mod topcoat_metrics;
 
 #[path = "../../../topcoat-select/components/select.rs"]
 pub mod select;
+
+#[allow(dead_code)]
+#[path = "../../../topcoat-foundations/site/src/components/label.rs"]
+pub mod label;

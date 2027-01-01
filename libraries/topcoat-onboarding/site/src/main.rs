@@ -1,3 +1,5 @@
+mod onboarding_variant_1;
+mod onboarding_variant_2;
 mod components;
 mod onboarding;
 

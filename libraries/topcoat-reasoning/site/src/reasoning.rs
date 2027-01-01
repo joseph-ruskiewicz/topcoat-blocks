@@ -1,3 +1,5 @@
+use crate::reasoning_variant_2::example as variant_2;
+use crate::reasoning_variant_1::example as variant_1;
 use crate::components::decision_log::decision_log;
 use topcoat::{
     Result,
@@ -64,7 +66,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </nav>
                     </header>
                 }
-                <main>
+                <main id="reasoning_default">
                     <h1>"Decision record"</h1>
                     decision_log(data: sample())
                     if !embedded {
@@ -109,6 +111,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </article>
                     }
                 </main>
+                if embedded {
+                    <main id="reasoning_variant_1" hidden=(true)>
+                        variant_1()
+                    </main>
+                    <main id="reasoning_variant_2" hidden=(true)>
+                        variant_2()
+                    </main>
+                }
             </body>
         </html>
     })

@@ -2,4 +2,4 @@ version = 1
 
 [components.checkout_review]
 source = "components/checkout_review.rs"
-dependencies = ["select"]
+dependencies = ["button", "label", "select"]

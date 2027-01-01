@@ -69,6 +69,12 @@ def foundation_assets(base):
 
 # Extra blocks imported directly by the first example, beyond registry dependencies.
 EXAMPLE_BLOCKS = {
+    "workflow_panel": ["workflow_canvas", "workflow_edge", "workflow_node"],
+    "workflow_controls": ["workflow_canvas", "workflow_edge", "workflow_node"],
+    "workflow_connection": ["workflow_canvas", "workflow_node"],
+    "workflow_edge": ["workflow_canvas", "workflow_node"],
+    "workflow_node": ["workflow_canvas"],
+    "workflow_canvas": ["workflow_controls", "workflow_edge", "workflow_node"],
     "branch_picker": ["copy_button", "message"],
     "conversation": ["message"],
     "prompt_file_upload": ["prompt_input"],
@@ -98,6 +104,7 @@ def usage_guide(dist, lib, key):
 
 
 def export_modules(dist, registry, index):
+    block_examples = json.loads(Path("src/navigation.json").read_text())["blockExamples"]
     api_notes = json.loads(Path(__file__).with_name("component-api.json").read_text())
     gallery = (dist / "foundations.html").read_text()
     head = gallery.split("</head>", 1)[0]
@@ -190,6 +197,11 @@ def export_modules(dist, registry, index):
                     "tree": [("tree_default", "Project explorer"), ("tree_changes", "Changed files and diffs")],
                     "terminal": [("terminal_default", "Interactive console"), ("terminal_success", "Completed command"), ("terminal_failure", "Failed command"), ("terminal_stream", "Streaming command")],
                 }.get(lib)
+                if lib in block_examples:
+                    names = block_examples[lib]
+                    variants = list(zip([lib + "_default", lib + "_variant_1", lib + "_variant_2"], names))
+                    dependencies = re.search(r"dependencies = (\[.*\])", (base / "registry.toml").read_text())
+                    reference["componentsUsed"] = json.loads(dependencies[1])
                 if variants:
                     reference["examples"] = variants
                     reference["usageExamples"] = [

@@ -21,7 +21,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright-core"),
       click = (s) => $(s).click();
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
     await $(".providers button").first().click();
-    assert.match(await $(".account h2").innerText(), /Alex/);
+    assert.equal(await $(".account h2").innerText(), "Company SSO");
     await click("[data-logout]");
     assert(await $(".providers").isVisible());
     await $(".tb-auth").evaluate((n) =>

@@ -1,3 +1,5 @@
+use crate::inbox_variant_2::example as variant_2;
+use crate::inbox_variant_1::example as variant_1;
 use crate::components::message_inbox::message_inbox;
 use topcoat::{
     Result,
@@ -64,7 +66,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </nav>
                     </header>
                 }
-                <main>
+                <main id="inbox_default">
                     <h1>"Team inbox"</h1>
                     message_inbox(data: sample())
                     if !embedded {
@@ -107,6 +109,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </article>
                     }
                 </main>
+                if embedded {
+                    <main id="inbox_variant_1" hidden=(true)>
+                        variant_1()
+                    </main>
+                    <main id="inbox_variant_2" hidden=(true)>
+                        variant_2()
+                    </main>
+                }
             </body>
         </html>
     })

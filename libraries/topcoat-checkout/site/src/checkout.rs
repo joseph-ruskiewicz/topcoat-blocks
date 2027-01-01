@@ -1,3 +1,5 @@
+use crate::checkout_variant_2::example as variant_2;
+use crate::checkout_variant_1::example as variant_1;
 use crate::components::checkout_review::checkout_review;
 use topcoat::{
     Result,
@@ -73,7 +75,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </nav>
                     </header>
                 }
-                <main>
+                <main id="checkout_default">
                     <h1>"Checkout review"</h1>
                     <section class="stationery-order">
                         <div class="order-details">
@@ -168,6 +170,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </article>
                     }
                 </main>
+                if embedded {
+                    <main id="checkout_variant_1" hidden=(true)>
+                        variant_1()
+                    </main>
+                    <main id="checkout_variant_2" hidden=(true)>
+                        variant_2()
+                    </main>
+                }
             </body>
         </html>
     })

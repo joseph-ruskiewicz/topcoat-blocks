@@ -1,3 +1,5 @@
+use crate::agent_variant_2::example as variant_2;
+use crate::agent_variant_1::example as variant_1;
 use crate::components::agent_run::agent_run;
 use topcoat::{
     Result,
@@ -12,7 +14,7 @@ use crate::components::topcoat_agent::*;
 async fn script(cx: &Cx) -> Result<Response> {
     Ok(Response::builder()
         .header("Content-Type", "text/javascript")
-        .body(Body::from(JS))?)
+        .body(Body::from(format!("{JS}\n{}", include_str!("demo.js"))))?)
 }
 #[route(GET "./agent.css")]
 async fn stylesheet(cx: &Cx) -> Result<Response> {
@@ -64,7 +66,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </nav>
                     </header>
                 }
-                <main>
+                <main id="agent_default">
                     <h1>"Run monitor"</h1>
                     agent_run(data: sample())
                     if !embedded {
@@ -107,6 +109,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </article>
                     }
                 </main>
+                if embedded {
+                    <main id="agent_variant_1" hidden=(true)>
+                        variant_1()
+                    </main>
+                    <main id="agent_variant_2" hidden=(true)>
+                        variant_2()
+                    </main>
+                }
             </body>
         </html>
     })

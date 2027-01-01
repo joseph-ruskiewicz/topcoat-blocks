@@ -1,4 +1,6 @@
 mod comments;
+mod comments_variant_1;
+mod comments_variant_2;
 mod components;
 
 use topcoat::{

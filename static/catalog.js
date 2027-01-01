@@ -4,7 +4,7 @@
   const cards = root.querySelector("#cards");
   const more = root.querySelector("#more");
   const filters = [...root.querySelectorAll("[data-category]")];
-  const { groups, componentGroups, special, featured, docLinks, guides, order } = JSON.parse(document.getElementById("navigation-data").textContent);
+  const { groups, blockGroups, componentGroups, special, featured, docLinks, guides, order } = JSON.parse(document.getElementById("navigation-data").textContent);
   const human = (id) =>
     special[id] || (id[0].toUpperCase() + id.slice(1)).replaceAll("_", " ");
   const entries = [];
@@ -20,6 +20,7 @@
       lib,
       id,
       builtin,
+      block: blockGroups.includes(group),
       customized: foundation && !builtin && uiNames.has(id),
       group,
       title: special[module] || human(id),
@@ -398,8 +399,8 @@
       case "auth_panel":
         return list(
           ["Sign in"],
-          ["name@example.com"],
-          ["••••••••", chip("Continue")],
+          [chip("Continue with SSO")],
+          ["GitHub", "Google"],
         );
       case "settings_panel":
         return list(
@@ -497,6 +498,20 @@
         return plate(line("Print report", "A4") + '<hr>Annual sales<br><strong>$82,400</strong><hr>' + line("Page 1", "Print"));
       case "slide_deck":
         return plate('<div class="mini-landscape"><strong>Launch plan</strong></div>' + line("‹　 1 / 5　 ›", "Present"));
+      case "workflow_canvas":
+        return `<div class="mini-flow">${plate("Ask")} → ${plate("Answer")}</div>`;
+      case "workflow_connection":
+        return plate(line("Question ● · · · · ○", "Reply") + line("Choose an input", chip("Esc")));
+      case "workflow_controls":
+        return plate(line("−　100%　+", chip("Fit") + "　Lock"));
+      case "workflow_edge":
+        return list(["Search ─────→", "Docs"], ["Fallback · · · ⇢", "Agent"]);
+      case "workflow_node":
+        return list(["Search docs", chip("Running")], ["3 matches", "84%"]);
+      case "workflow_panel":
+        return list(["Run 42", chip("Live")], ["Steps complete", "1 of 2"]);
+      case "workflow_toolbar":
+        return plate(line(chip("▶　Run") + "　Stop", "Reset"));
       case "audio_player":
         return list(["Bell recording", chip("1.25×")], ["▶　━━●──────", "0:02 / 0:06"]);
       case "mic_selector":
@@ -677,7 +692,8 @@
     };
     const blocks = entries.filter(
       (row) =>
-        (category === "all" ||
+        ((category === "all" && (!row.block || q)) ||
+          (category === "blocks" && row.block) ||
           row.group === category ||
           (category === "favorites" && favorites.has(route(row)))) &&
         matches(row),
@@ -690,8 +706,8 @@
           : [];
     // Match the sidebar on All components, including when Categories is collapsed.
     // Search results keep exact matches first.
-    const grouped = category === "all" && !q;
-    const rows = grouped ? catalogSections : [...blocks, ...apps];
+    const grouped = ["all", "blocks"].includes(category) && !q;
+    const rows = grouped ? (category === "blocks" ? blockSections : catalogSections) : [...blocks, ...apps];
     if (q)
       rows.sort(
         (a, b) =>
@@ -704,7 +720,7 @@
         ? `${apps.length} templates`
         : category === "favorites"
           ? `${rows.length} favorite${rows.length === 1 ? "" : "s"}`
-          : `${blocks.length} component${blocks.length === 1 ? "" : "s"}`;
+          : `${blocks.length} ${inBlocks() ? "block" : "component"}${blocks.length === 1 ? "" : "s"}`;
     more.href = category === "templates" ? "/docs/templates" : "/docs/install";
     more.innerHTML =
       (category === "templates" ? "Run a template" : "Build install command") +
@@ -792,9 +808,11 @@
   groupsByName.set("favorites", "Favorites");
   const sectionRows = key => all.filter(row => row.group === key)
     .sort((a, b) => a.title.localeCompare(b.title));
+  const blockSections = blockGroups.flatMap(sectionRows);
+  const inBlocks = () => category === "blocks" || blockGroups.includes(category);
   const catalogSections = order.flatMap(sectionRows);
   const route = (row) =>
-    row.image ? `/templates/${row.id}` : `/components/${row.lib}/${row.id}`;
+    row.image ? `/templates/${row.id}` : `/${row.block ? "blocks" : "components"}/${row.lib}/${row.id}`;
   const modulePath = (row) => `/modules/${row.lib}/${row.id}`;
   const storage = {
     get(key) {
@@ -812,8 +830,13 @@
       }
     },
   };
+  const canonicalPath = path => {
+    const [, page, lib, id] = path.split("/");
+    return page === "components" && entries.some(row => row.block && row.lib === lib && row.id === id)
+      ? path.replace("/components/", "/blocks/") : path;
+  };
   const favorites = new Set(
-    (storage.get("favorites") || []).map(path => path.replace(/^#/, "/")),
+    (storage.get("favorites") || []).map(path => canonicalPath(path.replace(/^#/, "/"))),
   );
   function star(row) {
     const btn = document.createElement("button");
@@ -850,19 +873,17 @@
     storage.set("dark", dark);
     applyTheme(dark);
   });
-  const galleryLink = (key) =>
-    key === "templates"
-      ? "/templates"
-      : key === "all"
-        ? "/components"
-        : "/category/" + key;
+  const galleryLink = key => {
+    if (key === "blocks" || key === "templates") return "/" + key;
+    return key === "all" ? "/components" : "/category/" + key;
+  };
 
   function openGallery(key) {
     find.value = "";
     sidebar.classList.remove("expanded");
     browse.setAttribute("aria-expanded", "false");
     const path = galleryLink(key);
-    if (expanded === key && location.pathname === path && key !== "all") {
+    if (expanded === key && location.pathname === path && !["all","blocks"].includes(key)) {
       const list = sidebar.querySelector(".subitems");
       if (list) {
         list.hidden = !list.hidden;
@@ -881,15 +902,15 @@
     btn.onclick = () => openGallery(btn.dataset.category);
   fav.onclick = () => openGallery("favorites");
   root.querySelector("#no-match button").onclick = () => {
-    openGallery("all");
+    openGallery(inBlocks() ? "blocks" : "all");
     find.focus();
   };
   function remember() {
     history.replaceState({ ...history.state, limit, search: find.value }, "");
   }
   find.oninput = () => {
-    if (results.hidden || category !== "all") {
-      history.pushState({ search: find.value }, "", "/components");
+    if (results.hidden || !["all", "blocks"].includes(category)) {
+      history.pushState({ search: find.value }, "", inBlocks() ? "/blocks" : "/components");
       showPage();
     } else {
       render();
@@ -905,7 +926,8 @@
     for (const btn of filters) {
       const key = btn.dataset.category;
       btn.setAttribute("aria-pressed", key === selected);
-      if (key === "all") continue;
+      btn.hidden = inBlocks() !== (key === "blocks" || blockGroups.includes(key));
+      if (key === "all" || key === "blocks") continue;
       btn.setAttribute("aria-expanded", key === selected);
       if (key !== selected || expanded === selected) continue;
       const list = document.createElement("div");
@@ -1288,7 +1310,7 @@
       ? modulePath(row) + ".html"
       : row.image
         ? row.demo
-        : native && !["tree", "terminal"].includes(row.lib)
+        : native && !row.block && !["tree", "terminal"].includes(row.lib)
           ? `/${row.lib}/docs/${row.id.replace(/^prompt_file_upload$/, "file_upload")}`
           : `${row.demo}?embed=1`;
     // Keep the server's iframe alive, including any early focus or interaction.
@@ -1317,6 +1339,48 @@
         doc.head.append(sheet);
       };
     }
+    if (row.block) {
+      const expand = document.createElement("button");
+      expand.type = "button";
+      expand.className = "block-expand";
+      expand.textContent = "Full screen";
+      const syncExpand = () => {
+        const full = document.fullscreenElement === panel || panel.classList.contains("expanded-block");
+        expand.textContent = full ? "Exit full screen" : "Full screen";
+        expand.setAttribute("aria-pressed", String(full));
+      };
+      expand.onclick = async () => {
+        if (document.fullscreenElement === panel) return document.exitFullscreen();
+        if (!panel.classList.contains("expanded-block") && document.fullscreenEnabled) {
+          try {
+            await panel.requestFullscreen();
+            return;
+          } catch { /* Use the fixed preview when fullscreen is restricted. */ }
+        }
+        panel.classList.toggle("expanded-block");
+        syncExpand();
+      };
+      panel.onfullscreenchange = syncExpand;
+      panel.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          panel.classList.remove("expanded-block");
+          syncExpand();
+        }
+      });
+      panel.prepend(expand);
+      const used = document.createElement("nav");
+      used.className = "see-also block-parts";
+      used.setAttribute("aria-label", "Components used");
+      used.innerHTML = "<span>Components used</span>";
+      for (const key of ref.componentsUsed) {
+        const part = byModule.get(key);
+        const link = document.createElement("a");
+        link.href = route(part) + "/preview";
+        link.textContent = part.title;
+        used.append(link);
+      }
+      panel.append(used);
+    }
     if (native) {
       frame.dataset.native = row.lib;
       const picker = document.createElement("select");
@@ -1324,15 +1388,24 @@
       for (const [key, label] of ref.examples)
         picker.add(new Option(label, key));
       if (picker.length > 1) panel.prepend(picker);
+      let resizeBlock;
       function focusExample() {
         const doc = frame.contentDocument;
         if (!doc) return;
         syncFrame(frame);
         const section = doc.getElementById(picker.value);
         if (!section) return;
-        if (["tree", "terminal"].includes(row.lib)) {
+        if (row.block || ["tree", "terminal"].includes(row.lib)) {
           for (const [id] of ref.examples) doc.getElementById(id).hidden = id !== picker.value;
-          frame.style.height = Math.max(320, section.offsetHeight + 60) + "px";
+          const resize = () => {
+            if (section.offsetHeight) frame.style.height = Math.max(320, section.offsetHeight + 60) + "px";
+          };
+          resize();
+          if (row.block) {
+            resizeBlock?.disconnect();
+            resizeBlock = new ResizeObserver(resize);
+            resizeBlock.observe(section);
+          }
           return;
         }
         if (foundation) {
@@ -1571,7 +1644,7 @@
   // The catalog description names the component. Usage explains how to wire the example.
   const exampleNotes = {
     agent: {
-      agent_run: "Pass the task labels to AgentRun::new in execution order. Listen for agentchange and read count and state from event.detail. The preview simulates progress without invoking tools or a model.",
+      agent_run: "Pass the task labels to AgentRun::new in execution order. Handle agentrequest to start, pause or cancel work. Dispatch agentstate with state and count on the block. Listen for agentchange to track progress. The preview simulates progress without invoking tools or a model.",
     },
     auth: {
       auth_panel: "Handle authrequest to start sign-in and authlogout to end the session. Dispatch authstate with a display name after the server confirms the session. Disable preview mode in production and enforce permissions on the server.",
@@ -1580,7 +1653,7 @@
       date_range_picker: "The first click starts a range and the second completes it. Filter with picker.range, including both endpoints. Preserve start, end and compare when other filters submit a GET request.",
     },
     checkout: {
-      checkout_review: "Pass the subtotal and delivery costs in US cents. Selecting “Confirm demo” emits checkoutpreview with the selected option’s index and the total in cents. The preview sends no order and takes no payment. Recalculate the total on your server before a real checkout.",
+      checkout_review: "Pass the subtotal and delivery costs in US cents. Selecting “Confirm selection” emits checkoutpreview with the selected option’s index and the total in cents. The preview sends no order and takes no payment. Recalculate the total on your server before a real checkout.",
     },
     code: {
       code_editor: "Save event.detail.text from codechange under the current file name. To switch files, dispatch codeopen on the .tce element with the next file’s name and text in event.detail.",
@@ -1643,6 +1716,13 @@
       pie_chart: "Create one PieSlice per part of the total. Use donut for center content, half for a semicircle, and slice_labels to customize text. Use active and exploded together to pull out one slice.",
     },
     prompt: {
+      workflow_canvas: "Place steps and links inside a canvas. Give each step a stable ID and use the same IDs on the edges. Drag the background to pan and use Fit to bring every step back into view.",
+      workflow_connection: "Add a connection to make ports appear on the steps. Select an output and then an input, or drag between them. Cancel a workflowconnect event to reject a proposed link.",
+      workflow_controls: "Add controls to a canvas so readers can zoom, fit the diagram and lock editing. Omit the lock button when the surrounding app owns editing permissions.",
+      workflow_edge: "Use an edge for an existing link. Set from and to to the node IDs and label the route when a step can lead to more than one outcome.",
+      workflow_node: "Place each step inside a workflow canvas. Use the title for the operation and status for its current state. Add child content for details such as a progress indicator.",
+      workflow_panel: "Place a legend, inspector or run summary in a corner of the canvas. The panel stays visible as the diagram moves.",
+      workflow_toolbar: "Group related actions and handle workflowaction in your app. The examples update local status so you can try the controls without starting an agent.",
       audio_player: "Replace /media/bells.wav with your recording. Give the player a unique ID when linking it to a transcript.",
       transcription: "Set each cue’s start time in seconds. To enable playback, match the player ID to an audio element and replace /media/bells.wav with your recording.",
       mic_selector: "Supply a list of microphones or use the browser device list. The access button requests permission and releases the temporary stream after reading the device labels.",
@@ -1807,6 +1887,11 @@
       const paragraph = document.createElement("p");
       paragraph.textContent = note;
       panel.append(paragraph);
+    }
+    if (row.block) {
+      const tip = document.createElement("p");
+      tip.textContent = "Set title to customize the heading. Pass a child view for extra content below the block. The CLI installs its shared controls automatically.";
+      panel.append(tip);
     }
     if (row.lib === "graph") chartAccessibility(panel, row.id);
     const guideInfo = row.lib === "foundations" && foundationGuides[row.id];
@@ -2182,6 +2267,19 @@ view! {
 
     "alert toast notification_center",
     "alert alert_dialog",
+    "auth_panel onboarding_checklist settings_panel",
+    "auth_panel input_otp",
+    "onboarding_checklist progress checkbox",
+    "settings_panel field switch",
+    "plan_picker radio_group shopping_cart",
+    "checkout_review shopping_cart select",
+    "message_inbox comment_thread notification_center",
+    "activity_feed comment_thread reaction_bar",
+    "decision_log reasoning agent_run",
+    "artifact_viewer artifact code_diff",
+    "metric_strip spark_line print_report",
+    "print_report data_grid",
+    "side_nav foundation_sidebar navigation_menu",
     "notification_center message_inbox activity_feed",
     "progress spinner skeleton",
     "spinner loader",
@@ -2272,6 +2370,13 @@ view! {
     "reasoning chain_of_thought steps",
     "steps agent_run decision_log",
     "tool_call tool_approval agent_run",
+    "workflow_canvas workflow_node workflow_edge",
+    "workflow_canvas workflow_connection workflow_controls",
+    "workflow_canvas workflow_panel workflow_toolbar",
+    "workflow_edge workflow_connection workflow_node",
+    "workflow_controls workflow_toolbar",
+    "workflow_panel workflow_node",
+    "workflow_canvas flow_canvas",
     "audio_player transcription voice_selector",
     "speech_input mic_selector prompt_input",
     "speech_input transcription voice_selector",
@@ -2357,7 +2462,7 @@ view! {
       if (tab === "preview") {
         const examples = JSON.parse(panel.querySelector("iframe").dataset.examples);
         panel.querySelector("[data-install]").remove();
-        preview(row, { examples }, panel);
+        preview(row, { examples, componentsUsed: JSON.parse(panel.querySelector("iframe").dataset.components) }, panel);
         return;
       }
     } else {
@@ -2387,7 +2492,12 @@ view! {
       if (tab === "api") {
         panel.innerHTML = "<h2>Public Rust functions</h2>";
         if (ref.apiNote) appendReferenceText(panel, ref.apiNote);
-        if (row.lib === "graph") chartAccessibility(panel, row.id);
+        if (row.block) {
+      const tip = document.createElement("p");
+      tip.textContent = "Set title to customize the heading. Pass a child view for extra content below the block. The CLI installs its shared controls automatically.";
+      panel.append(tip);
+    }
+    if (row.lib === "graph") chartAccessibility(panel, row.id);
         if (row.lib === "foundations") {
           if (foundationGuides[row.id])
             panel.insertAdjacentHTML("beforeend", "<p>" + foundationGuides[row.id].api + "</p>");
@@ -2490,18 +2600,21 @@ view! {
     if (location.pathname === "/category/foundations" &&
         entries.some(row => row.lib === "foundations" && row.id === fragment))
       history.replaceState(history.state, "", "/components/foundations/" + fragment + "/preview");
-    if (/^(home|components|category|templates|docs)(\/|$)/.test(fragment)) {
+    if (/^(home|components|blocks|category|templates|docs)(\/|$)/.test(fragment)) {
       const path = fragment === "home" ? "/" : fragment === "docs" ? "/docs/start" : "/" + fragment;
       history.replaceState(history.state, "", path);
     }
     if (/^\/(?:templates|category\/templates|docs\/templates)(?:\/|$)/.test(location.pathname))
       history.replaceState(history.state, "", "/components");
+    const canonicalRoute = canonicalPath(location.pathname);
+    if (canonicalRoute !== location.pathname)
+      history.replaceState(history.state, "", canonicalRoute + location.search + location.hash);
     const [page, lib, id, tab] = location.pathname.slice(1).split("/");
     setup.forEach((panel) => (panel.open = false));
     const row =
       page === "templates"
         ? templates.find((x) => x.id === lib)
-        : page === "components"
+        : page === "components" || page === "blocks"
           ? entries.find((x) => x.lib === lib && x.id === id)
           : null;
     const guide = page === "docs";
@@ -2519,7 +2632,7 @@ view! {
     results.hidden = inReader;
     root.classList.toggle("reading", inReader);
     sidebar.classList.toggle("guides", guide);
-    const nav = guide
+    const nav = page === "blocks" || (page === "category" && blockGroups.includes(lib)) ? "blocks" : guide
       ? "docs"
       : page === "templates"
         ? "templates"
@@ -2530,12 +2643,17 @@ view! {
         link.dataset.page === nav ? "page" : "false",
       );
     category =
-      row?.group ||
+      row?.group || (page === "blocks" && "blocks") ||
       (page === "category" && groupsByName.has(lib)
         ? lib
         : page === "templates"
           ? "templates"
           : "all");
+    root.classList.toggle("block-directory", inBlocks());
+    const noun = inBlocks() ? "blocks" : "components";
+    find.setAttribute("aria-label", "Search " + noun);
+    sidebar.setAttribute("aria-label", "Filter " + noun);
+    root.querySelector("#no-match button").textContent = "Show all " + noun;
     outline(category, row);
     if (inReader) {
       moreCards?.disconnect();
@@ -2565,7 +2683,7 @@ view! {
       ? title.textContent + " for Topcoat Blocks and the Rust CLI."
       : "Browse " + title.textContent + " and explore Rust examples for Topcoat.";
     if (
-      ["", "components", "templates", "docs", "category", "home"].includes(page)
+      ["", "components", "blocks", "templates", "docs", "category", "home"].includes(page)
     ) {
       if (!inReader && history.state?.scroll)
         window.scrollTo(0, history.state.scroll);
@@ -2594,7 +2712,7 @@ view! {
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute("download") ||
         link.origin !== location.origin || link.search || link.hash) return;
-    if (!/^\/(?:$|(?:components|templates|category)(?:\/|$)|docs\/.)/.test(link.pathname)) return;
+    if (!/^\/(?:$|(?:components|blocks|templates|category)(?:\/|$)|docs\/.)/.test(link.pathname)) return;
     event.preventDefault();
     navigate(link.pathname);
   });

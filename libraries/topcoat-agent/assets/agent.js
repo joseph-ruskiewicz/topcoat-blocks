@@ -1,19 +1,11 @@
 document.querySelectorAll(".tb-agent").forEach((root) => {
-  const $ = (s) => root.querySelector(s),
-    el = (parent, tag, text = "") => {
-      const n = document.createElement(tag);
-      n.textContent = text;
-      parent.append(n);
-      return n;
-    },
-    fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-
-  let count = Number($("ol").dataset.count),
-    timer;
-  const steps = root.querySelectorAll("li"),
-    start = $(".primary"),
-    stop = $(".stop");
-  function set(state) {
+  const steps = root.querySelectorAll("li");
+  const start = root.querySelector(".primary");
+  const stop = root.querySelector(".stop");
+  let count = Number(root.querySelector("ol").dataset.count);
+  let state = count === steps.length ? "Complete" : "Ready";
+  function set(next) {
+    state = next;
     start.disabled = !steps.length;
     start.textContent =
       state === "Running"
@@ -25,7 +17,7 @@ document.querySelectorAll(".tb-agent").forEach((root) => {
             : "Restart";
     stop.disabled = !["Running", "Paused"].includes(state);
     steps.forEach((li, i) => li.classList.toggle("done", i < count));
-    $("output").textContent = state + " · " + count + " / " + steps.length;
+    root.querySelector("output").textContent = state + " · " + count + " / " + steps.length;
     root.dispatchEvent(
       new CustomEvent("agentchange", {
         bubbles: true,
@@ -33,21 +25,17 @@ document.querySelectorAll(".tb-agent").forEach((root) => {
       }),
     );
   }
-  function halt(state) {
-    clearInterval(timer);
-    timer = null;
-    set(state);
+  function request(action) {
+    root.dispatchEvent(new CustomEvent("agentrequest", {
+      bubbles: true, detail: { action, count, state }
+    }));
   }
-  start.onclick = () => {
-    if (timer) return halt("Paused");
-    if (start.textContent === "Restart") count = 0;
-    timer = setInterval(() => {
-      count++;
-      if (count >= steps.length) halt("Complete");
-      else set("Running");
-    }, 1000);
-    set("Running");
-  };
-  stop.onclick = () => halt("Canceled");
-  set(count === steps.length ? "Complete" : "Ready");
+  start.onclick = () => request(start.textContent.toLowerCase());
+  stop.onclick = () => request("cancel");
+  root.addEventListener("agentstate", ({detail}) => {
+    if (!["Running","Paused","Ready","Canceled","Complete","Failed"].includes(detail?.state)) return;
+    if (Number.isInteger(detail.count)) count = Math.max(0,Math.min(detail.count,steps.length));
+    set(detail.state);
+  });
+  set(state);
 });

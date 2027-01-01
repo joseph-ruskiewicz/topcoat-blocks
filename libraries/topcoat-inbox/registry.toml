@@ -2,4 +2,4 @@ version = 1
 
 [components.message_inbox]
 source = "components/message_inbox.rs"
-dependencies = ["select"]
+dependencies = ["input", "button", "select"]

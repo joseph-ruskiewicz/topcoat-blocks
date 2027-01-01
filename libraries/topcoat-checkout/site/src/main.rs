@@ -1,4 +1,6 @@
 mod checkout;
+mod checkout_variant_1;
+mod checkout_variant_2;
 mod components;
 
 use topcoat::{

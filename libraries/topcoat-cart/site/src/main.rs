@@ -1,4 +1,6 @@
 mod cart;
+mod cart_variant_1;
+mod cart_variant_2;
 mod components;
 
 use topcoat::{

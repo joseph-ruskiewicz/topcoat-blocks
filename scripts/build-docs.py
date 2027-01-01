@@ -77,6 +77,8 @@ for name, components in registry.items():
         body,
     )
     (out / (name + ".json")).write_text(json.dumps(sample))
+for lib in json.loads(Path("src/navigation.json").read_text())["blockExamples"]:
+    index[lib]["block"] = True
 (dist / "docs-index.json").write_text(json.dumps(index, ensure_ascii=False))
 print(
     f"Indexed {len(index)} libraries and {sum(x['editable'] for x in index.values())} editable examples"

@@ -70,6 +70,8 @@ The CLI recognizes unmodified shared releases from 0.1.5 onward, including match
 
 Install one Topcoat Blocks skill for Codex, Claude Code and Antigravity CLI (`agy`). Codex and Antigravity read `~/.agents/skills/topcoat-blocks/` directly. The installer links `~/.claude/skills/topcoat-blocks` to that directory. If Claude Code already has a separate copy, move it aside and save any edits first.
 
+CLI 0.3.8 adds seven [AI workflow components](https://topcoat-blocks.dev/category/ai_workflows) and organizes 16 [blocks](https://topcoat-blocks.dev/blocks) around shared controls. Install names stay the same. When updating `agent_run`, handle `agentrequest` and send `agentstate` updates from your app. Only the preview advances on a timer.
+
 CLI 0.3.7 adds `audio_player`, `transcription`, `speech_input`, `mic_selector`, `voice_selector` and `open_in_chat`. Pair a player and transcript with the same `player_id` to seek by caption.
 
 CLI 0.3.6 adds eight AI development components, including `agent_terminal`, `file_changes` and `web_preview`. If you update `tool_call`, review exhaustive matches on `ToolStatus` for the new streaming, approval and cancellation states.

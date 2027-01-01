@@ -1,3 +1,5 @@
+mod sidebar_variant_1;
+mod sidebar_variant_2;
 mod components;
 mod sidebar;
 

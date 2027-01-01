@@ -2,4 +2,4 @@ version = 1
 
 [components.activity_feed]
 source = "components/activity_feed.rs"
-dependencies = ["select"]
+dependencies = ["button", "select"]

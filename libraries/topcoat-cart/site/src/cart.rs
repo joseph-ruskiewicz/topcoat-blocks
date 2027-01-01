@@ -1,3 +1,5 @@
+use crate::cart_variant_2::example as variant_2;
+use crate::cart_variant_1::example as variant_1;
 use crate::components::shopping_cart::shopping_cart;
 use topcoat::{
     Result,
@@ -62,7 +64,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </nav>
                     </header>
                 }
-                <main>
+                <main id="cart_default">
                     <h1>"Shopping cart"</h1>
                     shopping_cart(data: sample())
                     if !embedded {
@@ -105,6 +107,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </article>
                     }
                 </main>
+                if embedded {
+                    <main id="cart_variant_1" hidden=(true)>
+                        variant_1()
+                    </main>
+                    <main id="cart_variant_2" hidden=(true)>
+                        variant_2()
+                    </main>
+                }
             </body>
         </html>
     })

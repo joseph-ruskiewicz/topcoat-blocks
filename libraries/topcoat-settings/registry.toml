@@ -2,4 +2,4 @@ version = 1
 
 [components.settings_panel]
 source = "components/settings_panel.rs"
-dependencies = ["select"]
+dependencies = ["input", "button", "label", "select"]

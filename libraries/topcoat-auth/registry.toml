@@ -2,3 +2,4 @@ version = 1
 
 [components.auth_panel]
 source = "components/auth_panel.rs"
+dependencies = ["button"]

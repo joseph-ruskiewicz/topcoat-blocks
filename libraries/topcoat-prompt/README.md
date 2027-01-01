@@ -62,6 +62,21 @@ These are the closest Topcoat equivalents to [shadcn/ui AI Elements](https://ui.
 | Stack Trace, Test Results | `stack_trace`, `test_results` |
 | File Tree, Terminal | Install `file_tree` and `terminal_console` from the wider Topcoat Blocks catalog |
 
+## AI workflows
+
+Phase 4 covers seven components. Install the full set for an interactive diagram.
+
+```sh
+topcoat-blocks add workflow_canvas workflow_node workflow_edge workflow_connection workflow_controls workflow_panel workflow_toolbar
+```
+
+Place nodes and edges inside a canvas. Match each edge’s `from` and `to` to unique
+`node_id` values. Add a connection for new links, controls for zoom and a panel
+for run details. A toolbar can sit above the canvas. Handle `workflowaction` in
+your app to start or stop work. Listen for `workflowmove` and `workflowconnect`
+to save positions and links. Call `preventDefault()` on `workflowconnect` to
+reject a proposed link before it appears.
+
 ## Render a conversation
 
 This example uses the three quick-start components plus `markdown`. If you installed

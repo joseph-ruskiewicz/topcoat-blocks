@@ -1,4 +1,6 @@
 mod artifacts;
+mod artifacts_variant_1;
+mod artifacts_variant_2;
 mod components;
 
 use topcoat::{

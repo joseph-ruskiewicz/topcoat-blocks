@@ -10,7 +10,18 @@ def config():
     # Match only libraries we exported. Unrecognized query values use the
     # default page for that tool, just as they do in the local Rust router.
     index = json.loads((root / "dist/docs-index.json").read_text())
+    blocks = json.loads((root / "src/navigation.json").read_text())["blockExamples"]
+    registry = json.loads((root / "static/registry.js").read_text().split(" = ", 1)[1].strip().rstrip(";"))
     rules = []
+    for lib in blocks:
+        for module in registry[lib]:
+            for tab in ("preview", "source", "usage", "api"):
+                suffix = {"preview": "(?:/preview)?", "source": "/(?:code|source)"}.get(tab, "/" + tab)
+                rules.append({
+                    "src": f"^/components/{lib}/{module}{suffix}/?$",
+                    "status": 307,
+                    "headers": {"Location": f"/blocks/{lib}/{module}/{tab}"},
+                })
     for name, item in index.items():
         modes = "docs|playground|themes" if item["editable"] else "docs"
         rules.append({

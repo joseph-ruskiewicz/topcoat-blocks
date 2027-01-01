@@ -112,6 +112,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
         ..Default::default()
     };
     let page = initial.cloned().unwrap_or(fallback);
+    let blocks = page.group == "blocks" || page.group.starts_with("block_");
     let reading = !page.reader.is_empty();
     use topcoat::view::Unescaped;
     let builtins = include_str!("../libraries/topcoat-foundations/site/components.toml")
@@ -151,6 +152,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
         <header><nav>
             <a class="brand" href="/"><img src="/mark.svg" width="33" alt="">"Topcoat Blocks"</a>
             <a data-page="components" href="/components">"Components"</a>
+            <a data-page="blocks" href="/blocks">"Blocks"</a>
             <a data-page="docs" href="/docs/start">"Docs"</a>
             <a href="https://github.com/joseph-ruskiewicz/topcoat-blocks">"GitHub ↗"</a>
             <button id="theme" aria-label="Dark mode" aria-pressed="false">icon(data:iconify_icon!("lucide:moon"))</button>
@@ -184,13 +186,19 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         ("ai_diagnostics", iconify_icon!("lucide:activity"), "AI Diagnostics"),
                         ("ai_development", iconify_icon!("lucide:terminal"), "AI Development"),
                         ("ai_voice", iconify_icon!("lucide:mic"), "AI Voice & Audio"),
-                        ("commerce", iconify_icon!("lucide:shopping-bag"), "Commerce"),
+                        ("ai_workflows", iconify_icon!("lucide:workflow"), "AI Workflows"),
+                        ("blocks", iconify_icon!("lucide:blocks"), "All blocks"),
+                        ("block_account", iconify_icon!("lucide:users"), "Account & access"),
+                        ("block_commerce", iconify_icon!("lucide:shopping-bag"), "Commerce"),
+                        ("block_communication", iconify_icon!("lucide:message-square"), "Communication"),
+                        ("block_ai", iconify_icon!("lucide:bot"), "AI applications"),
+                        ("block_dashboard", iconify_icon!("lucide:layout-grid"), "Dashboards"),
                         ("collaboration", iconify_icon!("lucide:users"), "Collaboration"),
                     ] {
-                        <button data-category=(key) aria-pressed=(if key==page.group {"true"} else {"false"})>
+                        <button hidden=(blocks != (key=="blocks" || key.starts_with("block_"))) data-category=(key) aria-pressed=(if key==page.group {"true"} else {"false"})>
                             icon(data:glyph) (label)
                         </button>
-                        if key==page.group && key!="all" {
+                        if key==page.group && key!="all" && key!="blocks" {
                             <div class="subitems">(Unescaped::new_unchecked(page.links.clone()))</div>
                         }
                         if key=="all" {

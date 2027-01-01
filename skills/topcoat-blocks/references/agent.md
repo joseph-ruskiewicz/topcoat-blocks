@@ -4,7 +4,7 @@ description: Track task progress with pause, resume and cancellation controls in
 
 # topcoat-agent
 
-Pass ordered task labels to AgentRun::new. Handle agentchange notifications in your application. This component simulates progress and never runs tools or contacts a model.
+Pass ordered task labels to AgentRun::new. Handle agentrequest to start, pause or cancel a run. Dispatch agentstate with state and count on the block. Only the preview advances on a timer.
 
 ## Add the component
 

@@ -2,3 +2,4 @@ version = 1
 
 [components.side_nav]
 source = "components/side_nav.rs"
+dependencies = ["button"]

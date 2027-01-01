@@ -1,3 +1,5 @@
+mod notify_variant_1;
+mod notify_variant_2;
 mod components;
 mod notify;
 

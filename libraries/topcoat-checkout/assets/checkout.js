@@ -12,11 +12,11 @@ document.querySelectorAll(".tb-checkout").forEach((root) => {
       : "Total $" + (total / 100).toFixed(2);
     select.disabled = step !== 0;
     $(".back").hidden = step !== 1;
-    next.textContent = ["Review", "Confirm demo", "Start over"][step];
+    next.textContent = ["Review", "Confirm selection", "Start over"][step];
     $("p").textContent = [
       "Choose a delivery option.",
-      "Review before confirming. No payment will be taken.",
-      "Demo complete. No order was sent.",
+      "Check the delivery method and total.",
+      "Delivery selection confirmed.",
     ][step];
     if (step === 2)
       root.dispatchEvent(

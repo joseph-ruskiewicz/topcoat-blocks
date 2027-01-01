@@ -131,3 +131,17 @@ pub mod voice_selector;
 pub mod speech_input;
 #[path = "../../components/open_in_chat.rs"]
 pub mod open_in_chat;
+#[path = "../../components/workflow_node.rs"]
+pub mod workflow_node;
+#[path = "../../components/workflow_edge.rs"]
+pub mod workflow_edge;
+#[path = "../../components/workflow_connection.rs"]
+pub mod workflow_connection;
+#[path = "../../components/workflow_controls.rs"]
+pub mod workflow_controls;
+#[path = "../../components/workflow_panel.rs"]
+pub mod workflow_panel;
+#[path = "../../components/workflow_toolbar.rs"]
+pub mod workflow_toolbar;
+#[path = "../../components/workflow_canvas.rs"]
+pub mod workflow_canvas;

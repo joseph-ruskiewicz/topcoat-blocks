@@ -1,4 +1,6 @@
 mod auth;
+mod auth_variant_1;
+mod auth_variant_2;
 mod components;
 
 use topcoat::{

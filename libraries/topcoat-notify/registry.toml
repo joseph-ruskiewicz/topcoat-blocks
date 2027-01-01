@@ -2,3 +2,4 @@ version = 1
 
 [components.notification_center]
 source = "components/notification_center.rs"
+dependencies = ["button"]

@@ -108,9 +108,11 @@ impl Entry {
                 let (lib, id) = (&self.lib, &self.id);
                 let (url, kind) = if lib == "foundations" {
                     (format!("/modules/{lib}/{id}.html"), "control")
-                } else if !matches!(lib.as_str(), "terminal" | "tree") && reference["examples"]
-                    .as_array()
-                    .is_some_and(|a| !a.is_empty())
+                } else if !self.group.starts_with("block_")
+                    && !matches!(lib.as_str(), "terminal" | "tree")
+                    && reference["examples"]
+                        .as_array()
+                        .is_some_and(|a| !a.is_empty())
                 {
                     (
                         format!(
@@ -127,7 +129,8 @@ impl Entry {
                     (format!("/{lib}?embed=1"), "demo")
                 };
                 format!(
-                    r#"<iframe data-examples="{}" class="reader-frame view-{kind}" src="{url}" title="{} preview"></iframe><div data-install><h2>Installation</h2>{}</div>"#,
+                    r#"<iframe data-components="{}" data-examples="{}" class="reader-frame view-{kind}" src="{url}" title="{} preview"></iframe><div data-install><h2>Installation</h2>{}</div>"#,
+                    esc(&reference["componentsUsed"].to_string()),
                     esc(&reference["examples"].to_string()),
                     esc(&self.label),
                     snippet(&self.command)
@@ -193,7 +196,14 @@ pub fn routes() -> Routes {
                 lib: lib.clone(),
                 id: id.into(),
                 label,
-                path: format!("/components/{lib}/{id}"),
+                path: format!(
+                    "/{}/{lib}/{id}",
+                    if group.starts_with("block_") {
+                        "blocks"
+                    } else {
+                        "components"
+                    }
+                ),
                 group: nav["componentGroups"][format!("{lib}/{id}")]
                     .as_str()
                     .unwrap_or(group)
@@ -207,17 +217,26 @@ pub fn routes() -> Routes {
     entries.sort_by_key(|e| e.label.to_lowercase());
     let mut routes = Routes::new();
     for (group, name) in nav["categories"].as_object().unwrap() {
+        let blocks = group == "blocks" || group.starts_with("block_");
+        let all = group == "all" || group == "blocks";
         let mut items: Vec<_> = entries
             .iter()
-            .filter(|e| group == "all" || e.group == *group)
+            .filter(|e| {
+                if all {
+                    blocks == e.group.starts_with("block_")
+                } else {
+                    e.group == *group
+                }
+            })
             .collect();
-        let all = group == "all";
-        let path = if all {
+        let path = if group == "blocks" {
+            "/blocks".to_string()
+        } else if all {
             "/components".to_string()
         } else {
             format!("/category/{group}")
         };
-        let heading = if all {
+        let heading = if group == "all" {
             "UI components for Topcoat"
         } else {
             text(name)
@@ -234,8 +253,9 @@ pub fn routes() -> Routes {
             page.count = "Favorites".into();
         } else {
             page.count = format!(
-                "{} component{}",
+                "{} {}{}",
                 items.len(),
+                if blocks { "block" } else { "component" },
                 if items.len() == 1 { "" } else { "s" }
             );
         }
@@ -244,7 +264,7 @@ pub fn routes() -> Routes {
         }
         if all {
             items.sort_by_key(|e| {
-                nav["order"]
+                nav[if blocks { "blockGroups" } else { "order" }]
                     .as_array()
                     .unwrap()
                     .iter()
@@ -349,7 +369,7 @@ pub fn canonical(path: &str) -> String {
         return path.into();
     }
     let path = path.trim_end_matches('/');
-    if path.starts_with("/components/") {
+    if path.starts_with("/components/") || path.starts_with("/blocks/") {
         if path.matches('/').count() == 3 {
             return format!("{path}/preview");
         }
@@ -469,7 +489,12 @@ pub async fn books(router: &Router) -> Books {
                 {
                     write!(
                         names,
-                        r#"<a href="/components/{lib}/{}">{}</a> "#,
+                        r#"<a href="/{}/{lib}/{}">{}</a> "#,
+                        if item["block"].as_bool().unwrap_or(false) {
+                            "blocks"
+                        } else {
+                            "components"
+                        },
                         text(name).trim_start_matches("foundation_"),
                         text(name)
                     )

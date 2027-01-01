@@ -16,3 +16,9 @@ document.querySelectorAll(".stationery-order").forEach(order => {
   select.addEventListener("change", updateDelivery);
   updateDelivery();
 });
+
+document.querySelectorAll(".tb-checkout").forEach(root => {
+  root.addEventListener("checkoutpreview", () => {
+    root.querySelector(".review p").textContent = "Demo complete. No order was sent.";
+  });
+});

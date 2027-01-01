@@ -1,3 +1,5 @@
+mod metrics_variant_1;
+mod metrics_variant_2;
 mod components;
 mod metrics;
 

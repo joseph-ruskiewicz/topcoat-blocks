@@ -1,3 +1,5 @@
+use crate::pricing_variant_2::example as variant_2;
+use crate::pricing_variant_1::example as variant_1;
 use crate::components::plan_picker::plan_picker;
 use topcoat::{
     Result,
@@ -64,7 +66,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </nav>
                     </header>
                 }
-                <main>
+                <main id="pricing_default">
                     <h1>"Plan comparison"</h1>
                     plan_picker(data: sample())
                     if !embedded {
@@ -109,6 +111,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </article>
                     }
                 </main>
+                if embedded {
+                    <main id="pricing_variant_1" hidden=(true)>
+                        variant_1()
+                    </main>
+                    <main id="pricing_variant_2" hidden=(true)>
+                        variant_2()
+                    </main>
+                }
             </body>
         </html>
     })

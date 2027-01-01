@@ -1,4 +1,6 @@
 mod agent;
+mod agent_variant_1;
+mod agent_variant_2;
 mod components;
 
 use topcoat::{

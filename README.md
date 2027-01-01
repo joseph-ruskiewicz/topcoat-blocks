@@ -1,6 +1,6 @@
 # Topcoat Blocks
 
-Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **193 editable Rust components across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
+Build [Topcoat](https://github.com/tokio-rs/topcoat) apps with **184 editable Rust components and 16 blocks across 66 libraries**. Explore [12 app templates](#template-demos), try the [library demos](#library-demos) or [browse the guides](https://topcoat-blocks.dev/docs).
 
 ## Quick start
 
@@ -12,6 +12,17 @@ topcoat-blocks add data_grid bar_chart
 ```
 
 The CLI copies editable source into `src/components/`. Commit those files and `topcoat-blocks.json` with your app. Run `topcoat-blocks list` to find more components or [build an install command](https://topcoat-blocks.dev/topcoat-blocks).
+
+## Components and blocks
+
+Browse [Components](https://topcoat-blocks.dev/components) for individual controls and
+[Blocks](https://topcoat-blocks.dev/blocks) for assembled interfaces. Each block
+includes three previews, its Rust source and links to the controls it uses.
+Install a block by its existing name, for example `topcoat-blocks add checkout_review`.
+The CLI includes the required controls.
+
+The agent run block now sends `agentrequest` for actions and expects `agentstate`
+updates from the application. Only the catalog preview simulates progress.
 
 ## Template demos
 
@@ -180,6 +191,8 @@ curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global
 ```
 
 [Review the script](https://topcoat-blocks.dev/install.sh) before running it. The script uses `unzip` and checks the ZIP against its SHA-256 digest. For a project install, replace `--global` with `codex`, `agy` or `claude`. The installer stops if an existing file differs. Back up customizations before using `--force`. [ZIP fallback](https://topcoat-blocks.dev/skills/topcoat-blocks.zip).
+
+CLI 0.3.8 adds seven [AI workflow components](https://topcoat-blocks.dev/category/ai_workflows) and organizes 16 [blocks](https://topcoat-blocks.dev/blocks) around shared controls. Install names stay the same. When updating `agent_run`, handle `agentrequest` and send `agentstate` updates from your app. Only the preview advances on a timer.
 
 CLI 0.3.7 adds `audio_player`, `transcription`, `speech_input`, `mic_selector`, `voice_selector` and `open_in_chat`. Pair a player and transcript with the same `player_id` to seek by caption.
 

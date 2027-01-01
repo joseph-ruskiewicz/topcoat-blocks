@@ -1,3 +1,5 @@
+mod pricing_variant_1;
+mod pricing_variant_2;
 mod components;
 mod pricing;
 

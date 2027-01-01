@@ -21,6 +21,8 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       console.log("Template browsing is paused. All template routes tested returned to Components.");
       return;
     }
+    const blocks = await catalog.evaluate(() => Object.keys(JSON.parse(document.getElementById("navigation-data").textContent).blockExamples));
+    const routeFor = path => (blocks.includes(path.split("/")[0]) ? "/blocks/" : "/components/") + path;
     const routes = templates
       ? await catalog.locator("#cards .catalog-caption a:first-child").evaluateAll(links => links.map(a => a.pathname))
       : await catalog.evaluate(() => {
@@ -43,7 +45,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
         assert.equal(response.status(), 307, lib);
         const target = response.headers().location;
         if (lib === "foundations") assert.equal(target, "/category/foundations");
-        else assert(routes.some(route => route.startsWith(lib + "/") && target === "/components/" + route + "/preview"), target);
+        else assert(routes.some(route => route.startsWith(lib + "/") && target === routeFor(route) + "/preview"), target);
       }
     }
     await catalog.close();
@@ -56,7 +58,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
     async function checkTabs(page, path) {
       const [lib, id] = path.split("/");
       const reference = page.waitForResponse(base + "/modules/" + path + ".json");
-      await page.goto(base + "/components/" + path + "/source", { waitUntil: "domcontentloaded" });
+      await page.goto(base + routeFor(path) + "/source", { waitUntil: "domcontentloaded" });
       const ref = await (await reference).json();
       const demo = page.locator("#reader .view-tabs .open-original");
       assert.equal(await demo.count(), 0, "Open demo visibility for " + path);
@@ -141,7 +143,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
             assert(commands.some(line => line.split(" ").includes(id)), "Missing install command for " + id);
             if (id !== "copy_button") assert.equal(commands.length, 1, "Unrelated install commands");
           }
-          if (["graph", "prompt", "select"].includes(lib)) {
+          if (["graph", "prompt", "select"].includes(lib) || ref.componentsUsed) {
             assert(blocks.includes(ref.usage), "Missing component example");
             if (lib !== "select") assert.equal(ref.usageExamples.length + 1, ref.examples.length);
             for (const [title, code] of ref.usageExamples || [])
@@ -170,7 +172,7 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       }
     }
     async function checkPreview(page, path) {
-      await page.goto(base + "/components/" + path + "/preview", { waitUntil: "domcontentloaded" });
+      await page.goto(base + routeFor(path) + "/preview", { waitUntil: "domcontentloaded" });
       const panel = page.locator('#reader [data-view="preview"]');
       assert.equal(await page.getByRole("link", { name: "Open demo" }).count(), 0);
       const frame = panel.locator("iframe");
@@ -182,8 +184,8 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       const targets = new Set();
       for (const [label, href] of links) {
         assert(label && href, "Empty related link");
-        const target = href.slice("/components/".length, -"/preview".length);
-        assert.equal(href, "/components/" + target + "/preview");
+        const target = href.split("/").slice(2,4).join("/");
+        assert.equal(href, routeFor(target) + "/preview");
         assert(routes.includes(target) && target !== path && !targets.has(target), href);
         targets.add(target);
       }
@@ -195,6 +197,10 @@ const base = process.argv[2] || "http://127.0.0.1:4000";
       await doc.waitForLoadState("load");
       const picker = panel.locator('select[aria-label="Example"]');
       const keys = await picker.locator("option").evaluateAll(options => options.map(o => o.value));
+      if (routeFor(path).startsWith("/blocks/")) {
+        assert.equal(keys.length, 3, path);
+        await panel.getByRole("navigation", {name:"Components used"}).getByRole("link").first().waitFor();
+      }
       if (!keys.length) keys.push(null);
       for (const key of keys) {
         if (key) await picker.selectOption(key);

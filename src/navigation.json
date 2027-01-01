@@ -1,19 +1,20 @@
 {
   "groups": {
     "foundations": "foundations",
-    "forms": "select calendar datepicker color forms auth settings upload onboarding signature",
-    "navigation": "breadcrumbs command sidebar tabs tour tree",
-    "data": "grid filters databuilder query inspector pivot sheet report files",
-    "charts": "graph gauge heatmap metrics sparkline map gantt",
+    "forms": "select calendar datepicker color forms upload signature",
+    "navigation": "breadcrumbs command tabs tour tree",
+    "data": "grid filters databuilder query inspector pivot sheet files",
+    "charts": "graph gauge heatmap sparkline map gantt",
     "layout": "layout dock drawer popover modal",
-    "feedback": "notify reactions",
+    "feedback": "reactions",
     "editors": "flow editor code diff markdown slides canvas image media pdf terminal whiteboard",
     "ai": "prompt",
-    "ai_output": "artifacts",
-    "ai_agents": "agent",
-    "ai_reasoning": "reasoning",
-    "commerce": "pricing cart checkout",
-    "collaboration": "activity comments presence mentions inbox kanban timeline"
+    "collaboration": "presence mentions kanban timeline",
+    "block_account": "auth settings onboarding",
+    "block_commerce": "cart checkout pricing",
+    "block_communication": "inbox notify activity comments",
+    "block_ai": "agent artifacts reasoning",
+    "block_dashboard": "report metrics sidebar"
   },
   "componentGroups": {
     "graph/chart": "chart_components",
@@ -67,7 +68,14 @@
     "prompt/mic_selector": "ai_voice",
     "prompt/speech_input": "ai_voice",
     "prompt/transcription": "ai_voice",
-    "prompt/voice_selector": "ai_voice"
+    "prompt/voice_selector": "ai_voice",
+    "prompt/workflow_canvas": "ai_workflows",
+    "prompt/workflow_connection": "ai_workflows",
+    "prompt/workflow_controls": "ai_workflows",
+    "prompt/workflow_edge": "ai_workflows",
+    "prompt/workflow_node": "ai_workflows",
+    "prompt/workflow_panel": "ai_workflows",
+    "prompt/workflow_toolbar": "ai_workflows"
   },
   "special": {
     "input_otp": "OTP input",
@@ -121,12 +129,18 @@
     "ai_diagnostics": "AI Diagnostics",
     "ai_development": "AI Development",
     "ai_voice": "AI Voice & Audio",
-    "commerce": "Commerce",
+    "ai_workflows": "AI Workflows",
     "collaboration": "Collaboration",
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "blocks": "All blocks",
+    "block_account": "Account & access",
+    "block_commerce": "Commerce",
+    "block_communication": "Communication",
+    "block_ai": "AI applications",
+    "block_dashboard": "Dashboards"
   },
   "guides": {
-    "start": "<p>Browse the <a href=\"/components\">component gallery</a> to preview a block, see its Rust API and copy its install command.</p><h2>Start a Topcoat app</h2>\n<pre>topcoat new demo --minimal --ui --interaction topcoat --tailwind --icons iconify\ncd demo</pre>\n<h2>Add a block</h2><p>Install the CLI once. Run the add command in your app directory to get editable Rust files in <code>src/components</code>.</p>\n<pre>cargo install topcoat-blocks-cli --locked\ntopcoat-blocks add select\ntopcoat dev</pre>\n<p>See <a href=\"/components/select/select/usage\">Select usage</a> for the component example. Use <code>topcoat-blocks add input input_group</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href=\"/docs/skill\">Set up an agent skill</a> · <a href=\"/docs/themes\">Customize a theme</a></p>",
+    "start": "<p>Browse the <a href=\"/components\">component gallery</a> or <a href=\"/blocks\">blocks</a> to preview a design, see its Rust API and copy its install command.</p><h2>Start a Topcoat app</h2>\n<pre>topcoat new demo --minimal --ui --interaction topcoat --tailwind --icons iconify\ncd demo</pre>\n<h2>Add a block</h2><p>Install the CLI once. Run the add command in your app directory to get editable Rust files in <code>src/components</code>.</p>\n<pre>cargo install topcoat-blocks-cli --locked\ntopcoat-blocks add select\ntopcoat dev</pre>\n<p>See <a href=\"/components/select/select/usage\">Select usage</a> for the component example. Use <code>topcoat-blocks add input input_group</code> for the password toggle or <code>topcoat-blocks add dialog</code> for backdrop dismissal. Unmodified Topcoat UI controls use <code>topcoat ui add</code>.</p><h2>Next steps</h2><p><a href=\"/docs/skill\">Set up an agent skill</a> · <a href=\"/docs/themes\">Customize a theme</a></p>",
     "install": "<p>Install the CLI once, then choose the blocks to add to your project.</p><pre>cargo install topcoat-blocks-cli --locked</pre><p>Starting in 0.1.10, <code>topcoat-blocks upgrade</code> updates the CLI and the <a href=\"/docs/skill\">shared agent skill</a>.</p><iframe class=\"reader-frame view-guide\" data-shell=\"guide\" title=\"Install builder\" src=\"/topcoat-blocks\"></iframe>",
     "skill": "<p>Install the shared Topcoat Blocks skill for Codex, Claude Code and Antigravity CLI. Use Install agent skill above to select just one client.</p><pre>curl -fsSL https://topcoat-blocks.dev/install.sh | sh -s -- --global</pre><h2>Automatic updates</h2><p>With CLI 0.1.10 or later, upgrade the CLI and refresh your shared skill together.</p><pre>topcoat-blocks upgrade</pre><p>After a direct Cargo upgrade, the next CLI command checks the shared skill offline. The CLI leaves project skills and edited files untouched.</p><a href=\"/install.sh\">Inspect installer</a> · <a href=\"/skills/topcoat-blocks.zip\">Download ZIP</a>",
     "themes": "<p>Choose colors and a corner radius, then export the theme for your project.</p><iframe class=\"reader-frame view-studio\" data-shell=\"studio\" title=\"Theme editor\" src=\"/themes?library=select\"></iframe>"
@@ -150,7 +164,96 @@
     "ai_diagnostics",
     "ai_development",
     "ai_voice",
-    "commerce",
+    "ai_workflows",
     "collaboration"
-  ]
+  ],
+  "blockGroups": [
+    "block_account",
+    "block_commerce",
+    "block_communication",
+    "block_ai",
+    "block_dashboard"
+  ],
+  "blockExamples": {
+    "auth": [
+      "Provider choices",
+      "Providers::new(&[\"Work SSO\"]).demo()",
+      "Providers::new(&[\"GitHub\",\"GitLab\"]).demo()"
+    ],
+    "checkout": [
+      "Stationery order",
+      "Order { subtotal: 1900, shipping: vec![(\"Email\".into(),0)] }",
+      "Order { subtotal: 4800, shipping: vec![(\"Collect\".into(),0),(\"Courier\".into(),850)] }"
+    ],
+    "cart": [
+      "Shopping cart",
+      "Cart { items: vec![(\"Desk lamp\".into(),3995,1)] }",
+      "Cart { items: vec![(\"Paper\".into(),1200,2),(\"Ink\".into(),690,3),(\"Brush\".into(),450,1)] }"
+    ],
+    "pricing": [
+      "Workspace plans",
+      "Pricing {plans: vec![(\"Free\".into(),0,0),(\"Pro\".into(),1200,12000)]}",
+      "Pricing {plans: vec![(\"Team\".into(),4900,49000),(\"Agency\".into(),9900,99000)]}"
+    ],
+    "settings": [
+      "Workspace settings",
+      "Preferences { name:\"Night studio\".into(), theme:\"Dark\".into(), digest:true }",
+      "Preferences { name:\"Research\".into(), theme:\"Light\".into(), digest:false }"
+    ],
+    "onboarding": [
+      "Getting started",
+      "Checklist::new(&[\"Name your team\",\"Send invitations\",\"Assign roles\"])",
+      "{let mut list = Checklist::new(&[\"Choose a domain\",\"Publish a page\"]); list.complete(0); list}"
+    ],
+    "inbox": [
+      "Team inbox",
+      "Inbox {messages: vec![(\"Review proposal\".into(),\"Can you check the budget?\".into(),true),(\"New client\".into(),\"Schedule a kickoff.\".into(),true)]}",
+      "Inbox { messages: vec![(\"Delivery\".into(),\"Your order arrived.\".into(),false)] }"
+    ],
+    "notify": [
+      "Notification playground",
+      "{let mut c=Center::default(); c.push(Notice::new(\"upload\",\"Upload failed\",\"Choose a smaller file.\",Kind::Error)).unwrap(); c}",
+      "Center::default()"
+    ],
+    "activity": [
+      "Project history",
+      "{let mut f=Feed::default();f.record(\"a\",\"Sam\",Action::Created,\"Proposal\",1797240000000);f.record(\"b\",\"Jo\",Action::Commented,\"Proposal\",1797240100000);f}",
+      "{let mut f=Feed::default();f.record(\"a\",\"Eli\",Action::Resolved,\"Broken link\",1797240000000);f}"
+    ],
+    "comments": [
+      "Review thread",
+      "Thread::new(\"Homepage headline\")",
+      "{let mut t=Thread::new(\"Navigation\");let parent=t.post(None,\"Sam\",\"Keep the shortcut?\");t.post(parent,\"Jo\",\"Yes, keep it visible.\");t}"
+    ],
+    "agent": [
+      "Task progress",
+      "AgentRun::new(&[\"Read sources\",\"Check references\",\"Write summary\"])",
+      "{let mut run=AgentRun::new(&[\"Load changes\",\"Run checks\",\"Report results\"]); run.advance(); run}"
+    ],
+    "reasoning": [
+      "Decision log",
+      "DecisionLog::new(&[(\"Decision\",\"Ship on Friday\"),(\"Evidence\",\"All checks passed\")])",
+      "DecisionLog::new(&[(\"Option A\",\"Downtown\"),(\"Option B\",\"Riverside\"),(\"Decision\",\"Riverside has more space\")])"
+    ],
+    "artifacts": [
+      "Revision history",
+      "Artifacts::new(&[(\"README\",\"Setup instructions\")],0).unwrap()",
+      "Artifacts::new(&[(\"Original\",\"Delivery in 5 days\"),(\"Revised\",\"Delivery in 3 days\")],1).unwrap()"
+    ],
+    "report": [
+      "Print preview",
+      "Report::new(\"Costs\",\"March\").line(\"Rent\",\"$950\").line(\"Supplies\",\"$150\")",
+      "Report::new(\"Launch\",\"Week 3\").line(\"Done\",\"14\").line(\"In review\",\"3\").line(\"Open\",\"5\")"
+    ],
+    "sidebar": [
+      "Workspace navigation",
+      "Sidebar::new(&[(\"Today\",\"Three meetings\"),(\"Saved\",\"Two articles\")],0).unwrap()",
+      "Sidebar::new(&[(\"Projects\",\"Six projects\"),(\"Team\",\"Four members\"),(\"Files\",\"Eight uploads\")],1).unwrap()"
+    ],
+    "metrics": [
+      "Performance",
+      "Metrics(vec![Metric::new(\"Orders\",vec![23,35,54],50)])",
+      "Metrics(vec![Metric::new(\"Uptime\",vec![97,98,99],99),Metric::new(\"Success rate\",vec![91,96,94],95)])"
+    ]
+  }
 }

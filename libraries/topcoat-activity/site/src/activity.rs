@@ -1,3 +1,5 @@
+use crate::activity_variant_2::example as variant_2;
+use crate::activity_variant_1::example as variant_1;
 use crate::components::activity_feed::activity_feed;
 use topcoat::{
     Result,
@@ -64,7 +66,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </nav>
                     </header>
                 }
-                <main>
+                <main id="activity_default">
                     <h1>"Team activity"</h1>
                     activity_feed(data: sample())
                     if !embedded {
@@ -109,6 +111,14 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </article>
                     }
                 </main>
+                if embedded {
+                    <main id="activity_variant_1" hidden=(true)>
+                        variant_1()
+                    </main>
+                    <main id="activity_variant_2" hidden=(true)>
+                        variant_2()
+                    </main>
+                }
             </body>
         </html>
     })

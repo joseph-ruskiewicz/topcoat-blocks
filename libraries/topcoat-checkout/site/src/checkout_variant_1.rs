@@ -1,0 +1,16 @@
+use crate::components::checkout_review::checkout_review;
+use crate::components::topcoat_checkout::Order;
+use topcoat::{
+    Result,
+    context::Cx,
+    view::{View, component, view},
+};
+
+#[component]
+pub async fn example(cx: &Cx) -> Result<impl View> {
+    let data = Order {
+        subtotal: 1900,
+        shipping: vec![("Email".into(), 0)],
+    };
+    Ok(view! { checkout_review(data: data, title: "Digital delivery") })
+}

@@ -61,6 +61,8 @@ fn prepare() -> AssetBundle {
     Bundler::new(&BundlerConfig::new().cache_dir(binary.parent().unwrap().join("local-cache")))
         .bundle(&fs::read(binary).unwrap(), &dir)
         .expect("bundle local assets");
+    let navigation: serde_json::Value = serde_json::from_str(crate::pages::NAV).unwrap();
+    let blocks = navigation["blockExamples"].as_object().unwrap();
     if [
         "docs-index.json",
         "modules/foundations/sheet.html",
@@ -70,6 +72,10 @@ fn prepare() -> AssetBundle {
     ]
     .iter()
     .any(|file| !Path::new("dist").join(file).is_file())
+        || !fs::read_to_string("dist/docs-index.json")
+            .ok()
+            .and_then(|data| serde_json::from_str::<serde_json::Value>(&data).ok())
+            .is_some_and(|index| blocks.keys().all(|name| index[name]["block"] == true))
         || fs::read_to_string("dist/registry.js").ok().as_deref()
             != Some(include_str!("../static/registry.js"))
     {
@@ -152,6 +158,16 @@ impl Layer for Catalog {
                         .unwrap());
                 }
                 let key = crate::pages::canonical(&path);
+                if let Some(suffix) = key.strip_prefix("/components/") {
+                    let target = format!("/blocks/{suffix}");
+                    if self.catalog.contains_key(&target) {
+                        return Ok(Response::builder()
+                            .status(307)
+                            .header("Location", target)
+                            .body(Body::from(""))
+                            .unwrap());
+                    }
+                }
                 if let Some(page) = self.catalog.get(&key) {
                     req.extensions_mut().insert(page.clone());
                     *req.uri_mut() = "/".parse().unwrap();
